@@ -1,0 +1,34 @@
+Paris|London
+Tokyo|Seoul
+New York|Chicago
+Dubai|Doha
+Istanbul|Cairo
+Rome|Athens
+Berlin|Vienna
+Sydney|Melbourne
+Egypt|Morocco
+Japan|China
+Brazil|Argentina
+Canada|Australia
+Italy|Spain
+Switzerland|Sweden
+Kazakhstan|Kyrgyzstan
+Turkey|Greece
+Thailand|Vietnam
+Mexico|Peru
+Alps|Himalayas
+Sahara|Gobi
+Amazon|Nile
+Atlantic|Pacific
+Niagara Falls|Victoria Falls
+Eiffel Tower|Big Ben
+Colosseum|Parthenon
+Pyramids|Sphinx
+Great Wall|Taj Mahal
+Statue of Liberty|Golden Gate
+Venice|Amsterdam
+Hawaii|Bali
+Antarctica|Arctic
+Everest|Kilimanjaro
+Airport|Train Station
+Capital|Village

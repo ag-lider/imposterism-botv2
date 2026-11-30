@@ -1,0 +1,118 @@
+general~Key=Lock~Kalit=Qulf~Ключ=Замок~مفتاح=قفل~Llave=Candado~Clé=Serrure~Anahtar=Kilit
+general~Book=Newspaper~Kitob=Gazeta~Книга=Газета~كتاب=جريدة~Libro=Periódico~Livre=Journal~Kitap=Gazete
+general~Sun=Moon~Quyosh=Oy~Солнце=Луна~شمس=قمر~Sol=Luna~Soleil=Lune~Güneş=Ay
+general~Chair=Sofa~Stul=Divan~Стул=Диван~كرسي=أريكة~Silla=Sofá~Chaise=Canapé~Sandalye=Kanepe
+general~Doctor=Nurse~Shifokor=Hamshira~Врач=Медсестра~طبيب=ممرضة~Médico=Enfermero~Médecin=Infirmier~Doktor=Hemşire
+general~Car=Bus~Mashina=Avtobus~Машина=Автобус~سيارة=حافلة~Coche=Autobús~Voiture=Bus~Araba=Otobüs
+general~Rain=Snow~Yomg'ir=Qor~Дождь=Снег~مطر=ثلج~Lluvia=Nieve~Pluie=Neige~Yağmur=Kar
+general~Mirror=Window~Oyna=Deraza~Зеркало=Окно~مرآة=نافذة~Espejo=Ventana~Miroir=Fenêtre~Ayna=Pencere
+general~King=President~Qirol=Prezident~Король=Президент~ملك=رئيس~Rey=Presidente~Roi=Président~Kral=Başkan
+general~Candle=Lamp~Sham=Chiroq~Свеча=Лампа~شمعة=مصباح~Vela=Lámpara~Bougie=Lampe~Mum=Lamba
+general~Wedding=Birthday~To'y=Tug'ilgan kun~Свадьба=День рождения~زفاف=عيد ميلاد~Boda=Cumpleaños~Mariage=Anniversaire~Düğün=Doğum günü
+general~Wallet=Bag~Hamyon=Sumka~Кошелёк=Сумка~محفظة=حقيبة~Cartera=Bolso~Portefeuille=Sac~Cüzdan=Çanta
+general~Clock=Calendar~Soat=Taqvim~Часы=Календарь~ساعة=تقويم~Reloj=Calendario~Horloge=Calendrier~Saat=Takvim
+general~Pillow=Blanket~Yostiq=Adyol~Подушка=Одеяло~وسادة=بطانية~Almohada=Manta~Oreiller=Couverture~Yastık=Battaniye
+general~Ghost=Vampire~Arvoh=Vampir~Призрак=Вампир~شبح=مصاص دماء~Fantasma=Vampiro~Fantôme=Vampire~Hayalet=Vampir
+general~Fire=Smoke~Olov=Tutun~Огонь=Дым~نار=دخان~Fuego=Humo~Feu=Fumée~Ateş=Duman
+general~Police=Firefighter~Politsiyachi=O't o'chiruvchi~Полицейский=Пожарный~شرطي=إطفائي~Policía=Bombero~Policier=Pompier~Polis=İtfaiyeci
+general~Soap=Perfume~Sovun=Atir~Мыло=Духи~صابون=عطر~Jabón=Perfume~Savon=Parfum~Sabun=Parfüm
+food~Apple=Pear~Olma=Nok~Яблоко=Груша~تفاح=كمثرى~Manzana=Pera~Pomme=Poire~Elma=Armut
+food~Coffee=Tea~Qahva=Choy~Кофе=Чай~قهوة=شاي~Café=Té~Café=Thé~Kahve=Çay
+food~Bread=Cake~Non=Tort~Хлеб=Торт~خبز=كعكة~Pan=Pastel~Pain=Gâteau~Ekmek=Pasta
+food~Milk=Yogurt~Sut=Qatiq~Молоко=Йогурт~حليب=زبادي~Leche=Yogur~Lait=Yaourt~Süt=Yoğurt
+food~Lemon=Orange~Limon=Apelsin~Лимон=Апельсин~ليمون=برتقال~Limón=Naranja~Citron=Orange~Limon=Portakal
+food~Honey=Jam~Asal=Murabbo~Мёд=Варенье~عسل=مربى~Miel=Mermelada~Miel=Confiture~Bal=Reçel
+food~Rice=Pasta~Guruch=Makaron~Рис=Макароны~أرز=معكرونة~Arroz=Fideos~Riz=Pâtes~Pirinç=Makarna
+food~Watermelon=Melon~Tarvuz=Qovun~Арбуз=Дыня~بطيخ=شمام~Sandía=Melón~Pastèque=Melon~Karpuz=Kavun
+food~Salt=Sugar~Tuz=Shakar~Соль=Сахар~ملح=سكر~Sal=Azúcar~Sel=Sucre~Tuz=Şeker
+food~Potato=Carrot~Kartoshka=Sabzi~Картошка=Морковь~بطاطس=جزر~Patata=Zanahoria~Pomme de terre=Carotte~Patates=Havuç
+food~Tomato=Cucumber~Pomidor=Bodring~Помидор=Огурец~طماطم=خيار~Tomate=Pepino~Tomate=Concombre~Domates=Salatalık
+food~Chocolate=Ice cream~Shokolad=Muzqaymoq~Шоколад=Мороженое~شوكولاتة=مثلجات~Chocolate=Helado~Chocolat=Glace~Çikolata=Dondurma
+food~Grape=Cherry~Uzum=Gilos~Виноград=Вишня~عنب=كرز~Uva=Cereza~Raisin=Cerise~Üzüm=Kiraz
+food~Egg=Cheese~Tuxum=Pishloq~Яйцо=Сыр~بيض=جبن~Huevo=Queso~Œuf=Fromage~Yumurta=Peynir
+food~Soup=Salad~Sho'rva=Salat~Суп=Салат~حساء=سلطة~Sopa=Ensalada~Soupe=Salade~Çorba=Salata
+food~Butter=Cream~Sariyog'=Qaymoq~Масло=Сливки~زبدة=قشطة~Mantequilla=Nata~Beurre=Crème~Tereyağı=Kaymak
+food~Garlic=Onion~Sarimsoq=Piyoz~Чеснок=Лук~ثوم=بصل~Ajo=Cebolla~Ail=Oignon~Sarımsak=Soğan
+food~Pizza=Sandwich~Pitsa=Sendvich~Пицца=Сэндвич~بيتزا=شطيرة~Pizza=Bocadillo~Pizza=Sandwich~Pizza=Sandviç
+tech~Phone=Tablet~Telefon=Planshet~Телефон=Планшет~هاتف=جهاز لوحي~Teléfono=Tableta~Téléphone=Tablette~Telefon=Tablet
+tech~Keyboard=Mouse~Klaviatura=Sichqoncha~Клавиатура=Мышка~لوحة مفاتيح=فأرة~Teclado=Ratón~Clavier=Souris~Klavye=Fare
+tech~Printer=Scanner~Printer=Skaner~Принтер=Сканер~طابعة=ماسح ضوئي~Impresora=Escáner~Imprimante=Scanner~Yazıcı=Tarayıcı
+tech~Camera=Microphone~Kamera=Mikrofon~Камера=Микрофон~كاميرا=ميكروفون~Cámara=Micrófono~Caméra=Micro~Kamera=Mikrofon
+tech~Television=Projector~Televizor=Proyektor~Телевизор=Проектор~تلفاز=جهاز عرض~Televisor=Proyector~Télévision=Projecteur~Televizyon=Projeksiyon
+tech~Battery=Charger~Batareya=Zaryadlovchi~Батарейка=Зарядка~بطارية=شاحن~Batería=Cargador~Batterie=Chargeur~Pil=Şarj aleti
+tech~Internet=Bluetooth~Internet=Blyutuz~Интернет=Блютуз~إنترنت=بلوتوث~Internet=Bluetooth~Internet=Bluetooth~İnternet=Bluetooth
+tech~Robot=Drone~Robot=Dron~Робот=Дрон~روبوت=طائرة مسيرة~Robot=Dron~Robot=Drone~Robot=Drone
+tech~Password=Fingerprint~Parol=Barmoq izi~Пароль=Отпечаток пальца~كلمة مرور=بصمة~Contraseña=Huella~Mot de passe=Empreinte~Şifre=Parmak izi
+tech~Email=Message~Elektron pochta=Xabar~Почта=Сообщение~بريد=رسالة~Correo=Mensaje~Courriel=Message~E-posta=Mesaj
+tech~Screen=Speaker~Ekran=Karnaycha~Экран=Колонка~شاشة=مكبر صوت~Pantalla=Altavoz~Écran=Enceinte~Ekran=Hoparlör
+tech~Satellite=Antenna~Sun'iy yo'ldosh=Antenna~Спутник=Антенна~قمر صناعي=هوائي~Satélite=Antena~Satellite=Antenne~Uydu=Anten
+tech~Website=App~Veb-sayt=Ilova~Сайт=Приложение~موقع=تطبيق~Página web=Aplicación~Site web=Application~Web sitesi=Uygulama
+tech~Virus=Bug~Virus=Dasturdagi xato~Вирус=Баг~فيروس=خلل برمجي~Virus=Fallo~Virus=Bogue~Virüs=Yazılım hatası
+tech~Blue screen=Black screen~Ko'k ekran=Qora ekran~Синий экран=Чёрный экран~شاشة زرقاء=شاشة سوداء~Pantalla azul=Pantalla negra~Écran bleu=Écran noir~Mavi ekran=Siyah ekran
+animals~Lion=Tiger~Sher=Yo'lbars~Лев=Тигр~أسد=نمر~León=Tigre~Lion=Tigre~Aslan=Kaplan
+animals~Cat=Dog~Mushuk=It~Кошка=Собака~قط=كلب~Gato=Perro~Chat=Chien~Kedi=Köpek
+animals~Horse=Donkey~Ot=Eshak~Лошадь=Осёл~حصان=حمار~Caballo=Burro~Cheval=Âne~At=Eşek
+animals~Wolf=Fox~Bo'ri=Tulki~Волк=Лиса~ذئب=ثعلب~Lobo=Zorro~Loup=Renard~Kurt=Tilki
+animals~Eagle=Owl~Burgut=Boyqush~Орёл=Сова~نسر=بومة~Águila=Búho~Aigle=Hibou~Kartal=Baykuş
+animals~Shark=Dolphin~Akula=Delfin~Акула=Дельфин~قرش=دلفين~Tiburón=Delfín~Requin=Dauphin~Köpekbalığı=Yunus
+animals~Cow=Sheep~Sigir=Qo'y~Корова=Овца~بقرة=خروف~Vaca=Oveja~Vache=Mouton~İnek=Koyun
+animals~Bee=Ant~Asalari=Chumoli~Пчела=Муравей~نحلة=نملة~Abeja=Hormiga~Abeille=Fourmi~Arı=Karınca
+animals~Elephant=Giraffe~Fil=Jirafa~Слон=Жираф~فيل=زرافة~Elefante=Jirafa~Éléphant=Girafe~Fil=Zürafa
+animals~Frog=Turtle~Qurbaqa=Toshbaqa~Лягушка=Черепаха~ضفدع=سلحفاة~Rana=Tortuga~Grenouille=Tortue~Kurbağa=Kaplumbağa
+animals~Parrot=Pigeon~To'tiqush=Kaptar~Попугай=Голубь~ببغاء=حمامة~Loro=Paloma~Perroquet=Pigeon~Papağan=Güvercin
+animals~Rabbit=Squirrel~Quyon=Olmaxon~Кролик=Белка~أرنب=سنجاب~Conejo=Ardilla~Lapin=Écureuil~Tavşan=Sincap
+animals~Snake=Lizard~Ilon=Kaltakesak~Змея=Ящерица~ثعبان=سحلية~Serpiente=Lagarto~Serpent=Lézard~Yılan=Kertenkele
+animals~Bear=Monkey~Ayiq=Maymun~Медведь=Обезьяна~دب=قرد~Oso=Mono~Ours=Singe~Ayı=Maymun
+animals~Butterfly=Mosquito~Kapalak=Chivin~Бабочка=Комар~فراشة=بعوضة~Mariposa=Mosquito~Papillon=Moustique~Kelebek=Sivrisinek
+sports~Football=Basketball~Futbol=Basketbol~Футбол=Баскетбол~كرة القدم=كرة السلة~Fútbol=Baloncesto~Football=Basket~Futbol=Basketbol
+sports~Tennis=Badminton~Tennis=Badminton~Теннис=Бадминтон~تنس=ريشة طائرة~Tenis=Bádminton~Tennis=Badminton~Tenis=Badminton
+sports~Boxing=Wrestling~Boks=Kurash~Бокс=Борьба~ملاكمة=مصارعة~Boxeo=Lucha~Boxe=Lutte~Boks=Güreş
+sports~Swimming=Diving~Suzish=Sho'ng'ish~Плавание=Дайвинг~سباحة=غوص~Natación=Buceo~Natation=Plongée~Yüzme=Dalış
+sports~Skiing=Skating~Chang'i=Konki~Лыжи=Коньки~تزلج على الثلج=تزلج على الجليد~Esquí=Patinaje~Ski=Patinage~Kayak=Paten
+sports~Chess=Checkers~Shaxmat=Shashka~Шахматы=Шашки~شطرنج=داما~Ajedrez=Damas~Échecs=Dames~Satranç=Dama
+sports~Running=Cycling~Yugurish=Velosport~Бег=Велоспорт~جري=ركوب الدراجات~Atletismo=Ciclismo~Course=Cyclisme~Koşu=Bisiklet
+sports~Judo=Karate~Dzyudo=Karate~Дзюдо=Карате~جودو=كاراتيه~Judo=Kárate~Judo=Karaté~Judo=Karate
+sports~Referee=Coach~Hakam=Murabbiy~Судья=Тренер~حكم=مدرب~Árbitro=Entrenador~Arbitre=Entraîneur~Hakem=Antrenör
+sports~Stadium=Gym~Stadion=Sport zali~Стадион=Спортзал~ملعب=صالة رياضية~Estadio=Gimnasio~Stade=Salle de sport~Stadyum=Spor salonu
+sports~Medal=Trophy~Medal=Kubok~Медаль=Кубок~ميدالية=كأس~Medalla=Trofeo~Médaille=Trophée~Madalya=Kupa
+sports~Archery=Fishing~Kamondan otish=Baliq ovi~Стрельба из лука=Рыбалка~رماية=صيد السمك~Tiro con arco=Pesca~Tir à l'arc=Pêche~Okçuluk=Balıkçılık
+sports~Volleyball=Handball~Voleybol=Gandbol~Волейбол=Гандбол~كرة الطائرة=كرة اليد~Voleibol=Balonmano~Volley=Handball~Voleybol=Hentbol
+school~Pen=Pencil~Ruchka=Qalam~Ручка=Карандаш~قلم حبر=قلم رصاص~Bolígrafo=Lápiz~Stylo=Crayon~Tükenmez kalem=Kurşun kalem
+school~Teacher=Principal~O'qituvchi=Direktor~Учитель=Директор~معلم=مدير~Profesor=Director~Professeur=Directeur~Öğretmen=Müdür
+school~Exam=Homework~Imtihon=Uy vazifasi~Экзамен=Домашнее задание~امتحان=واجب منزلي~Examen=Deberes~Examen=Devoirs~Sınav=Ödev
+school~Math=Physics~Matematika=Fizika~Математика=Физика~رياضيات=فيزياء~Matemáticas=Física~Maths=Physique~Matematik=Fizik
+school~History=Geography~Tarix=Geografiya~История=География~تاريخ=جغرافيا~Historia=Geografía~Histoire=Géographie~Tarih=Coğrafya
+school~Library=Classroom~Kutubxona=Sinfxona~Библиотека=Класс~مكتبة=فصل~Biblioteca=Aula~Bibliothèque=Classe~Kütüphane=Sınıf
+school~Notebook=Textbook~Daftar=Darslik~Тетрадь=Учебник~دفتر=كتاب مدرسي~Cuaderno=Libro de texto~Cahier=Manuel~Defter=Ders kitabı
+school~Ruler=Compass~Chizg'ich=Sirkul~Линейка=Циркуль~مسطرة=فرجار~Regla=Compás~Règle=Compas~Cetvel=Pergel
+school~Eraser=Sharpener~O'chirg'ich=Qalamtarosh~Ластик=Точилка~ممحاة=مبراة~Goma=Sacapuntas~Gomme=Taille-crayon~Silgi=Kalemtıraş
+school~University=Kindergarten~Universitet=Bog'cha~Университет=Детский сад~جامعة=روضة~Universidad=Guardería~Université=Maternelle~Üniversite=Anaokulu
+school~Globe=Map~Globus=Xarita~Глобус=Карта~كرة أرضية=خريطة~Globo terráqueo=Mapa~Globe=Carte~Küre=Harita
+school~Chemistry=Biology~Kimyo=Biologiya~Химия=Биология~كيمياء=أحياء~Química=Biología~Chimie=Biologie~Kimya=Biyoloji
+school~Diploma=Certificate~Diplom=Sertifikat~Диплом=Сертификат~شهادة تخرج=شهادة تقدير~Diploma=Certificado~Diplôme=Certificat~Diploma=Sertifika
+places~Airport=Train station~Aeroport=Vokzal~Аэропорт=Вокзал~مطار=محطة قطار~Aeropuerto=Estación~Aéroport=Gare~Havalimanı=Gar
+places~Beach=Desert~Plyaj=Cho'l~Пляж=Пустыня~شاطئ=صحراء~Playa=Desierto~Plage=Désert~Plaj=Çöl
+places~Mountain=Hill~Tog'=Tepalik~Гора=Холм~جبل=تل~Montaña=Colina~Montagne=Colline~Dağ=Tepe
+places~River=Lake~Daryo=Ko'l~Река=Озеро~نهر=بحيرة~Río=Lago~Rivière=Lac~Nehir=Göl
+places~Museum=Theater~Muzey=Teatr~Музей=Театр~متحف=مسرح~Museo=Teatro~Musée=Théâtre~Müze=Tiyatro
+places~Hospital=Pharmacy~Kasalxona=Dorixona~Больница=Аптека~مستشفى=صيدلية~Hospital=Farmacia~Hôpital=Pharmacie~Hastane=Eczane
+places~Market=Mall~Bozor=Savdo markazi~Рынок=Торговый центр~سوق=مركز تجاري~Mercado=Centro comercial~Marché=Centre commercial~Pazar=AVM
+places~Hotel=Hostel~Mehmonxona=Yotoqxona~Отель=Хостел~فندق=نزل~Hotel=Hostal~Hôtel=Auberge~Otel=Pansiyon
+places~Restaurant=Cafe~Restoran=Kafe~Ресторан=Кафе~مطعم=مقهى~Restaurante=Cafetería~Restaurant=Bistrot~Restoran=Kafe
+places~Forest=Park~O'rmon=Istirohat bog'i~Лес=Парк~غابة=حديقة~Bosque=Parque~Forêt=Parc~Orman=Park
+places~Castle=Palace~Qal'a=Saroy~Крепость=Дворец~قلعة=قصر~Castillo=Palacio~Château=Palais~Kale=Saray
+places~Island=Peninsula~Orol=Yarim orol~Остров=Полуостров~جزيرة=شبه جزيرة~Isla=Península~Île=Presqu'île~Ada=Yarımada
+places~Paris=London~Parij=London~Париж=Лондон~باريس=لندن~París=Londres~Paris=Londres~Paris=Londra
+places~Egypt=Morocco~Misr=Marokash~Египет=Марокко~مصر=المغرب~Egipto=Marruecos~Égypte=Maroc~Mısır=Fas
+places~Bank=Post office~Bank=Pochta~Банк=Почта~بنك=مكتب بريد~Banco=Correos~Banque=Poste~Banka=Postane
+uzbek~Plov=Dimlama~Palov=Dimlama~Плов=Димлама~بيلاف=يخنة~Plov=Estofado~Plov=Ragoût~Pilav=Güveç
+uzbek~Samarkand=Bukhara~Samarqand=Buxoro~Самарканд=Бухара~سمرقند=بخارى~Samarcanda=Bujará~Samarcande=Boukhara~Semerkant=Buhara
+uzbek~Samsa=Manti~Somsa=Manti~Самса=Манты~سمبوسة=منتو~Samsa=Manti~Samsa=Manti~Samsa=Mantı
+uzbek~Teapot=Tea bowl~Choynak=Piyola~Чайник=Пиала~إبريق=فنجان~Tetera=Cuenco~Théière=Bol~Demlik=Kase
+uzbek~Silk=Cotton~Ipak=Paxta~Шёлк=Хлопок~حرير=قطن~Seda=Algodón~Soie=Coton~İpek=Pamuk
+uzbek~Bazaar=Teahouse~Bozor=Choyxona~Базар=Чайхана~بازار=بيت الشاي~Bazar=Casa de té~Bazar=Maison de thé~Çarşı=Çayhane
+uzbek~Melon=Pomegranate~Qovun=Anor~Дыня=Гранат~شمام=رمان~Melón=Granada~Melon=Grenade~Kavun=Nar
+uzbek~Minaret=Dome~Minora=Gumbaz~Минарет=Купол~مئذنة=قبة~Minarete=Cúpula~Minaret=Coupole~Minare=Kubbe
+uzbek~Carpet=Quilt~Gilam=Ko'rpa~Ковёр=Одеяло~سجادة=لحاف~Alfombra=Edredón~Tapis=Couette~Halı=Yorgan
+uzbek~Drum=Flute~Doira=Nay~Бубен=Флейта~دف=ناي~Pandero=Flauta~Tambourin=Flûte~Def=Ney
+uzbek~Amu Darya=Syr Darya~Amudaryo=Sirdaryo~Амударья=Сырдарья~جيحون=سيحون~Amu Daria=Sir Daria~Amou-Daria=Syr-Daria~Ceyhun=Seyhun

@@ -1,0 +1,30 @@
+Football|Rugby
+Basketball|Volleyball
+Tennis|Badminton
+Golf|Cricket
+Boxing|Wrestling
+Swimming|Diving
+Skiing|Snowboarding
+Skateboard|Rollerblades
+Chess|Checkers
+Marathon|Sprint
+Gym|Yoga
+Judo|Karate
+Archery|Shooting
+Surfing|Sailing
+Cycling|Motocross
+Hockey|Curling
+Baseball|Softball
+Olympics|World Cup
+Referee|Coach
+Stadium|Arena
+Trophy|Medal
+Goalkeeper|Defender
+Penalty|Free Kick
+Dumbbell|Barbell
+Treadmill|Exercise Bike
+Ping Pong|Squash
+Bowling|Billiards
+Gymnastics|Acrobatics
+Climbing|Hiking
+Fishing|Hunting
