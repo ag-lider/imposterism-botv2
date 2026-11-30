@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN git clone --depth 1 https://github.com /tmp/tgbot-cpp \
+RUN git clone --depth 1 https://github.com/reo7sp/tgbot-cpp.git /tmp/tgbot-cpp \
     && cmake -S /tmp/tgbot-cpp -B /tmp/tgbot-cpp/build \
     && cmake --build /tmp/tgbot-cpp/build -j"$(nproc)" \
     && cmake --install /tmp/tgbot-cpp/build \
