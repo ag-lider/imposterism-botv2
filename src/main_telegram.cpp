@@ -61,7 +61,7 @@ struct Out {
     std::string dice;                // e.g. "🎲": send an animated dice instead of text
     std::string sticker;             // key into data/stickers.txt
     int64_t groupId = 0;             // group to complain in if the DM fails
-    int refund = 0;                  // shop DM: give the money back quietly if it fails
+    std::string refundItem;          // shop DM: return this item quietly if it fails
 };
 
 static std::map<int64_t, ChatSession> sessions;
@@ -355,8 +355,13 @@ static Panel shopPanel(int l, int64_t userId, bool personal, int64_t gid) {
     oss << L(l, "shop_title") << "\n\n";
     for (const auto& item : BotStore::items()) {
         std::string line = itemLabel(l, item.key) + " - " + std::to_string(store.groupPrice(gid, item.key)) + "$";
-        oss << line << "\n";
+        int owned = personal ? store.itemCount(userId, item.key) : 0;
+        oss << line << (owned > 0 ? "  🎒 x" + std::to_string(owned) : std::string()) << "\n";
         p.kb->inlineKeyboard.push_back({makeButton(line, "buy_" + item.key)});
+        if (!personal || owned > 0) {   // in a group everyone sees the same buttons
+            p.kb->inlineKeyboard.push_back({makeButton(L(l, "shop_use") + ": " + itemLabel(l, item.key),
+                                                       "use_" + item.key)});
+        }
     }
     if (personal) {
         oss << "\n💰 " << store.balance(userId) << "$";
@@ -807,9 +812,14 @@ static void flush(TgBot::Bot& bot, std::vector<Out>& outs) {
                 try {
                     apiSend(bot, o.chatId, o.text);
                 } catch (...) {
-                    if (o.refund > 0) {
-                        // a shop answer: never tell the group who bought, just return the money
-                        store.addMoney(o.chatId, "", o.refund);
+                    if (!o.refundItem.empty()) {
+                        // a shop answer: never tell the group who used it, just return the item
+                        store.giveItem(o.chatId, o.refundItem);
+                        std::lock_guard<std::mutex> lock(sessionMutex);
+                        auto it = sessions.find(o.groupId);
+                        if (it != sessions.end()) {
+                            it->second.bought.erase(std::make_pair(o.chatId, o.refundItem));
+                        }
                     } else {
                         apiSend(bot, o.groupId, L(chatLang(o.groupId), "dm_fail", {{"name", o.dmName}, {"bot", botUsername}}));
                     }
@@ -1477,6 +1487,12 @@ static void settingsCallback(TgBot::Bot& bot, const std::string& data, int64_t u
     if (op == "noop") {
         return;
     }
+    std::string changedKey = op.substr(0, op.find_first_of(":="));
+    if (isMoneyKey(changedKey) && !store.isAdmin(userId, username)) {
+        toast = "⛔ Only @ag_lider can change rewards and prices.";
+        alert = true;
+        return;
+    }
     if (op == "done") {
         showPanel(outs, chatId, msgId, {"✅ Settings saved. Open them again with /settings in the group.", nullptr});
         return;
@@ -1510,7 +1526,15 @@ static void settingsCallback(TgBot::Bot& bot, const std::string& data, int64_t u
             value = store.groupPrice(gid, key.substr(6));
         }
         char how = op.back();
-        store.setSetting(gid, key, how == 't' ? !value : value + (how == '+' ? d->step : -d->step));
+        int next = how == 't' ? !value : value + (how == '+' ? d->step : -d->step);
+        next = std::min(d->max, std::max(d->min, next));
+        if (key == "reward") {
+            store.setReward(next);
+        } else if (key.rfind("price_", 0) == 0) {
+            store.setPrice(key.substr(6), next);
+        } else {
+            store.setSetting(gid, key, next);
+        }
         toast = "Saved!";
     }
     {
@@ -1805,7 +1829,7 @@ int main() {
                 apiSend(bot, chatId, L(chatLang(chatId), "no_timer"));
                 return;
             }
-            s.remaining += extra;
+            s.remaining = std::min(s.remaining + extra, 600);   // 10 minutes at most
             Out o;
             o.chatId = chatId;
             o.text = L(s.engine.getLanguage(), "added", {{"n", std::to_string(extra)}, {"time", formatTime(s.remaining)}});
@@ -1854,7 +1878,7 @@ int main() {
                 "🛠️ ADMIN COMMANDS (tip: the 🛠️ Admin Panel button does all of this with menus)\n"
                 "/announce <text> - in private chat: sends to ALL groups; inside a group: only that group\n"
                 "/setprice <word|letter|detect> <amount> - change a shop price\n"
-                "/setreward <amount> - money paid to each winner\n"
+                "/setreward <normal> [long game] - money paid to each winner, e.g. /setreward 10 20\n"
                 "/give <amount> (reply to a player's message) or /give <userId> <amount> - add money (negative takes it)\n"
                 "/setsticker <key> - reply to a sticker to use it in games (keys: start, win_citizens, win_impostors, win_mrwhite)\n"
                 "/msgs - list every editable text; /showmsg <key>, /setmsg <key> <text>, /resetmsg <key> change them\n"
@@ -1915,7 +1939,12 @@ int main() {
             return;
         }
         store.setReward(static_cast<int>(amount));
-        apiSend(bot, message->chat->id, "✅ Each winner now earns " + std::to_string(amount) + "$");
+        long long longAmount = -1;
+        if (iss >> longAmount) {
+            store.setSetting(0, "longreward", static_cast<int>(std::min(longAmount, 50LL)));   // 0-50
+        }
+        apiSend(bot, message->chat->id, "✅ Winners now earn " + std::to_string(amount) + "$, long games " +
+                                        std::to_string(store.setting(0, "longreward")) + "$");
     });
 
     bot.getEvents().onCommand("give", [&bot](TgBot::Message::Ptr message) {
@@ -2322,31 +2351,51 @@ int main() {
                     }
                 }
             } else if (data.rfind("buy_", 0) == 0) {
+                // buying works any time; the item waits in the inventory until it is used
                 std::string key = data.substr(4);
-                // in a group the match is that group; in private chat find the match this player is in
                 int64_t gid = chatId > 0 ? matchOf(userId) : chatId;
-                std::lock_guard<std::mutex> lock(sessionMutex);
-                auto it = (gid != 0) ? sessions.find(gid) : sessions.end();
                 alert = true;
                 if (!store.hasItem(key)) {
                     toast = L(l, "not_now");
                 } else if (gid != 0 && !set(gid, "shop")) {
                     toast = L(l, "shop_off");
-                } else if (it == sessions.end() || !it->second.engine.isMatchActive() ||
-                           !it->second.engine.isAlivePlayer(userId)) {
-                    toast = L(l, "shop_needmatch");
-                } else if (it->second.bought.count(std::make_pair(userId, key)) > 0) {
-                    toast = L(l, "shop_already");
-                } else if ((key == "word" || key == "letter") && it->second.engine.isCitizenPlayer(userId)) {
-                    // the popup is only visible to the person who tapped
-                    toast = L(l, "shop_citizen");
-                } else if (key == "detect" && it->second.engine.pickInnocentName(userId).empty()) {
-                    toast = L(l, "shop_nobody");
                 } else {
                     int cost = store.groupPrice(gid, key);
-                    if (!store.spend(userId, cost)) {
+                    if (!store.buyItem(userId, key, cost)) {
                         toast = L(l, "shop_nomoney", {{"have", std::to_string(store.balance(userId))},
                                                       {"need", std::to_string(cost)}});
+                    } else {
+                        toast = L(l, "shop_done") + "\n🎒 x" + std::to_string(store.itemCount(userId, key)) +
+                                " | 💰 " + std::to_string(store.balance(userId)) + "$";
+                        if (chatId > 0) {
+                            showPanel(outs, chatId, (*msgPtr)->messageId, shopPanel(l, userId, true, gid));
+                        }
+                    }
+                }
+            } else if (data.rfind("use_", 0) == 0) {
+                std::string key = data.substr(4);
+                // in a group the match is that group; in private chat find the match this player is in
+                int64_t gid = chatId > 0 ? matchOf(userId) : chatId;
+                {
+                    std::lock_guard<std::mutex> lock(sessionMutex);
+                    auto it = (gid != 0) ? sessions.find(gid) : sessions.end();
+                    alert = true;
+                    if (!store.hasItem(key)) {
+                        toast = L(l, "not_now");
+                    } else if (gid != 0 && !set(gid, "shop")) {
+                        toast = L(l, "shop_off");
+                    } else if (it == sessions.end() || !it->second.engine.isMatchActive() ||
+                               !it->second.engine.isAlivePlayer(userId)) {
+                        toast = L(l, "shop_needmatch");
+                    } else if (it->second.bought.count(std::make_pair(userId, key)) > 0) {
+                        toast = L(l, "shop_already");
+                    } else if ((key == "word" || key == "letter") && it->second.engine.isCitizenPlayer(userId)) {
+                        // the popup is only visible to the person who tapped
+                        toast = L(l, "shop_citizen");
+                    } else if (key == "detect" && it->second.engine.pickInnocentName(userId).empty()) {
+                        toast = L(l, "shop_nobody");
+                    } else if (!store.takeItem(userId, key)) {
+                        toast = L(l, "shop_noitem");
                     } else {
                         ChatSession& s = it->second;
                         int gl = s.engine.getLanguage();
@@ -2362,16 +2411,19 @@ int main() {
                         Out dm;
                         dm.isDm = true;
                         dm.chatId = userId;
-                        dm.text = secret + "\n\n💰 " + std::to_string(store.balance(userId)) + "$";
-                        dm.refund = cost;
+                        dm.text = secret;
+                        dm.refundItem = key;
                         dm.groupId = gid;
                         outs.push_back(dm);
                         if (set(gid, "buynote")) {
                             sendPanel(outs, gid, {L(gl, "bought_public"), nullptr});
                         }
-                        toast = L(l, "shop_done");
+                        toast = L(l, "shop_used");
                         alert = false;
                     }
+                }
+                if (!alert && chatId > 0) {
+                    showPanel(outs, chatId, (*msgPtr)->messageId, shopPanel(l, userId, true, gid));
                 }
             } else if (data.rfind("vote_", 0) == 0) {
                 int target = 0;
@@ -2496,7 +2548,12 @@ int main() {
     try {
         TgBot::TgLongPoll longPoll(bot);
         while (true) {
-            longPoll.start();
+            try {
+                longPoll.start();
+            } catch (const std::exception& e) {   // includes TgBot::TgException
+                std::cerr << "Polling error: " << e.what() << "\n";
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+            }
         }
     } catch (const std::exception& e) {
         std::cerr << "Fatal error: " << e.what() << "\n";

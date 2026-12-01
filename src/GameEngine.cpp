@@ -211,7 +211,13 @@ bool GameEngine::addPlayer(int64_t userId, const std::string& name) {
             return false;
         }
     }
-    players.push_back({userId, name, PlayerRole::CITIZEN, true, false, 0, -1});
+    std::string safeName = name;
+    for (char& c : safeName) {
+        if (c == '|' || c == '\n' || c == '\r') {
+            c = ' ';   // '|' in a name could forge leaderboard scores
+        }
+    }
+    players.push_back({userId, safeName, PlayerRole::CITIZEN, true, false, 0, -1});
     return true;
 }
 
@@ -338,6 +344,7 @@ bool GameEngine::startMatch() {
         players[i].votedFor = -1;
         players[i].hasHint = true;
         players[i].kicked = false;
+        players[i].cluesGiven = 0;
         if (roles[i] == PlayerRole::SPY) {
             std::bernoulli_distribution getsHint(hintPercent / 100.0);
             players[i].hasHint = getsHint(rng);
@@ -424,7 +431,7 @@ ClueResult GameEngine::submitClue(int64_t userId, const std::string& text) {
         r.message = tr("not_now");
         return r;
     }
-    const Player& p = players[clueQueue[cluePos]];
+    Player& p = players[clueQueue[cluePos]];
     if (p.userId != userId) {
         return r;   // not their turn: stay silent so normal chatter is ignored
     }
@@ -461,6 +468,7 @@ ClueResult GameEngine::submitClue(int64_t userId, const std::string& text) {
     clueLog.push_back("💬 R" + std::to_string(round) + " • " + p.name + ": " + clue);
     ++cluePos;
     ++cluesThisRound;
+    ++p.cluesGiven;
     r.accepted = true;
     r.roundComplete = (cluePos >= clueQueue.size());
     return r;
@@ -1055,7 +1063,7 @@ void GameEngine::updateLeaderboard(const std::vector<int64_t>& winnerIds) {
         std::vector<std::pair<int64_t, std::string>> winners;
         for (int64_t wId : winnerIds) {
             for (const auto& p : players) {
-                if (p.userId == wId) {
+                if (p.userId == wId && p.cluesGiven > 0) {
                     winners.push_back({p.userId, p.name});
                 }
             }

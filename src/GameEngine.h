@@ -43,6 +43,7 @@ struct Player {
     int votedFor = -1;   // index into players, -1 = none
     bool hasHint = true; // spies only: false = no word this match
     bool kicked = false; // removed by an admin (never counts as a winner)
+    int cluesGiven = 0;  // must be > 0 to be paid
 };
 
 struct PlayerAssignment {

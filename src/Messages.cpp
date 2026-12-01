@@ -44,7 +44,7 @@ vote_timeout|⏰ Voting time is up with no clear winner, nobody leaves. Round {r
 win_citizens|🎉🏆 All impostors caught! CITIZENS WIN!\n\n🔑 Citizen word: {word}\n🕵️ Spy word: {spy_word}
 win_impostors|💀😈 IMPOSTORS WIN!\n\n🔑 Citizen word: {word}\n🕵️ Spy word: {spy_word}
 payout|💰 +{reward}$ for each winner: {names}\nCheck /balance, spend it in /shop 🛒
-bought_public|🛒 Someone just bought a secret advantage... 👀
+bought_public|🛒 Someone just used a secret advantage... 👀
 lobby_players|👥 Players ({count}/{max}):
 lobby_need|⏳ Need {n} more player(s).
 lobby_ready|✅ Ready to start!
@@ -106,7 +106,7 @@ menu_title|🕵️ IMPOSTERISM\n\nTap a button 👇
 gameover|🏁 Game over - what next?
 idle_cancel|😴 No hints for 2 rounds, game cancelled.
 dm_fail|Could not DM {name}. Open @{bot} and press START!
-shop_title|🛒 SHOP\nBuy during a match. Only you see the answer 🤫
+shop_title|🛒 SHOP\nBuy any time, use during a match. Only you see the answer 🤫
 shop_reward|🏆 Win: +{reward}$ (more than {after} rounds: +{long}$)
 shop_off|🛒 The shop is turned off here.
 item_word|🔓 Reveal the secret word
@@ -116,12 +116,15 @@ balance|💰 {name}, you have {money}$
 secret_word|🔓 The Citizens' word is: {word}
 secret_letter|🔤 The Citizens' word {hint}
 secret_detect|🕵️ {name} is NOT an impostor.
-shop_needmatch|Shop works during a match, for living players.
-shop_already|You already bought this in this match.
+shop_needmatch|You can use items during a match, while you are alive.
+shop_already|You already used this in this match.
 shop_citizen|You're a Citizen, you already know the word!
 shop_nobody|Nobody left to reveal.
 shop_nomoney|Not enough money: you have {have}$, need {need}$.
-shop_done|Purchased! Check your private chat.
+shop_done|Added to your items 🎒
+shop_use|🎒 Use
+shop_noitem|You don't own this item. Buy it first.
+shop_used|Used! Check your private chat.
 only_admin|⛔ Only group admins can do that.
 use_in_group|Use this in a group chat.
 lobby_already|A lobby is already open, tap Join!
@@ -178,7 +181,7 @@ vote_timeout|⏰ Ovoz vaqti tugadi, hech kim chiqmadi. {round}-raund.
 win_citizens|🎉🏆 Barcha josuslar topildi! FUQAROLAR G'ALABASI!\n\n🔑 Fuqaro so'zi: {word}\n🕵️ Josus so'zi: {spy_word}
 win_impostors|💀😈 JOSUSLAR G'ALABASI!\n\n🔑 Fuqaro so'zi: {word}\n🕵️ Josus so'zi: {spy_word}
 payout|💰 Har bir g'olibga +{reward}$: {names}\n/balance va /shop 🛒
-bought_public|🛒 Kimdir maxfiy ustunlik sotib oldi... 👀
+bought_public|🛒 Kimdir maxfiy ustunlikdan foydalandi... 👀
 lobby_players|👥 O'yinchilar ({count}/{max}):
 lobby_need|⏳ Yana {n} o'yinchi kerak.
 lobby_ready|✅ Boshlashga tayyor!
@@ -240,7 +243,7 @@ menu_title|🕵️ IMPOSTERISM\n\nTugmani bosing 👇
 gameover|🏁 O'yin tugadi. Endi nima?
 idle_cancel|😴 2 raund ishora yo'q, o'yin bekor qilindi.
 dm_fail|{name}ga yozib bo'lmadi. @{bot}da START bosing!
-shop_title|🛒 DO'KON\nO'yin paytida xarid qiling. Javobni faqat siz ko'rasiz 🤫
+shop_title|🛒 DO'KON\nIstalgan vaqtda oling, o'yinda ishlating. Javobni faqat siz ko'rasiz 🤫
 shop_reward|🏆 G'alaba: +{reward}$ ({after} raunddan ko'p: +{long}$)
 shop_off|🛒 Bu yerda do'kon o'chirilgan.
 item_word|🔓 Maxfiy so'zni ochish
@@ -250,12 +253,15 @@ balance|💰 {name}, sizda {money}$
 secret_word|🔓 Fuqarolar so'zi: {word}
 secret_letter|🔤 Fuqarolar so'zi {hint}
 secret_detect|🕵️ {name} josus EMAS.
-shop_needmatch|Do'kon faqat o'yin paytida, tirik o'yinchilarga.
-shop_already|Buni allaqachon sotib olgansiz.
+shop_needmatch|Buyumni faqat o'yin paytida, tirik bo'lsangiz ishlata olasiz.
+shop_already|Bu o'yinda buni allaqachon ishlatgansiz.
 shop_citizen|Siz fuqarosiz, so'zni bilasiz!
 shop_nobody|Ochadigan odam qolmadi.
 shop_nomoney|Pul yetmaydi: sizda {have}$, kerak {need}$.
-shop_done|Sotib olindi! Shaxsiy chatni qarang.
+shop_done|Buyumlaringizga qo'shildi 🎒
+shop_use|🎒 Ishlatish
+shop_noitem|Sizda bu buyum yo'q. Avval sotib oling.
+shop_used|Ishlatildi! Shaxsiy chatni qarang.
 only_admin|⛔ Faqat guruh adminlari uchun.
 use_in_group|Buni guruhda ishlating.
 lobby_already|Lobbi ochiq, qo'shiling!
@@ -312,7 +318,7 @@ vote_timeout|⏰ Время вышло, никто не выбывает. Рау
 win_citizens|🎉🏆 Самозванцы пойманы! ПОБЕДА МИРНЫХ!\n\n🔑 Слово мирных: {word}\n🕵️ Слово шпиона: {spy_word}
 win_impostors|💀😈 ПОБЕДА САМОЗВАНЦЕВ!\n\n🔑 Слово мирных: {word}\n🕵️ Слово шпиона: {spy_word}
 payout|💰 +{reward}$ каждому победителю: {names}\n/balance и /shop 🛒
-bought_public|🛒 Кто-то купил секретное преимущество... 👀
+bought_public|🛒 Кто-то использовал секретное преимущество... 👀
 lobby_players|👥 Игроки ({count}/{max}):
 lobby_need|⏳ Нужно ещё игроков: {n}.
 lobby_ready|✅ Можно начинать!
@@ -374,7 +380,7 @@ menu_title|🕵️ IMPOSTERISM\n\nНажмите кнопку 👇
 gameover|🏁 Игра окончена. Что дальше?
 idle_cancel|😴 2 раунда без подсказок, игра отменена.
 dm_fail|Не могу написать {name}. Откройте @{bot} и нажмите START!
-shop_title|🛒 МАГАЗИН\nПокупки во время игры. Ответ видите только вы 🤫
+shop_title|🛒 МАГАЗИН\nПокупайте когда угодно, используйте в игре. Ответ видите только вы 🤫
 shop_reward|🏆 Победа: +{reward}$ (больше {after} раундов: +{long}$)
 shop_off|🛒 Магазин здесь отключён.
 item_word|🔓 Открыть секретное слово
@@ -384,12 +390,15 @@ balance|💰 {name}, у вас {money}$
 secret_word|🔓 Слово мирных: {word}
 secret_letter|🔤 Слово мирных {hint}
 secret_detect|🕵️ {name} НЕ самозванец.
-shop_needmatch|Магазин работает во время игры для живых.
-shop_already|Вы это уже купили.
+shop_needmatch|Предметы можно использовать во время игры, пока вы живы.
+shop_already|Вы уже использовали это в этой игре.
 shop_citizen|Вы мирный и уже знаете слово!
 shop_nobody|Некого раскрывать.
 shop_nomoney|Мало денег: есть {have}$, нужно {need}$.
-shop_done|Куплено! Смотрите личный чат.
+shop_done|Добавлено в ваши предметы 🎒
+shop_use|🎒 Использовать
+shop_noitem|У вас нет этого предмета. Сначала купите.
+shop_used|Использовано! Смотрите личный чат.
 only_admin|⛔ Только для админов группы.
 use_in_group|Используйте это в группе.
 lobby_already|Лобби уже открыто, входите!
@@ -446,7 +455,7 @@ vote_timeout|⏰ انتهى التصويت دون حسم، لا أحد يخرج.
 win_citizens|🎉🏆 انكشف كل المحتالين! فاز المواطنون!\n\n🔑 كلمة المواطنين: {word}\n🕵️ كلمة الجاسوس: {spy_word}
 win_impostors|💀😈 فاز المحتالون!\n\n🔑 كلمة المواطنين: {word}\n🕵️ كلمة الجاسوس: {spy_word}
 payout|💰 +{reward}$ لكل فائز: {names}\n/balance و /shop 🛒
-bought_public|🛒 اشترى أحدهم ميزة سرية... 👀
+bought_public|🛒 استخدم أحدهم ميزة سرية... 👀
 lobby_players|👥 اللاعبون ({count}/{max}):
 lobby_need|⏳ نحتاج {n} لاعبين إضافيين.
 lobby_ready|✅ جاهزون للبدء!
@@ -508,7 +517,7 @@ menu_title|🕵️ IMPOSTERISM\n\nاضغط زراً 👇
 gameover|🏁 انتهت اللعبة. ماذا بعد؟
 idle_cancel|😴 لا تلميحات لجولتين، أُلغيت اللعبة.
 dm_fail|تعذرت مراسلة {name}. افتح @{bot} واضغط START!
-shop_title|🛒 المتجر\nاشترِ أثناء اللعبة. وحدك ترى الإجابة 🤫
+shop_title|🛒 المتجر\nاشترِ في أي وقت واستخدم أثناء اللعبة. وحدك ترى الإجابة 🤫
 shop_reward|🏆 الفوز: +{reward}$ (أكثر من {after} جولات: +{long}$)
 shop_off|🛒 المتجر مغلق هنا.
 item_word|🔓 كشف الكلمة السرية
@@ -518,12 +527,15 @@ balance|💰 {name}، رصيدك {money}$
 secret_word|🔓 كلمة المواطنين: {word}
 secret_letter|🔤 كلمة المواطنين {hint}
 secret_detect|🕵️ {name} ليس محتالاً.
-shop_needmatch|المتجر أثناء اللعبة وللأحياء فقط.
-shop_already|اشتريت هذا بالفعل.
+shop_needmatch|يمكنك استخدام الأغراض أثناء اللعبة وأنت حي.
+shop_already|استخدمت هذا بالفعل في هذه اللعبة.
 shop_citizen|أنت مواطن وتعرف الكلمة!
 shop_nobody|لا أحد لكشفه.
 shop_nomoney|الرصيد لا يكفي: لديك {have}$ والمطلوب {need}$.
-shop_done|تم الشراء! تفقد الخاص.
+shop_done|أضيف إلى أغراضك 🎒
+shop_use|🎒 استخدام
+shop_noitem|لا تملك هذا الغرض. اشترِه أولاً.
+shop_used|تم الاستخدام! تفقد الخاص.
 only_admin|⛔ للمشرفين فقط.
 use_in_group|استخدم هذا في مجموعة.
 lobby_already|الغرفة مفتوحة، انضم!
@@ -580,7 +592,7 @@ vote_timeout|⏰ Se acabó el tiempo y nadie sale. Ronda {round}.
 win_citizens|🎉🏆 ¡GANAN LOS CIUDADANOS!\n\n🔑 Palabra: {word}\n🕵️ Palabra del espía: {spy_word}
 win_impostors|💀😈 ¡GANAN LOS IMPOSTORES!\n\n🔑 Palabra: {word}\n🕵️ Palabra del espía: {spy_word}
 payout|💰 +{reward}$ por ganador: {names}\n/balance y /shop 🛒
-bought_public|🛒 Alguien compró una ventaja secreta... 👀
+bought_public|🛒 Alguien usó una ventaja secreta... 👀
 lobby_players|👥 Jugadores ({count}/{max}):
 lobby_need|⏳ Faltan {n} jugador(es).
 lobby_ready|✅ ¡Listos!
@@ -642,7 +654,7 @@ menu_title|🕵️ IMPOSTERISM\n\nToca un botón 👇
 gameover|🏁 Fin. ¿Y ahora?
 idle_cancel|😴 2 rondas sin pistas, partida cancelada.
 dm_fail|No pude escribir a {name}. Abre @{bot} y pulsa START.
-shop_title|🛒 TIENDA\nCompra durante la partida. Solo tú ves la respuesta 🤫
+shop_title|🛒 TIENDA\nCompra cuando quieras, usa en la partida. Solo tú ves la respuesta 🤫
 shop_reward|🏆 Victoria: +{reward}$ (más de {after} rondas: +{long}$)
 shop_off|🛒 La tienda está desactivada.
 item_word|🔓 Revelar la palabra
@@ -652,12 +664,15 @@ balance|💰 {name}, tienes {money}$
 secret_word|🔓 La palabra es: {word}
 secret_letter|🔤 La palabra {hint}
 secret_detect|🕵️ {name} NO es impostor.
-shop_needmatch|Solo durante la partida y para vivos.
-shop_already|Ya lo compraste.
+shop_needmatch|Usa objetos durante la partida, mientras sigas vivo.
+shop_already|Ya lo usaste en esta partida.
 shop_citizen|Eres ciudadano, ya la sabes.
 shop_nobody|No queda nadie.
 shop_nomoney|Sin saldo: tienes {have}$, cuesta {need}$.
-shop_done|¡Comprado! Mira tu chat privado.
+shop_done|Añadido a tus objetos 🎒
+shop_use|🎒 Usar
+shop_noitem|No tienes este objeto. Cómpralo primero.
+shop_used|¡Usado! Mira tu chat privado.
 only_admin|⛔ Solo admins del grupo.
 use_in_group|Úsalo en un grupo.
 lobby_already|Ya hay sala, ¡únete!
@@ -714,7 +729,7 @@ vote_timeout|⏰ Temps écoulé, personne ne sort. Tour {round}.
 win_citizens|🎉🏆 LES CITOYENS GAGNENT !\n\n🔑 Mot : {word}\n🕵️ Mot de l'espion : {spy_word}
 win_impostors|💀😈 LES IMPOSTEURS GAGNENT !\n\n🔑 Mot : {word}\n🕵️ Mot de l'espion : {spy_word}
 payout|💰 +{reward}$ par gagnant : {names}\n/balance et /shop 🛒
-bought_public|🛒 Quelqu'un a acheté un avantage secret... 👀
+bought_public|🛒 Quelqu'un a utilisé un avantage secret... 👀
 lobby_players|👥 Joueurs ({count}/{max}) :
 lobby_need|⏳ Il manque {n} joueur(s).
 lobby_ready|✅ Prêt à démarrer !
@@ -776,7 +791,7 @@ menu_title|🕵️ IMPOSTERISM\n\nTouche un bouton 👇
 gameover|🏁 Partie terminée. Et maintenant ?
 idle_cancel|😴 2 tours sans indice, partie annulée.
 dm_fail|Impossible d'écrire à {name}. Ouvre @{bot} et appuie sur START !
-shop_title|🛒 BOUTIQUE\nAchète pendant la partie. Toi seul vois la réponse 🤫
+shop_title|🛒 BOUTIQUE\nAchète quand tu veux, utilise pendant la partie. Toi seul vois la réponse 🤫
 shop_reward|🏆 Victoire : +{reward}$ (plus de {after} tours : +{long}$)
 shop_off|🛒 La boutique est désactivée.
 item_word|🔓 Révéler le mot
@@ -786,12 +801,15 @@ balance|💰 {name}, tu as {money}$
 secret_word|🔓 Le mot est : {word}
 secret_letter|🔤 Le mot {hint}
 secret_detect|🕵️ {name} n'est PAS un imposteur.
-shop_needmatch|Pendant une partie, pour les joueurs en vie.
-shop_already|Déjà acheté.
+shop_needmatch|Utilise tes objets pendant une partie, tant que tu es en vie.
+shop_already|Déjà utilisé dans cette partie.
 shop_citizen|Tu es citoyen, tu connais le mot !
 shop_nobody|Personne à révéler.
 shop_nomoney|Pas assez : {have}$, il faut {need}$.
-shop_done|Acheté ! Regarde en privé.
+shop_done|Ajouté à tes objets 🎒
+shop_use|🎒 Utiliser
+shop_noitem|Tu n'as pas cet objet. Achète-le d'abord.
+shop_used|Utilisé ! Regarde en privé.
 only_admin|⛔ Réservé aux admins.
 use_in_group|À utiliser dans un groupe.
 lobby_already|Un salon est ouvert, rejoins !
@@ -848,7 +866,7 @@ vote_timeout|⏰ Süre doldu, kimse çıkmadı. Tur {round}.
 win_citizens|🎉🏆 VATANDAŞLAR KAZANDI!\n\n🔑 Kelime: {word}\n🕵️ Casus kelimesi: {spy_word}
 win_impostors|💀😈 SAHTEKÂRLAR KAZANDI!\n\n🔑 Kelime: {word}\n🕵️ Casus kelimesi: {spy_word}
 payout|💰 Her kazanana +{reward}$: {names}\n/balance ve /shop 🛒
-bought_public|🛒 Birisi gizli bir avantaj aldı... 👀
+bought_public|🛒 Birisi gizli bir avantaj kullandı... 👀
 lobby_players|👥 Oyuncular ({count}/{max}):
 lobby_need|⏳ {n} oyuncu daha gerekli.
 lobby_ready|✅ Başlamaya hazır!
@@ -910,7 +928,7 @@ menu_title|🕵️ IMPOSTERISM\n\nBir düğmeye dokun 👇
 gameover|🏁 Oyun bitti. Sırada ne var?
 idle_cancel|😴 2 tur ipucu yok, oyun iptal.
 dm_fail|{name} kişisine yazılamadı. @{bot} açıp START'a bas!
-shop_title|🛒 MAĞAZA\nOyun sırasında al. Cevabı yalnız sen görürsün 🤫
+shop_title|🛒 MAĞAZA\nİstediğin zaman al, oyunda kullan. Cevabı yalnız sen görürsün 🤫
 shop_reward|🏆 Galibiyet: +{reward}$ ({after} turdan fazla: +{long}$)
 shop_off|🛒 Mağaza burada kapalı.
 item_word|🔓 Gizli kelimeyi aç
@@ -920,12 +938,15 @@ balance|💰 {name}, paran {money}$
 secret_word|🔓 Kelime: {word}
 secret_letter|🔤 Kelime {hint}
 secret_detect|🕵️ {name} sahtekâr DEĞİL.
-shop_needmatch|Yalnız oyun sırasında, hayattakilere.
-shop_already|Bunu zaten aldın.
+shop_needmatch|Eşyaları oyun sırasında, hayattayken kullanabilirsin.
+shop_already|Bunu bu oyunda zaten kullandın.
 shop_citizen|Vatandaşsın, kelimeyi biliyorsun!
 shop_nobody|Açılacak kimse yok.
 shop_nomoney|Yetersiz: {have}$ var, {need}$ gerek.
-shop_done|Alındı! Özel sohbete bak.
+shop_done|Eşyalarına eklendi 🎒
+shop_use|🎒 Kullan
+shop_noitem|Bu eşya sende yok. Önce satın al.
+shop_used|Kullanıldı! Özel sohbete bak.
 only_admin|⛔ Yalnızca grup yöneticileri.
 use_in_group|Bunu grupta kullan.
 lobby_already|Lobi açık, katıl!

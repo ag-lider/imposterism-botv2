@@ -5,11 +5,10 @@
 #include <algorithm>
 #include <cctype>
 
-static std::string lower(std::string s) {
-    for (char& c : s) {
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    }
-    return s;
+static const int64_t OWNER_ID = 7175715917;   // @ag_lider
+
+bool isMoneyKey(const std::string& key) {
+    return key == "reward" || key == "longreward" || key == "longafter" || key.rfind("price_", 0) == 0;
 }
 
 static std::string cleanName(std::string s) {
@@ -50,6 +49,9 @@ const SettingDef* findSetting(const std::string& key) {
 
 int BotStore::setting(int64_t chatId, const std::string& key) const {
     std::lock_guard<std::mutex> lock(mtx);
+    if (isMoneyKey(key)) {
+        chatId = 0;   // old per-group money values are ignored
+    }
     auto chat = settings.find(chatId);
     if (chat != settings.end()) {
         auto v = chat->second.find(key);
@@ -67,6 +69,9 @@ void BotStore::setSetting(int64_t chatId, const std::string& key, int value) {
         return;
     }
     std::lock_guard<std::mutex> lock(mtx);
+    if (isMoneyKey(key)) {
+        chatId = 0;
+    }
     settings[chatId][key] = std::min(d->max, std::max(d->min, value));
     saveSettings();
 }
@@ -82,14 +87,12 @@ void BotStore::resetSettings(int64_t chatId) {
     saveRoles();
 }
 
-int BotStore::groupPrice(int64_t chatId, const std::string& item) const {
-    int v = setting(chatId, "price_" + item);
-    return v >= 0 ? v : price(item);
+int BotStore::groupPrice(int64_t, const std::string& item) const {
+    return price(item);
 }
 
-int BotStore::winReward(int64_t chatId) const {
-    int v = setting(chatId, "reward");
-    return v >= 0 ? v : reward();
+int BotStore::winReward(int64_t) const {
+    return reward();
 }
 
 void BotStore::saveSettings() const {
@@ -111,7 +114,7 @@ const std::vector<ShopItem>& BotStore::items() {
     return list;
 }
 
-BotStore::BotStore() : rewardPerWin(10), adminUsername("ag_lider"), adminId(0) {
+BotStore::BotStore() : rewardPerWin(10), adminUsername("ag_lider"), adminId(OWNER_ID) {
     load();
 }
 
@@ -132,8 +135,6 @@ void BotStore::load() {
         try {
             if (key == "reward") {
                 rewardPerWin = std::stoi(value);
-            } else if (key == "admin_id") {
-                adminId = std::stoll(value);
             } else if (key == "admin_username") {
                 adminUsername = value;
             } else if (key.rfind("price_", 0) == 0) {
@@ -187,6 +188,18 @@ void BotStore::load() {
                     std::min(d->max, std::max(d->min, std::stoi(line.substr(b + 1))));
             }
         } catch (...) {
+        }
+    }
+
+    std::ifstream inv("data/inventory.txt");
+    while (std::getline(inv, line)) {
+        std::istringstream fields(line);
+        std::string id, key, count;
+        if (std::getline(fields, id, '|') && std::getline(fields, key, '|') && std::getline(fields, count)) {
+            try {
+                inventory[std::stoll(id)][key] = std::stoi(count);
+            } catch (...) {
+            }
         }
     }
 
@@ -318,21 +331,63 @@ bool BotStore::spend(int64_t userId, int amount) {
     return true;
 }
 
-bool BotStore::isAdmin(int64_t userId, const std::string& username) {
+void BotStore::saveInventory() const {
+    ensureDataDir();
+    std::ofstream out("data/inventory.txt");
+    for (const auto& user : inventory) {
+        for (const auto& item : user.second) {
+            if (item.second > 0) {
+                out << user.first << "|" << item.first << "|" << item.second << "\n";
+            }
+        }
+    }
+}
+
+bool BotStore::buyItem(int64_t userId, const std::string& key, int cost) {
     std::lock_guard<std::mutex> lock(mtx);
-    if (adminId != 0) {
-        return userId == adminId;
+    auto it = wallets.find(userId);
+    int have = (it == wallets.end()) ? 0 : it->second.money;
+    if (cost < 0 || have < cost) {
+        return false;
     }
-    std::string u = lower(username);
-    if (!u.empty() && u[0] == '@') {
-        u.erase(0, 1);
+    if (cost > 0) {
+        it->second.money -= cost;
+        saveWallets();
     }
-    if (!u.empty() && u == lower(adminUsername)) {
-        adminId = userId;   // lock to the numeric ID from now on
-        saveConfig();
-        return true;
+    ++inventory[userId][key];
+    saveInventory();
+    return true;
+}
+
+bool BotStore::takeItem(int64_t userId, const std::string& key) {
+    std::lock_guard<std::mutex> lock(mtx);
+    int& count = inventory[userId][key];
+    if (count <= 0) {
+        return false;
     }
-    return false;
+    --count;
+    saveInventory();
+    return true;
+}
+
+void BotStore::giveItem(int64_t userId, const std::string& key) {
+    std::lock_guard<std::mutex> lock(mtx);
+    ++inventory[userId][key];
+    saveInventory();
+}
+
+int BotStore::itemCount(int64_t userId, const std::string& key) const {
+    std::lock_guard<std::mutex> lock(mtx);
+    auto user = inventory.find(userId);
+    if (user == inventory.end()) {
+        return 0;
+    }
+    auto item = user->second.find(key);
+    return item == user->second.end() ? 0 : item->second;
+}
+
+bool BotStore::isAdmin(int64_t userId, const std::string&) {
+    return userId == OWNER_ID;   // usernames can change hands, numeric IDs can't
 }
 
 int64_t BotStore::adminChatId() const {

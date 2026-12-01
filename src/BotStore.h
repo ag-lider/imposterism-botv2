@@ -21,6 +21,7 @@ struct SettingDef {
     int step;
 };
 const SettingDef* findSetting(const std::string& key);
+bool isMoneyKey(const std::string& key);   // rewards and prices: bot owner only, same in every group
 
 // per-group role setup, changed by the group admin with buttons
 struct RoleSetting {
@@ -50,6 +51,12 @@ public:
     int balance(int64_t userId) const;
     void addMoney(int64_t userId, const std::string& name, int amount);   // never goes below 0
     bool spend(int64_t userId, int amount);
+
+    // inventory: items are bought any time and used later during a match (data/inventory.txt)
+    bool buyItem(int64_t userId, const std::string& key, int cost);   // false = not enough money
+    bool takeItem(int64_t userId, const std::string& key);            // false = none owned
+    void giveItem(int64_t userId, const std::string& key);
+    int itemCount(int64_t userId, const std::string& key) const;
 
     // admin: matched by @username the first time, then locked to that numeric Telegram ID
     bool isAdmin(int64_t userId, const std::string& username);
@@ -88,6 +95,8 @@ private:
     std::map<int64_t, RoleSetting> roleSettings;
 
     std::map<int64_t, std::map<std::string, int>> settings;
+    std::map<int64_t, std::map<std::string, int>> inventory;
+    void saveInventory() const;
 
     void saveSettings() const;
     void load();
