@@ -1,0 +1,18 @@
+# secrets
+.env
+
+# runtime data (wallets, leaderboard)
+data/
+
+# compiled files
+imposter_bot
+test
+*.exe
+*.o
+*.out
+
+# editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
