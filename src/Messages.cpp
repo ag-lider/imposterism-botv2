@@ -31,6 +31,8 @@ discussion|💬 Discussion time: {time}\n🗣️ Accuse, defend, bluff!
 discussion_end|⏰ Discussion time is over.
 decision_title|🚨 Do you know who the impostor is?\n{status}
 tie|⚖️ It's a TIE! Vote again.
+vote_skipped|⏭️ Skip won: nobody leaves. Round {round}: give more clues!
+btn_voteskip|⏭️ Not sure? Skip
 role_name_spy|a SPY 🕵️
 role_name_citizen|just a CITIZEN 😬
 eliminated|💥 {name} was eliminated and was {role}!
@@ -168,6 +170,8 @@ discussion|💬 Muhokama: {time}\n🗣️ Ayblang, himoyalaning!
 discussion_end|⏰ Muhokama tugadi.
 decision_title|🚨 Josus kimligini bildingizmi?\n{status}
 tie|⚖️ DURANG! Qayta ovoz bering.
+vote_skipped|⏭️ O'tkazib yuborish g'alaba qildi: hech kim chiqmaydi. {round}-raund: yana ishora bering!
+btn_voteskip|⏭️ Ishonchim yo'q: o'tkazish
 role_name_spy|JOSUS 🕵️
 role_name_citizen|oddiy FUQARO 😬
 eliminated|💥 {name} o'yindan chiqdi. U {role} edi!
@@ -305,6 +309,8 @@ discussion|💬 Обсуждение: {time}\n🗣️ Обвиняйте, защ
 discussion_end|⏰ Обсуждение окончено.
 decision_title|🚨 Знаете, кто самозванец?\n{status}
 tie|⚖️ НИЧЬЯ! Голосуем снова.
+vote_skipped|⏭️ Пропуск победил: никто не выбывает. Раунд {round}: дайте ещё подсказки!
+btn_voteskip|⏭️ Не уверен: пропустить
 role_name_spy|ШПИОН 🕵️
 role_name_citizen|обычный МИРНЫЙ 😬
 eliminated|💥 {name} выбывает. Роль: {role}!
@@ -442,6 +448,8 @@ discussion|💬 وقت النقاش: {time}\n🗣️ اتهم ودافع!
 discussion_end|⏰ انتهى وقت النقاش.
 decision_title|🚨 هل عرفتم من المحتال؟\n{status}
 tie|⚖️ تعادل! صوّتوا من جديد.
+vote_skipped|⏭️ فاز التخطي: لا أحد يخرج. الجولة {round}: أعطوا المزيد من التلميحات!
+btn_voteskip|⏭️ لست متأكداً: تخطَّ
 role_name_spy|جاسوس 🕵️
 role_name_citizen|مجرد مواطن 😬
 eliminated|💥 خرج {name} وكان {role}!
@@ -579,6 +587,8 @@ discussion|💬 Debate: {time}\n🗣️ ¡Acusa y defiéndete!
 discussion_end|⏰ Fin del debate.
 decision_title|🚨 ¿Sabes quién es el impostor?\n{status}
 tie|⚖️ ¡EMPATE! Voten otra vez.
+vote_skipped|⏭️ Ganó saltar: nadie sale. Ronda {round}: ¡den más pistas!
+btn_voteskip|⏭️ No estoy seguro: saltar
 role_name_spy|un ESPÍA 🕵️
 role_name_citizen|solo un CIUDADANO 😬
 eliminated|💥 ¡{name} fue eliminado y era {role}!
@@ -716,6 +726,8 @@ discussion|💬 Discussion : {time}\n🗣️ Accusez, défendez-vous !
 discussion_end|⏰ Discussion terminée.
 decision_title|🚨 Savez-vous qui est l'imposteur ?\n{status}
 tie|⚖️ ÉGALITÉ ! Revotez.
+vote_skipped|⏭️ « Passer » l'emporte : personne ne sort. Tour {round} : donnez d'autres indices !
+btn_voteskip|⏭️ Pas sûr : passer
 role_name_spy|un ESPION 🕵️
 role_name_citizen|un simple CITOYEN 😬
 eliminated|💥 {name} est éliminé et c'était {role} !
@@ -853,6 +865,8 @@ discussion|💬 Tartışma: {time}\n🗣️ Suçla, savun!
 discussion_end|⏰ Tartışma bitti.
 decision_title|🚨 Sahtekârı buldunuz mu?\n{status}
 tie|⚖️ BERABERE! Tekrar oy verin.
+vote_skipped|⏭️ Pas geçmek kazandı: kimse çıkmadı. Tur {round}: daha fazla ipucu verin!
+btn_voteskip|⏭️ Emin değilim: pas
 role_name_spy|CASUS 🕵️
 role_name_citizen|sadece VATANDAŞ 😬
 eliminated|💥 {name} elendi ve {role} idi!
@@ -995,6 +1009,8 @@ const std::vector<Meta>& metas() {
         {"discussion_end", 3, "Discussion over"},
         {"decision_title", 3, "Vote now / next round poll"},
         {"tie", 4, "Vote tie"},
+        {"vote_skipped", 4, "Skip button won the vote"},
+        {"btn_voteskip", 4, "Skip button under the vote list"},
         {"role_name_spy", 4, "Word for 'spy' in results"},
         {"role_name_citizen", 4, "Word for 'citizen' in results"},
         {"eliminated", 4, "Player eliminated"},

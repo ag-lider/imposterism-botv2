@@ -39,6 +39,7 @@ struct ChatSession {
     int64_t timerMsgId = 0;
     int64_t decisionMsgId = 0;
     int64_t voteMsgId = 0;
+    bool voteDirty = false;          // a vote came in: the ticker refreshes the vote message
     int idleRounds = 0;              // rounds in a row where nobody gave a clue (game is abandoned at 2)
     std::string payoutNote;                              // "winners earned..." text, sent once after a win
     std::set<std::pair<int64_t, std::string>> bought;    // (player, item) already bought this match
@@ -50,6 +51,7 @@ enum class Slot { NONE, LOBBY, TIMER, DECISION, VOTE };
 // so a slow network call never blocks the game state.
 struct Out {
     bool edit = false;
+    bool voteRefresh = false;        // rebuild this vote message from the live state right before sending
     int64_t chatId = 0;
     int64_t msgId = 0;               // for edits
     std::string text;
@@ -264,6 +266,10 @@ static TgBot::InlineKeyboardMarkup::Ptr voteKeyboard(const GameEngine& engine) {
         std::string label = opt.name + (opt.votes >= 0 ? " (" + std::to_string(opt.votes) + ")" : "");
         kb->inlineKeyboard.push_back({makeButton(label, "vote_" + std::to_string(opt.number))});
     }
+    // last button: "not sure, skip" -> nobody leaves, everybody gives more clues
+    int skips = engine.getSkipVotes();
+    kb->inlineKeyboard.push_back({makeButton(L(engine.getLanguage(), "btn_voteskip") +
+                                             (skips >= 0 ? " (" + std::to_string(skips) + ")" : ""), "vote_0")});
     return kb;
 }
 
@@ -627,6 +633,7 @@ static void enterDecision(ChatSession& s, int64_t chatId, std::vector<Out>& outs
 }
 
 static void enterVoting(ChatSession& s, int64_t chatId, std::vector<Out>& outs) {
+    s.voteDirty = false;
     s.remaining = set(chatId, "vote");
     Out o;
     o.chatId = chatId;
@@ -689,6 +696,14 @@ static void afterVote(ChatSession& s, int64_t chatId, const VoteResult& r, std::
         o.text = r.feedbackMessage;
         outs.push_back(o);
         enterVoting(s, chatId, outs);
+    } else if (r.skipped) {
+        // skip won: nobody leaves, straight on to the next clue round
+        closeVoteMessage(s, chatId, L(s.engine.getLanguage(), "vote_closed"), outs);
+        Out o;
+        o.chatId = chatId;
+        o.text = r.feedbackMessage;
+        outs.push_back(o);
+        enterClues(s, chatId, outs);
     } else if (r.roundEnded) {
         closeVoteMessage(s, chatId, L(s.engine.getLanguage(), "vote_closed"), outs);
         addDice(outs, chatId, "🎯");
@@ -746,6 +761,8 @@ static bool doKick(ChatSession& s, int64_t chatId, int64_t targetId, std::vector
         VoteResult vr = s.engine.recheckVotes();
         if (vr.accepted) {
             afterVote(s, chatId, vr, outs);
+        } else {
+            s.voteDirty = true;
         }
     }
     return true;
@@ -785,9 +802,23 @@ static bool tryStartMatch(ChatSession& s, int64_t chatId, std::vector<Out>& outs
 }
 
 // ------------------------------------------------------------ flushing
+static std::mutex flushMutex;   // one sender at a time, so an old edit can never land after a newer one
+
 static void flush(TgBot::Bot& bot, std::vector<Out>& outs) {
+    std::lock_guard<std::mutex> flushLock(flushMutex);
     for (auto& o : outs) {
         try {
+            if (o.voteRefresh) {
+                // drop it if the vote already closed; otherwise show the CURRENT counts
+                std::lock_guard<std::mutex> lock(sessionMutex);
+                auto it = sessions.find(o.chatId);
+                if (it == sessions.end() || it->second.voteMsgId != o.msgId ||
+                    it->second.engine.getPhase() != Phase::VOTING) {
+                    continue;
+                }
+                o.text = voteText(it->second);
+                o.kb = voteKeyboard(it->second.engine);
+            }
             if (o.replyKb) {
                 bot.getApi().sendMessage(o.chatId, o.text, nullptr, nullptr, o.replyKb);
                 continue;
@@ -953,13 +984,13 @@ static void tickerLoop(TgBot::Bot& bot) {
                     if (--s.remaining <= 0) {
                         VoteResult r = s.engine.resolveVotesTimeout();
                         afterVote(s, chatId, r, outs);
-                    } else if (refreshMessages && s.voteMsgId != 0) {
+                    } else if ((refreshMessages || s.voteDirty) && s.voteMsgId != 0) {
+                        s.voteDirty = false;
                         Out e;
                         e.edit = true;
+                        e.voteRefresh = true;
                         e.chatId = chatId;
                         e.msgId = s.voteMsgId;
-                        e.text = voteText(s);
-                        e.kb = voteKeyboard(s.engine);
                         outs.push_back(e);
                     }
                 } else if (ph == Phase::MR_WHITE_GUESS) {
@@ -2426,11 +2457,11 @@ int main() {
                     showPanel(outs, chatId, (*msgPtr)->messageId, shopPanel(l, userId, true, gid));
                 }
             } else if (data.rfind("vote_", 0) == 0) {
-                int target = 0;
+                int target = -1;   // -1 = invalid, 0 = the skip button
                 try {
                     target = std::stoi(data.substr(5));
                 } catch (...) {
-                    target = 0;
+                    target = -1;
                 }
                 std::lock_guard<std::mutex> lock(sessionMutex);
                 auto it = sessions.find(chatId);
@@ -2442,18 +2473,12 @@ int main() {
                     if (!r.accepted) {
                         toast = r.feedbackMessage;
                         alert = true;
-                    } else if (r.tie || r.roundEnded) {
+                    } else if (r.tie || r.skipped || r.roundEnded) {
                         toast = L(l, "vote_ok");
                         afterVote(s, chatId, r, outs);
                     } else {
                         toast = L(l, "vote_ok");
-                        Out e;
-                        e.edit = true;
-                        e.chatId = chatId;
-                        e.msgId = (*msgPtr)->messageId;
-                        e.text = voteText(s);
-                        e.kb = voteKeyboard(s.engine);
-                        outs.push_back(e);
+                        s.voteDirty = true;   // the ticker refreshes the list within a second
                     }
                 }
             }

@@ -40,7 +40,7 @@ struct Player {
     bool alive;
     bool hasVoted;
     int votesReceived;
-    int votedFor = -1;   // index into players, -1 = none
+    int votedFor = -1;   // index into players, -1 = none, -2 = skip (see GameEngine::VOTE_SKIP)
     bool hasHint = true; // spies only: false = no word this match
     bool kicked = false; // removed by an admin (never counts as a winner)
     int cluesGiven = 0;  // must be > 0 to be paid
@@ -63,7 +63,8 @@ struct VoteResult {
     bool roundEnded = false;
     bool matchOver = false;
     bool awaitingMrWhiteGuess = false;
-    bool tie = false;
+    bool tie = false;               // top players tied: vote again
+    bool skipped = false;           // "skip" beat (or matched) every player: nobody leaves, another clue round
     std::string feedbackMessage;
 };
 
@@ -90,10 +91,12 @@ struct DecisionResult {
 };
 
 class GameEngine {
+public:
+    static constexpr int VOTE_SKIP = -2;   // stored in Player::votedFor
+    static constexpr int SKIP_TARGET = 0;  // castVote(voter, 0) = "skip" button
 private:
     std::vector<Player> players;
     std::vector<int> speakingOrder;
-    std::vector<int> roundList;   // speaking order as shown this round: the numbers /kick uses
     int lang = 0;
     int maxPlayers = 10;
     int maxWords = 3;
@@ -127,6 +130,7 @@ private:
     std::string checkWinCondition();
     void beginClueRound();
     VoteResult finishVoting(bool timedOut);
+    VoteResult afterBallot(int voterIdx, int targetIdx, VoteResult res);
 
 public:
     GameEngine();
@@ -182,6 +186,7 @@ public:
     // voting
     std::vector<VoteOption> getVoteOptions() const;
     std::string getVoteStatusText() const;
+    int getSkipVotes() const;                 // -1 when votes are hidden
     VoteResult castVote(int64_t voterId, int targetIndex);
     VoteResult resolveVotesTimeout();         // voting time is up: count what we have
     VoteResult recheckVotes();                // after a kick: did everybody left already vote?

@@ -80,10 +80,11 @@ int GameEngine::getLanguage() const {
     return lang;
 }
 
-// during a match: the order shown this round; in the lobby: join order
+// during a match: the fixed speaking order drawn at the start (everybody keeps their number
+// until the end, even after kicks or eliminations); in the lobby: join order
 std::vector<int> GameEngine::numberedList() const {
     if (matchActive) {
-        return roundList;
+        return speakingOrder;
     }
     std::vector<int> all;
     for (size_t i = 0; i < players.size(); ++i) {
@@ -118,7 +119,6 @@ std::string GameEngine::trim(const std::string& text) const {
 void GameEngine::resetGame() {
     players.clear();
     speakingOrder.clear();
-    roundList.clear();
     clueQueue.clear();
     clueLog.clear();
     decisions.clear();
@@ -252,7 +252,6 @@ void GameEngine::beginClueRound() {
             clueQueue.push_back(idx);
         }
     }
-    roundList = clueQueue;
     cluePos = 0;
     cluesThisRound = 0;
     decisions.clear();
@@ -384,8 +383,8 @@ std::vector<PlayerAssignment> GameEngine::getPlayerAssignments() const {
 std::string GameEngine::getSpeakingOrderText() const {
     std::ostringstream oss;
     oss << tr("order_title") << "\n";
-    for (size_t n = 0; n < roundList.size(); ++n) {
-        const Player& p = players[roundList[n]];
+    for (size_t n = 0; n < speakingOrder.size(); ++n) {   // numbers never change during a match
+        const Player& p = players[speakingOrder[n]];
         if (p.alive) {
             oss << (n + 1) << ". 🎙️ " << p.name << "\n";
         }
@@ -654,9 +653,24 @@ std::string GameEngine::getVoteStatusText() const {
     for (const auto& p : players) {
         if (openVote && p.alive && p.hasVoted && p.votedFor >= 0) {
             oss << "👉 " << p.name << " → " << players[p.votedFor].name << "\n";
+        } else if (openVote && p.alive && p.hasVoted && p.votedFor == VOTE_SKIP) {
+            oss << "👉 " << p.name << " → " << tr("btn_voteskip") << "\n";
         }
     }
     return oss.str();
+}
+
+int GameEngine::getSkipVotes() const {
+    if (!openVote) {
+        return -1;
+    }
+    int n = 0;
+    for (const auto& p : players) {
+        if (p.alive && p.hasVoted && p.votedFor == VOTE_SKIP) {
+            ++n;
+        }
+    }
+    return n;
 }
 
 VoteResult GameEngine::castVote(int64_t voterId, int targetIndex) {
@@ -683,6 +697,13 @@ VoteResult GameEngine::castVote(int64_t voterId, int targetIndex) {
         return res;
     }
 
+    if (targetIndex == SKIP_TARGET) {
+        players[voterIdx].hasVoted = true;
+        players[voterIdx].votedFor = VOTE_SKIP;
+        res.accepted = true;
+        return afterBallot(voterIdx, -1, res);
+    }
+
     int targetIdx = targetIndex - 1;
     if (targetIdx < 0 || targetIdx >= static_cast<int>(players.size()) || !players[targetIdx].alive) {
         res.feedbackMessage = tr("vote_invalid");
@@ -697,7 +718,11 @@ VoteResult GameEngine::castVote(int64_t voterId, int targetIndex) {
     players[voterIdx].votedFor = targetIdx;
     players[targetIdx].votesReceived++;
     res.accepted = true;
+    return afterBallot(voterIdx, targetIdx, res);
+}
 
+// shared tail of castVote: report progress or finish when everybody has voted
+VoteResult GameEngine::afterBallot(int voterIdx, int targetIdx, VoteResult res) {
     int aliveCount = 0;
     int votedCount = 0;
     for (const auto& p : players) {
@@ -710,7 +735,8 @@ VoteResult GameEngine::castVote(int64_t voterId, int targetIndex) {
     }
 
     if (votedCount < aliveCount) {
-        res.feedbackMessage = players[voterIdx].name + " voted for " + players[targetIdx].name +
+        res.feedbackMessage = players[voterIdx].name + " voted for " +
+                              (targetIdx < 0 ? tr("btn_voteskip") : players[targetIdx].name) +
                               " (" + std::to_string(votedCount) + "/" + std::to_string(aliveCount) + " votes cast).";
         return res;
     }
@@ -765,10 +791,24 @@ VoteResult GameEngine::finishVoting(bool timedOut) {
         }
     }
 
+    int skipVotes = 0;
     for (auto& p : players) {
+        if (p.alive && p.hasVoted && p.votedFor == VOTE_SKIP) {
+            ++skipVotes;
+        }
         p.hasVoted = false;
         p.votesReceived = 0;
         p.votedFor = -1;
+    }
+
+    // "skip" matched or beat every player: nobody leaves, everybody gives more clues
+    if (skipVotes > 0 && skipVotes >= maxVotes) {
+        ++round;
+        beginClueRound();
+        res.skipped = true;
+        res.roundEnded = true;
+        res.feedbackMessage = tr("vote_skipped", {{"round", std::to_string(round)}});
+        return res;
     }
 
     if (timedOut && (maxVotes <= 0 || topCandidates.size() > 1)) {
@@ -925,7 +965,7 @@ KickResult GameEngine::kickPlayer(int64_t userId) {
     if (phase == Phase::VOTING) {
         // the kicked player's own vote disappears...
         if (players[idx].hasVoted && players[idx].votedFor >= 0) {
-            players[players[idx].votedFor].votesReceived--;
+            players[players[idx].votedFor].votesReceived--;   // (a skip vote has nothing to take back)
         }
         players[idx].hasVoted = false;
         players[idx].votedFor = -1;

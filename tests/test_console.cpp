@@ -268,6 +268,86 @@ void runAutomatedTests() {
         }
     }
 
+    // --- 2 vs 2 tie: vote again, never a random kick; skip can end it ---
+    {
+        GameEngine g;
+        assert(g.loadCategory("food"));
+        for (int i = 0; i < 4; ++i) g.addPlayer(800 + i, "T" + std::to_string(i));
+        assert(g.startMatch());
+        while (g.getPhase() == Phase::CLUES) {
+            if (g.submitClue(g.getCurrentSpeakerId(), "hint").roundComplete) break;
+        }
+        g.startDiscussion();
+        g.startDecision();
+        for (int i = 0; i < 4; ++i) g.castDecision(800 + i, true);
+        assert(g.getPhase() == Phase::VOTING);
+        assert(g.castVote(800, 2).accepted);   // 800,801 -> player 2 (801) / 1 (800)
+        assert(g.castVote(801, 1).accepted);
+        assert(g.castVote(802, 2).accepted);
+        VoteResult r = g.castVote(803, 1);     // 2 votes each
+        assert(r.tie && !r.roundEnded && !r.matchOver);
+        assert(g.getVoteOptions().size() == 4);   // everybody still alive
+        assert(g.getRound() == 1 && g.getPhase() == Phase::VOTING);   // vote again
+        // second vote: confused -> everybody skips -> nobody leaves, more clues
+        for (int i = 0; i < 3; ++i) assert(g.castVote(800 + i, 0).accepted);
+        r = g.castVote(803, 0);
+        assert(r.skipped && g.getRound() == 2 && g.getPhase() == Phase::CLUES);
+    }
+    // --- skip button: skip >= top player -> nobody leaves; skip outvoted -> player leaves ---
+    {
+        GameEngine g;
+        assert(g.loadCategory("food"));
+        for (int i = 0; i < 5; ++i) g.addPlayer(850 + i, "S" + std::to_string(i));
+        assert(g.startMatch());
+        auto toVoting = [&]() {
+            while (g.getPhase() == Phase::CLUES) {
+                if (g.submitClue(g.getCurrentSpeakerId(), "hint").roundComplete) break;
+            }
+            g.startDiscussion();
+            g.startDecision();
+            for (int i = 0; i < 5; ++i) g.castDecision(850 + i, true);
+            assert(g.getPhase() == Phase::VOTING);
+        };
+        toVoting();
+        assert(g.castVote(850, 0).accepted);    // skip
+        assert(g.castVote(851, 0).accepted);
+        assert(g.castVote(852, 0).accepted);
+        assert(g.castVote(853, 1).accepted);
+        VoteResult r = g.castVote(854, 1);      // 3 skips vs 2 votes
+        assert(r.skipped && r.roundEnded && !r.tie);
+        assert(g.getVoteOptions().size() == 5 && g.getRound() == 2);
+        // everybody skips
+        toVoting();
+        for (int i = 0; i < 4; ++i) assert(g.castVote(850 + i, 0).accepted);
+        r = g.castVote(854, 0);
+        assert(r.skipped && g.getVoteOptions().size() == 5);
+        // a clear majority beats skip: 3 for player 1, 2 skips
+        toVoting();
+        assert(g.castVote(850, 0).accepted);
+        assert(g.castVote(851, 1).accepted);
+        assert(g.castVote(852, 1).accepted);
+        assert(g.castVote(853, 1).accepted);
+        r = g.castVote(854, 0);
+        assert(!r.skipped && !r.tie && r.roundEnded);
+        assert(g.getVoteOptions().size() == 4 || !g.isMatchActive() || r.awaitingMrWhiteGuess);
+    }
+    // --- numbers stay fixed after a kick ---
+    {
+        GameEngine g;
+        assert(g.loadCategory("food"));
+        for (int i = 0; i < 6; ++i) g.addPlayer(900 + i, "N" + std::to_string(i));
+        assert(g.startMatch());
+        int64_t ids[7];
+        for (int n = 1; n <= 6; ++n) ids[n] = g.userIdByNumber(n);
+        assert(g.kickPlayer(ids[2]).ok);
+        for (int n = 1; n <= 6; ++n) assert(g.userIdByNumber(n) == ids[n]);   // nobody moved up
+        assert(g.kickPlayer(ids[4]).ok || !g.isMatchActive());
+        if (g.isMatchActive()) {
+            for (int n = 1; n <= 6; ++n) assert(g.userIdByNumber(n) == ids[n]);
+            for (const auto& e : g.getKickList()) assert(g.userIdByNumber(e.first) != ids[2] && e.first != 2);
+        }
+    }
+
     std::cout << "All automated unit tests passed successfully!\n\n";
 }
 
