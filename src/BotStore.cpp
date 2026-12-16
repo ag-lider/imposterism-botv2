@@ -39,7 +39,9 @@ const SettingDef* findSetting(const std::string& key) {
         {"longreward", 20, 0, 50, 5}, {"longafter", 2, 1, 5, 1},
         {"price_word", -1, 10, 500, 10}, {"price_letter", -1, 10, 500, 10},
         {"price_detect", -1, 10, 500, 10},
-        {"voterounds", 2, 1, 5, 1},  {"lore", 1, 0, 1, 1}};
+        {"voterounds", 2, 1, 5, 1},  {"lore", 1, 0, 1, 1},
+        {"antilink", 1, 0, 1, 1},     {"cleanjoin", 1, 0, 1, 1},
+        {"badwords", 1, 0, 1, 1},     {"mutemin", 10, 5, 1440, 5}};
     for (const auto& d : list) {
         if (key == d.key) {
             return &d;
@@ -509,4 +511,10 @@ bool BotStore::refundPayment(const std::string& chargeId, int64_t& userId) {
     gems[userId] = std::max(0, gems[userId] - it->second.amount);
     saveGems();
     return true;
+}
+
+void BotStore::addDiamonds(int64_t userId, int amount) {
+    std::lock_guard<std::mutex> lock(mtx);
+    gems[userId] = std::max(0, gems[userId] + amount);
+    saveGems();
 }

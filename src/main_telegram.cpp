@@ -22,7 +22,7 @@
 #include "Messages.h"
 #include "Extras.h"
 
-static const char* BOT_VERSION = "v7 (mini games, diamonds, lore)";
+static const char* BOT_VERSION = "v10 (owner panel)";
 
 // ------------------------------------------------------------------ settings
 static const int MAX_TIMER_SECONDS  = 600;
@@ -308,12 +308,12 @@ static Panel groupMenuPanel(int l) {
     Panel p;
     p.text = L(l, "menu_title");
     p.kb = newKb();
+    p.kb->inlineKeyboard.push_back({makeUrlButton(X::t(l, "play"), "https://t.me/" + botUsername + "?start=play"),
+                                    makeUrlButton(X::t(l, "diamonds"), "https://t.me/" + botUsername + "?start=diamonds")});
     p.kb->inlineKeyboard.push_back({makeButton(L(l, "btn_newgame"), "ng_menu"), makeButton(L(l, "btn_shop"), "menu_shop")});
     p.kb->inlineKeyboard.push_back({makeButton(L(l, "btn_money"), "menu_balance"), makeButton(L(l, "btn_board"), "menu_lb")});
     p.kb->inlineKeyboard.push_back({makeButton(L(l, "btn_settings"), "menu_settings"), makeButton(L(l, "btn_help"), "menu_help")});
     p.kb->inlineKeyboard.push_back({makeButton(L(l, "btn_support"), "menu_support")});
-    p.kb->inlineKeyboard.push_back({makeUrlButton(X::t(l, "play"), "https://t.me/" + botUsername + "?start=play"),
-                                    makeUrlButton(X::t(l, "diamonds"), "https://t.me/" + botUsername + "?start=diamonds")});
     p.kb->inlineKeyboard.push_back({makeUrlButton(L(l, "btn_community"), GROUP_LINK)});
     return p;
 }
@@ -399,14 +399,14 @@ static Panel diamondPanel(int l, int64_t userId) {
     p.text = X::t(l, "gemintro") + "\n\n💎 " + std::to_string(store.diamonds(userId));
     p.kb = newKb();
     for (size_t i = 0; i < X::packs().size(); ++i) {
-        const auto& k = X::packs()[i];
+        const auto k = X::packs()[i];
         p.kb->inlineKeyboard.push_back({makeButton("💎 " + std::to_string(k.diamonds) + " — ⭐ " + std::to_string(k.stars),
                                                    "pack_" + std::to_string(i))});
     }
     return p;
 }
 
-static Panel playPanel(int l) {
+static Panel playPanel(int l, const std::string& join = "") {
     Panel p;
     p.text = X::t(l, "playintro");
     p.kb = newKb();
@@ -417,7 +417,7 @@ static Panel playPanel(int l) {
     TgBot::InlineKeyboardButton::Ptr b(new TgBot::InlineKeyboardButton);
     b->text = X::t(l, "play");
     b->webApp = std::make_shared<TgBot::WebAppInfo>();
-    b->webApp->url = X::webUrl();
+    b->webApp->url = X::webUrl() + (join.empty() ? "" : "?join=" + join);
     p.kb->inlineKeyboard.push_back({b});
     return p;
 }
@@ -534,6 +534,12 @@ static Panel settingsPanel(int64_t gid, const std::string& page) {
         toggle("Show who voted for whom", "openvote");
         toggle("Any player can press Start", "anystart");
         toggle("Dice and stickers", "fun");
+    } else if (page == "mod") {
+        title = "🛡 Moderation\nMake the bot a group admin with Delete messages and Ban users.";
+        toggle("Delete links", "antilink");
+        toggle("Delete join/leave messages", "cleanjoin");
+        toggle("Delete bad words and mute", "badwords");
+        number("Mute minutes", "mutemin", std::to_string(set(gid, "mutemin")));
     } else if (page == "money") {
         title = "💰 Money and shop";
         number("Win reward", "reward", std::to_string(store.winReward(gid)) + "$");
@@ -549,6 +555,7 @@ static Panel settingsPanel(int64_t gid, const std::string& page) {
         rows.push_back({button("🌐 Language", "lang", "open"), button("📂 Category", "cat", "open")});
         rows.push_back({button("🎭 Roles", "roles", "open"), button("⏱️ Timers", "time", "open")});
         rows.push_back({button("📏 Rules", "rules", "open"), button("💰 Money & shop", "money", "open")});
+        rows.push_back({button("🛡 Moderation", "mod", "open")});
         rows.push_back({button("↩️ Reset all to default", "home", "reset"), button("✅ Done", "home", "done")});
     }
     if (page != "home") {
@@ -1103,6 +1110,43 @@ static Panel panelHome() {
     p.kb->inlineKeyboard.push_back({makeButton("✏️ Edit texts", "adm_texts"), makeButton("💰 Prices", "adm_prices")});
     p.kb->inlineKeyboard.push_back({makeButton("🏆 Win reward", "adm_reward"), makeButton("📢 Announce", "adm_announce")});
     p.kb->inlineKeyboard.push_back({makeButton("🎨 Stickers", "adm_stickers"), makeButton("📊 Stats", "adm_stats")});
+    p.kb->inlineKeyboard.push_back({makeButton("💎 Diamond prices", "adm_gems"), makeButton("🤬 Bad words", "adm_words")});
+    p.kb->inlineKeyboard.push_back({makeButton("👛 Give / take money & diamonds", "adm_bal")});
+    return p;
+}
+
+static Panel panelGems() {
+    Panel p;
+    p.text = "💎 DIAMOND PRICES\n\nTap a pack to change its price:";
+    p.kb = newKb();
+    for (const auto& k : X::packs()) {
+        std::string d = std::to_string(k.diamonds);
+        p.kb->inlineKeyboard.push_back({makeButton(d + " 💎 = " + std::to_string(k.stars) + " ⭐", "adm_gp_" + d),
+                                        makeButton("🗑", "adm_gx_" + d)});
+    }
+    p.kb->inlineKeyboard.push_back({makeButton("⭐ Price of one diamond (all packs)", "adm_gall")});
+    p.kb->inlineKeyboard.push_back({makeButton("➕ New pack", "adm_gnew"), makeButton("⬅️ Back", "adm_home")});
+    return p;
+}
+
+static Panel panelWords() {
+    Panel p;
+    std::string added = X::addedBadWords();
+    p.text = "🤬 BAD WORDS\n\nPeople who send them in groups are muted.\nAdded by you: " +
+             (added.empty() ? std::string("none yet") : added.substr(0, 3000));
+    p.kb = newKb();
+    p.kb->inlineKeyboard.push_back({makeButton("➕ Block words", "adm_wadd"), makeButton("➖ Allow words", "adm_wdel")});
+    p.kb->inlineKeyboard.push_back({makeButton("⬅️ Back", "adm_home")});
+    return p;
+}
+
+static Panel panelBalances() {
+    Panel p;
+    p.text = "👛 BALANCES\n\nWhat do you want to do?";
+    p.kb = newKb();
+    p.kb->inlineKeyboard.push_back({makeButton("➕ 💎", "adm_b_gems+"), makeButton("➖ 💎", "adm_b_gems-")});
+    p.kb->inlineKeyboard.push_back({makeButton("➕ 💰", "adm_b_cash+"), makeButton("➖ 💰", "adm_b_cash-")});
+    p.kb->inlineKeyboard.push_back({makeButton("⬅️ Back", "adm_home")});
     return p;
 }
 
@@ -1177,13 +1221,13 @@ static TgBot::ReplyKeyboardMarkup::Ptr mainReplyKeyboard(int l, bool admin) {
         b->text = text;
         return b;
     };
-    kb->keyboard.push_back({btn(L(l, "btn_shop")), btn(L(l, "btn_money"))});
-    kb->keyboard.push_back({btn(L(l, "btn_board")), btn(L(l, "btn_help"))});
+    kb->keyboard.push_back({btn(X::t(l, "play")), btn(X::t(l, "diamonds"))});
+    kb->keyboard.push_back({btn(L(l, "btn_money")), btn(L(l, "btn_board"))});
+    kb->keyboard.push_back({btn(L(l, "btn_shop")), btn(L(l, "btn_help"))});
     kb->keyboard.push_back({btn(L(l, "btn_support")), btn(L(l, "btn_language"))});
     if (admin) {
         kb->keyboard.push_back({btn(PANEL_BUTTON)});
     }
-    kb->keyboard.push_back({btn(X::t(l, "play")), btn(X::t(l, "diamonds"))});
     kb->resizeKeyboard = true;
     kb->isPersistent = true;
     return kb;
@@ -1251,6 +1295,38 @@ static void adminCallback(const std::string& data, int64_t userId, int64_t chatI
         adminPending[userId] = {"text", key, ""};
         toast = "↩️ Back to the default!";
         showPanel(outs, chatId, msgId, panelEdit(chatLang(userId), key));
+    } else if (data == "adm_gems" || data == "adm_words" || data == "adm_bal") {
+        adminPending.erase(userId);
+        showPanel(outs, chatId, msgId, data == "adm_gems" ? panelGems() : data == "adm_words" ? panelWords() : panelBalances());
+    } else if (data.rfind("adm_gx_", 0) == 0) {
+        bool ok = X::setPack(std::atoi(data.c_str() + 7), 0);
+        toast = ok ? "🗑 Removed" : "Keep at least one pack.";
+        alert = !ok;
+        showPanel(outs, chatId, msgId, panelGems());
+    } else if (data.rfind("adm_g", 0) == 0 || data.rfind("adm_w", 0) == 0 || data.rfind("adm_b_", 0) == 0) {
+        AdminPending next;
+        std::string ask;
+        if (data.rfind("adm_gp_", 0) == 0) {
+            next = {"pack", data.substr(7), ""};
+            ask = "💎 How many ⭐ should " + next.key + " diamonds cost? Send a number.";
+        } else if (data == "adm_gall") {
+            next = {"packall", "", ""};
+            ask = "💎 How many ⭐ should ONE diamond cost? Send a number.\n(4 ⭐ is about 1000 so'm)";
+        } else if (data == "adm_gnew") {
+            next = {"packnew", "", ""};
+            ask = "➕ Send the diamonds and the stars, for example:\n200 800";
+        } else if (data == "adm_wadd") {
+            next = {"wordadd", "", ""};
+            ask = "🤬 Send me the words people must not send in groups (spaces between them).\nword* also blocks longer forms.";
+        } else if (data == "adm_wdel") {
+            next = {"worddel", "", ""};
+            ask = "Send me the words to allow again.";
+        } else {
+            next = {"balance", data.substr(6), ""};
+            ask = "Send the user ID and the amount, for example:\n123456789 50\n(A player gets the ID with /id)";
+        }
+        adminPending[userId] = next;
+        showPanel(outs, chatId, msgId, panelWithButton(ask, "❌ Cancel", "adm_cancel"));
     } else if (data == "adm_prices") {
         adminPending.erase(userId);
         showPanel(outs, chatId, msgId, panelPrices());
@@ -1444,7 +1520,68 @@ static void handleAdminDm(TgBot::Bot& bot, TgBot::Message::Ptr message) {
             }
         } else if (waiting && !text.empty()) {
             AdminPending pending = it->second;
-            if (pending.kind == "text") {
+            std::istringstream in(text);
+            std::string result, back;
+            bool mine = true;
+            if (pending.kind == "pack" || pending.kind == "packall" || pending.kind == "packnew") {
+                back = "adm_gems";
+                long long a = 0, b = 0;
+                if (pending.kind == "packnew") {
+                    if ((in >> a >> b) && b > 0 && X::setPack(static_cast<int>(a), static_cast<int>(b))) {
+                        result = "✅ New pack saved.";
+                    }
+                } else if (parseWholeNumber(text, a) && a > 0 && a <= 10000) {
+                    if (pending.kind == "pack") {
+                        if (X::setPack(std::atoi(pending.key.c_str()), static_cast<int>(a))) {
+                            result = "✅ Price saved.";
+                        }
+                    } else {
+                        bool fits = true;
+                        for (const auto& k : X::packs()) {
+                            fits = fits && k.diamonds * a <= 10000;
+                        }
+                        if (fits) {
+                            for (const auto& k : X::packs()) {
+                                X::setPack(k.diamonds, static_cast<int>(k.diamonds * a));
+                            }
+                            result = "✅ One diamond now costs " + std::to_string(a) + " ⭐";
+                        }
+                    }
+                }
+            } else if (pending.kind == "wordadd" || pending.kind == "worddel") {
+                back = "adm_words";
+                std::string word;
+                int count = 0;
+                while (in >> word) {
+                    count += X::editBadWord(word, pending.kind == "wordadd") ? 1 : 0;
+                }
+                if (count > 0) {
+                    result = "✅ " + std::to_string(count) + (pending.kind == "wordadd" ? " word(s) blocked." : " word(s) allowed.");
+                }
+            } else if (pending.kind == "balance") {
+                back = "adm_bal";
+                long long target = 0, amount = 0;
+                if ((in >> target >> amount) && target > 0 && amount > 0 && amount <= 1000000) {
+                    int n = static_cast<int>(pending.key.back() == '-' ? -amount : amount);
+                    if (pending.key.rfind("gems", 0) == 0) {
+                        store.addDiamonds(target, n);
+                    } else {
+                        store.addMoney(target, "", n);
+                    }
+                    result = "✅ " + std::to_string(target) + " now has 💎 " + std::to_string(store.diamonds(target)) +
+                             " and " + std::to_string(store.balance(target)) + "$";
+                }
+            } else {
+                mine = false;
+            }
+            if (mine) {
+                if (result.empty()) {
+                    sendPanel(outs, chatId, panelWithButton("⚠️ I couldn't use that. Check the example and send it again.", "❌ Cancel", "adm_cancel"));
+                } else {
+                    adminPending.erase(it);
+                    sendPanel(outs, chatId, panelWithButton(result, "⬅️ Back", back));
+                }
+            } else if (pending.kind == "text") {
                 for (size_t pos = 0; (pos = text.find("\\n", pos)) != std::string::npos; ++pos) {
                     text.replace(pos, 2, "\n");   // a typed \n also works as a line break
                 }
@@ -1649,6 +1786,50 @@ static void settingsCallback(TgBot::Bot& bot, const std::string& data, int64_t u
     showPanel(outs, chatId, msgId, settingsPanel(gid, page));
 }
 
+// ------------------------------------------------------------ group moderation
+// true = the message was removed, do not treat it as a clue
+static bool moderate(TgBot::Bot& bot, const TgBot::Message::Ptr& message) {
+    int64_t chatId = message->chat->id;
+    if (chatId >= 0) {
+        return false;
+    }
+    auto remove = [&] {
+        try {
+            bot.getApi().deleteMessage(chatId, message->messageId);
+            return true;
+        } catch (const std::exception& e) {
+            std::cerr << "delete failed (is the bot a group admin?): " << e.what() << "\n";
+            return false;
+        }
+    };
+    if (X::isJoinOrLeave(message)) {
+        return set(chatId, "cleanjoin") != 0 && remove();
+    }
+    bool link = set(chatId, "antilink") && X::hasLink(message);
+    bool rude = set(chatId, "badwords") &&
+                X::isBad(message->text.value_or("") + " " + message->caption.value_or(""));
+    if ((!link && !rude) || !message->from || message->senderChat ||   // anonymous admins and linked channels
+        isChatAdmin(bot, chatId, message->from->id, message->from->username.value_or(""))) {
+        return false;
+    }
+    if (!remove()) {
+        return false;
+    }
+    int l = chatLang(chatId);
+    std::string note = "🚫 " + message->from->firstName + ": " + X::t(l, link ? "nolinks" : "noswear");
+    if (rude) {
+        int minutes = set(chatId, "mutemin");
+        if (X::mute(chatId, message->from->id, minutes)) {
+            note += " 🔇 " + std::to_string(minutes) + " min";
+        }
+    }
+    try {
+        apiSend(bot, chatId, note);
+    } catch (const std::exception&) {
+    }
+    return true;
+}
+
 // ---------------------------------------------------------------- main
 int main() {
     const char* envToken = std::getenv("BOT_TOKEN");
@@ -1678,9 +1859,11 @@ int main() {
             bc->description = d;
             cmds.push_back(bc);
         };
+        add("play", "🕹 Play games");
+        add("diamonds", "💎 Buy diamonds");
+        add("balance", "💰 Show your money");
+        add("leaderboard", "🏆 All-time leaderboard");
         add("menu", "📋 Open the button menu");
-        add("play", "🕹 Chess, checkers and more games");
-        add("diamonds", "💎 Buy diamonds with Telegram Stars");
         add("lore", "📜 The story of Imposterism");
         add("terms", "📄 Purchase terms");
         add("paysupport", "💳 Payment help");
@@ -1691,9 +1874,7 @@ int main() {
         add("kick", "👢 Group admins: kick a player (reply to them or use buttons)");
         add("players", "👥 Numbered list of players");
         add("extra", "⏰ Add seconds to the timer, e.g. /extra 30");
-        add("balance", "💰 Show your money");
         add("shop", "🛒 Spend money on secret advantages");
-        add("leaderboard", "🏆 Show the all-time leaderboard");
         add("stop", "🛑 Cancel the current game");
         add("help", "📖 How to play");
         add("version", "🤖 Which bot version is running");
@@ -1717,7 +1898,11 @@ int main() {
         int l = userLang(message->from);
         bool admin = store.isAdmin(message->from->id, message->from->username.value_or(""));
         std::string arg = argsAfterCommand(message->text.value_or(""));
-        if (arg == "play" || arg == "diamonds") {
+        if (arg.rfind("join_", 0) == 0 && arg.size() <= 12 &&
+            std::all_of(arg.begin() + 5, arg.end(), [](unsigned char c) { return std::isalnum(c); })) {
+            Panel p = playPanel(l, arg.substr(5));
+            apiSend(bot, chatId, p.text, p.kb);
+        } else if (arg == "play" || arg == "diamonds") {
             Panel p = arg == "play" ? playPanel(l) : diamondPanel(l, message->from->id);
             apiSend(bot, chatId, p.text, p.kb);
         } else if (arg == "support") {
@@ -1754,6 +1939,85 @@ int main() {
         int64_t chatId = message->chat->id;
         int l = (chatId > 0 && message->from) ? userLang(message->from) : chatLang(chatId);
         apiSend(bot, chatId, X::lore(l, "story"));
+    });
+    // owner only: /adddiamonds 50 (as a reply) or /adddiamonds <user id> 50, same for the others
+    for (const std::string cmd : {"adddiamonds", "removediamonds", "addmoney", "removemoney"}) {
+        bot.getEvents().onCommand(cmd, [&bot, cmd](TgBot::Message::Ptr message) {
+            if (!checkAdmin(bot, message)) {
+                return;
+            }
+            std::istringstream in(argsAfterCommand(message->text.value_or("")));
+            long long target = 0, amount = 0;
+            std::string name;
+            if (message->replyToMessage && message->replyToMessage->from) {
+                target = message->replyToMessage->from->id;
+                name = message->replyToMessage->from->firstName;
+                in >> amount;
+            } else {
+                in >> target >> amount;
+            }
+            if (target <= 0 || amount <= 0 || amount > 1000000) {
+                apiSend(bot, message->chat->id, "Reply to a player: /" + cmd + " 50\nOr: /" + cmd + " <user id> 50\nGet an id with /id");
+                return;
+            }
+            int n = static_cast<int>(cmd.rfind("remove", 0) == 0 ? -amount : amount);
+            bool gems = cmd.find("diamonds") != std::string::npos;
+            if (gems) {
+                store.addDiamonds(target, n);
+            } else {
+                store.addMoney(target, name, n);
+            }
+            apiSend(bot, message->chat->id, "✅ " + std::to_string(target) + ": " +
+                    (gems ? "💎 " + std::to_string(store.diamonds(target)) : "💰 " + std::to_string(store.balance(target)) + "$"));
+        });
+    }
+    // owner only: bad words and diamond prices
+    for (const std::string cmd : {"addword", "delword"}) {
+        bot.getEvents().onCommand(cmd, [&bot, cmd](TgBot::Message::Ptr message) {
+            if (!checkAdmin(bot, message)) {
+                return;
+            }
+            std::istringstream in(argsAfterCommand(message->text.value_or("")));
+            std::string word, done;
+            while (in >> word) {
+                if (X::editBadWord(word, cmd == "addword")) {
+                    done += " " + word;
+                }
+            }
+            apiSend(bot, message->chat->id, done.empty()
+                    ? "Usage: /" + cmd + " word1 word2\nword* = every word starting with it (3+ letters)"
+                    : (cmd == "addword" ? "✅ Blocked:" : "✅ Allowed:") + done);
+        });
+    }
+    bot.getEvents().onCommand("words", [&bot](TgBot::Message::Ptr message) {
+        if (checkAdmin(bot, message) && message->chat->id > 0) {
+            apiSend(bot, message->chat->id, "Words you added: " + X::addedBadWords().substr(0, 3500));
+        }
+    });
+    bot.getEvents().onCommand("packs", [&bot](TgBot::Message::Ptr message) {
+        if (!checkAdmin(bot, message)) {
+            return;
+        }
+        std::string text = "💎 Packs:";
+        for (const auto& p : X::packs()) {
+            text += "\n" + std::to_string(p.diamonds) + " 💎 = " + std::to_string(p.stars) + " ⭐";
+        }
+        apiSend(bot, message->chat->id, text + "\n\n/setpack <diamonds> <stars> adds or changes\n/setpack <diamonds> 0 removes");
+    });
+    bot.getEvents().onCommand("setpack", [&bot](TgBot::Message::Ptr message) {
+        if (!checkAdmin(bot, message)) {
+            return;
+        }
+        std::istringstream in(argsAfterCommand(message->text.value_or("")));
+        int diamonds = 0, stars = -1;
+        bool ok = (in >> diamonds >> stars) && X::setPack(diamonds, stars);
+        apiSend(bot, message->chat->id, ok ? "✅ Saved. See /packs" : "Usage: /setpack <diamonds> <stars 0-10000> (1 to 8 packs)");
+    });
+    bot.getEvents().onCommand("id", [&bot](TgBot::Message::Ptr message) {
+        auto who = message->replyToMessage && message->replyToMessage->from ? message->replyToMessage->from : message->from;
+        if (who) {
+            apiSend(bot, message->chat->id, std::to_string(who->id));
+        }
     });
     // payments
     bot.getEvents().onCommand("terms", [&bot](TgBot::Message::Ptr message) {
@@ -2663,6 +2927,13 @@ int main() {
         flush(bot, outs);
     });
 
+    bot.getEvents().onEditedMessage([&bot](TgBot::Message::Ptr message) { moderate(bot, message); });
+    bot.getEvents().onAnyMessage([&bot](TgBot::Message::Ptr message) {
+        if (message->text.value_or("").rfind("/", 0) == 0) {
+            moderate(bot, message);
+        }
+    });
+
     // ---- plain chat messages: clues and Mr. White's final guess
     bot.getEvents().onNonCommandMessage([&bot](TgBot::Message::Ptr message) {
         int64_t chatId = message->chat->id;
@@ -2674,6 +2945,9 @@ int main() {
                 std::cout << "PAYMENT user=" << uid << " diamonds=" << gems << " charge=" << pay->telegramPaymentChargeId << "\n";
                 apiSend(bot, chatId, "✅ +" + std::to_string(gems) + " 💎 (" + std::to_string(store.diamonds(uid)) + ")");
             }
+            return;
+        }
+        if (moderate(bot, message)) {
             return;
         }
         if (chatId > 0) {
@@ -2748,7 +3022,7 @@ int main() {
     std::cout << "IMPOSTERISM bot VERSION " << BOT_VERSION << "\n";
     std::cout << "Stickers loaded: " << getStickerId("start").size() << " (start) - use /setsticker to add more\n";
     std::cout << "Bot online: @" << botUsername << "\n";
-    X::start(token, store);
+    X::start(token, botUsername, store);
     std::thread(tickerLoop, std::ref(bot)).detach();
 
     try {

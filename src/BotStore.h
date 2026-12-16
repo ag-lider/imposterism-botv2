@@ -82,6 +82,7 @@ public:
     // diamonds: bought only with Telegram Stars (data/diamonds.txt, data/payments.txt)
     int diamonds(int64_t userId) const;
     bool spendDiamonds(int64_t userId, int amount);
+    void addDiamonds(int64_t userId, int amount);   // negative removes, never below 0
     bool creditPayment(int64_t userId, int amount, const std::string& chargeId);   // false = already counted
     bool refundPayment(const std::string& chargeId, int64_t& userId);
     bool owns(int64_t userId, const std::string& key) const { return itemCount(userId, key) > 0; }

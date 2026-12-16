@@ -11,6 +11,8 @@
 #include <iostream>
 #include <map>
 #include <mutex>
+#include <filesystem>
+#include <tgbot/tgbot.h>
 #include <netinet/in.h>
 #include <nlohmann/json.hpp>
 #include <openssl/evp.h>
@@ -27,6 +29,7 @@ namespace X {
 namespace {
 
 std::string g_token;
+std::string g_bot;
 BotStore* g_store = nullptr;
 
 size_t collect(char* d, size_t s, size_t n, void* out) {
@@ -114,6 +117,112 @@ bool login(const std::string& initData, int64_t& id, std::string& name) {
     return true;
 }
 
+// ------------------------------------------------ profiles (data/players.txt)
+struct Profile {
+    std::string name = "Player";
+    int xp = 0, wins = 0;
+    long day = 0;
+    int games = 0, dayWins = 0, claimed = 0;   // today only; claimed is one bit per reward
+};
+std::map<int64_t, Profile> players;
+std::map<int64_t, std::time_t> seen;
+std::mutex playerMutex;
+
+void loadPlayers() {
+    std::ifstream f("data/players.txt");
+    std::string line;
+    while (std::getline(f, line)) {
+        std::istringstream in(line);
+        long long id = 0;
+        Profile p;
+        char sep;
+        if (in >> id >> sep >> p.xp >> sep >> p.wins >> sep >> p.day >> sep >> p.games >> sep >> p.dayWins >> sep >>
+            p.claimed >> sep) {
+            std::getline(in, p.name);
+            players[id] = p;
+        }
+    }
+}
+
+void savePlayers() {
+    std::error_code ec;
+    std::filesystem::create_directories("data", ec);
+    {
+        std::ofstream out("data/players.txt.tmp");
+        for (const auto& e : players) {
+            const Profile& p = e.second;
+            out << e.first << "|" << p.xp << "|" << p.wins << "|" << p.day << "|" << p.games << "|" << p.dayWins << "|"
+                << p.claimed << "|" << p.name << "\n";
+        }
+    }
+    std::filesystem::rename("data/players.txt.tmp", "data/players.txt", ec);
+}
+
+struct Task { const char* title; int need; bool wins; int reward; };
+const Task TASKS[] = {{"Daily gift", 0, false, 10}, {"Play 3 games", 3, false, 10},
+                      {"Win 1 game", 1, true, 10}, {"Win 3 games", 3, true, 20}};
+
+// profile, tasks and rating requests
+json social(const std::string& a, const json& q, int64_t uid, std::string name) {
+    for (char& c : name) {
+        if (c == '|' || c == '\n' || c == '\r') {
+            c = ' ';
+        }
+    }
+    std::lock_guard<std::mutex> lock(playerMutex);
+    std::time_t now = std::time(nullptr);
+    long today = static_cast<long>((now + 5 * 3600) / 86400);   // Tashkent day
+    seen[uid] = now;
+    Profile& p = players[uid];
+    p.name = name;
+    if (p.day != today) {
+        p.day = today;
+        p.games = p.dayWins = p.claimed = 0;
+    }
+    if (a == "result" && p.games < 20) {   // results come from the phone, so they are capped per day
+        bool won = q.value("won", false);
+        ++p.games;
+        p.xp += won ? 20 : 5;
+        if (won) {
+            ++p.wins;
+            ++p.dayWins;
+        }
+        savePlayers();
+    } else if (a == "claim") {
+        int i = q.value("task", -1);
+        if (i >= 0 && i < 4 && !(p.claimed & (1 << i)) && (TASKS[i].wins ? p.dayWins : p.games) >= TASKS[i].need) {
+            p.claimed |= 1 << i;
+            g_store->addMoney(uid, name, TASKS[i].reward);
+            savePlayers();
+        }
+    } else if (a == "top") {
+        std::vector<const Profile*> all;
+        for (const auto& e : players) {
+            if (e.second.xp > 0) {
+                all.push_back(&e.second);
+            }
+        }
+        std::sort(all.begin(), all.end(), [](const Profile* x, const Profile* y) { return x->xp > y->xp; });
+        json top = json::array();
+        for (size_t i = 0; i < all.size() && i < 20; ++i) {
+            top.push_back({{"name", all[i]->name}, {"xp", all[i]->xp}, {"wins", all[i]->wins}});
+        }
+        return {{"top", top}};
+    }
+    int online = 0;
+    for (const auto& s : seen) {
+        online += now - s.second < 70 ? 1 : 0;
+    }
+    json tasks = json::array();
+    for (int i = 0; i < 4; ++i) {
+        int have = TASKS[i].wins ? p.dayWins : p.games;
+        tasks.push_back({{"title", TASKS[i].title}, {"reward", TASKS[i].reward}, {"need", TASKS[i].need},
+                         {"have", std::min(have, TASKS[i].need)}, {"done", (p.claimed & (1 << i)) != 0}});
+    }
+    return {{"name", p.name}, {"xp", p.xp}, {"wins", p.wins}, {"online", online}, {"tasks", tasks},
+            {"coins", g_store->balance(uid)}, {"bot", g_bot}};
+}
+
 // ------------------------------------------------ online rooms (kept in memory)
 struct Room {
     std::string game;
@@ -166,8 +275,17 @@ json api(const json& q) {
         for (const auto& p : packs()) {
             ps.push_back({{"d", p.diamonds}, {"s", p.stars}});
         }
-        return json{{"diamonds", g_store->diamonds(uid)}, {"themes", themes}, {"packs", ps}};
+        json out = social("me", q, uid, name);
+        out.update({{"diamonds", g_store->diamonds(uid)}, {"themes", themes}, {"packs", ps}});
+        return out;
     };
+    if (a == "result" || a == "claim" || a == "top") {
+        json out = social(a, q, uid, name);
+        if (a != "top") {
+            out.update(me());
+        }
+        return out;
+    }
     if (a == "me") {
         return me();
     }
@@ -369,9 +487,52 @@ bool parseOrder(const std::string& payload, int64_t userId, long long stars, con
 
 }  // namespace
 
-const std::vector<Pack>& packs() {
-    static const std::vector<Pack> p = {{10, 25}, {60, 125}, {150, 275}};
-    return p;
+// data/packs.txt: diamonds|stars
+static std::mutex packMutex;
+static std::vector<Pack>& packList() {
+    static std::vector<Pack> list = [] {
+        std::vector<Pack> v;
+        std::ifstream f("data/packs.txt");
+        int d = 0, st = 0;
+        char sep = 0;
+        while (f >> d >> sep >> st) {
+            v.push_back({d, st});
+        }
+        if (v.empty()) {
+            v = {{10, 45}, {50, 215}, {100, 430}};   // 1 diamond is about 1000 UZS
+        }
+        return v;
+    }();
+    return list;
+}
+
+std::vector<Pack> packs() {
+    std::lock_guard<std::mutex> lock(packMutex);
+    return packList();
+}
+
+bool setPack(int diamonds, int stars) {
+    if (diamonds < 1 || diamonds > 100000 || stars < 0 || stars > 10000) {   // Telegram's invoice limit
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(packMutex);
+    std::vector<Pack> v = packList();
+    v.erase(std::remove_if(v.begin(), v.end(), [&](const Pack& p) { return p.diamonds == diamonds; }), v.end());
+    if (stars > 0) {
+        v.push_back({diamonds, stars});
+    }
+    if (v.empty() || v.size() > 8) {
+        return false;
+    }
+    std::sort(v.begin(), v.end(), [](const Pack& x, const Pack& y) { return x.diamonds < y.diamonds; });
+    packList() = v;
+    std::error_code ec;
+    std::filesystem::create_directories("data", ec);
+    std::ofstream out("data/packs.txt");
+    for (const Pack& p : v) {
+        out << p.diamonds << "|" << p.stars << "\n";
+    }
+    return true;
 }
 
 int gemPrice(const std::string& key) {
@@ -389,7 +550,9 @@ std::string webUrl() {
     return d && *d ? "https://" + std::string(d) + "/" : "";
 }
 
-void start(const std::string& token, BotStore& store) {
+void start(const std::string& token, const std::string& botName, BotStore& store) {
+    g_bot = botName;
+    loadPlayers();
     g_token = token;
     g_store = &store;
     const char* p = std::getenv("PORT");
@@ -400,7 +563,7 @@ std::string invoiceLink(int64_t userId, int pack) {
     if (pack < 0 || pack >= static_cast<int>(packs().size())) {
         return "";
     }
-    const Pack& k = packs()[static_cast<size_t>(pack)];
+    const Pack k = packs()[static_cast<size_t>(pack)];
     std::string title = std::to_string(k.diamonds) + " Diamonds";
     json r = tg("createInvoiceLink",
                 {{"title", title}, {"description", "Diamonds for Imposterism games"},
@@ -436,6 +599,8 @@ static const std::map<std::string, std::vector<std::string>> TEXT = {
     {"terms", {"Diamonds are virtual items used only inside this bot. They have no cash value and cannot be withdrawn or transferred. Payment problems or refunds: /paysupport",
                "Olmoslar faqat shu bot ichida ishlatiladi. Ular pulga almashtirilmaydi. To'lov muammolari: /paysupport",
                "Алмазы используются только внутри бота и не обмениваются на деньги. Проблемы с оплатой: /paysupport"}},
+    {"nolinks", {"links are not allowed here", "bu yerda havola yuborish mumkin emas", "ссылки здесь запрещены"}},
+    {"noswear", {"watch your language", "so'kinish mumkin emas", "без мата"}},
     {"paysupport", {"Payment help, send your receipt to", "To'lov bo'yicha yordam:", "Помощь с оплатой:"}}};
 
 static int column(int lang) { return lang == 1 || lang == 2 ? lang : 0; }
@@ -472,6 +637,168 @@ std::string lore(int lang, const std::string& kind) {
     static std::mutex m;
     std::lock_guard<std::mutex> lock(m);
     return list[rng() % list.size()];
+}
+
+}  // namespace X
+
+namespace X {
+
+bool isJoinOrLeave(const std::shared_ptr<TgBot::Message>& m) {
+    TgBot::Message copy = *m;
+    nlohmann::json j = copy;
+    return j.contains("new_chat_members") || j.contains("left_chat_member");
+}
+
+bool hasLink(const std::shared_ptr<TgBot::Message>& m) {
+    TgBot::Message copy = *m;
+    nlohmann::json j = copy;
+    for (const char* key : {"entities", "caption_entities"}) {
+        if (j.contains(key)) {
+            for (const auto& e : j[key]) {
+                std::string type = e.value("type", "");
+                if (type == "url" || type == "text_link") {
+                    return true;
+                }
+            }
+        }
+    }
+    std::string s = m->text.value_or("") + " " + m->caption.value_or("");
+    std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+    return s.find("t.me/") != std::string::npos || s.find("http://") != std::string::npos ||
+           s.find("https://") != std::string::npos;
+}
+
+// lower case (Latin and Cyrillic), apostrophes dropped, punctuation becomes a space
+static std::string plain(const std::string& s) {
+    std::string o;
+    for (size_t i = 0; i < s.size(); ++i) {
+        unsigned char a = static_cast<unsigned char>(s[i]);
+        unsigned char b = i + 1 < s.size() ? static_cast<unsigned char>(s[i + 1]) : 0;
+        if (a == 0xE2 && b == 0x80 && i + 2 < s.size()) {   // curly quotes
+            i += 2;
+        } else if (a == 0xCA && (b == 0xBB || b == 0xBC)) {
+            ++i;
+        } else if (a == 0xD0 && b >= 0x90 && b <= 0x9F) {
+            o += '\xD0';
+            o += static_cast<char>(b + 0x20);
+            ++i;
+        } else if (a == 0xD0 && b >= 0xA0 && b <= 0xAF) {
+            o += '\xD1';
+            o += static_cast<char>(b - 0x20);
+            ++i;
+        } else if (a == '\'' || a == '`') {
+            continue;
+        } else if (a < 128) {
+            o += std::isalnum(a) ? static_cast<char>(std::tolower(a)) : ' ';
+        } else {
+            o += s[i];
+        }
+    }
+    return o;
+}
+
+// built-in words/badwords.txt, then the owner's changes in data/badwords.txt ("-word" = allowed again)
+static std::mutex wordMutex;
+static std::string trimmed(std::string w) {
+    while (!w.empty() && std::isspace(static_cast<unsigned char>(w.back()))) {
+        w.pop_back();
+    }
+    return w;
+}
+static std::string entry(const std::string& raw) {   // "Word*" -> "word*", "" if unusable
+    std::string w = trimmed(raw);
+    bool prefix = !w.empty() && w.back() == '*';
+    std::istringstream in(plain(prefix ? w.substr(0, w.size() - 1) : w));
+    std::string one, extra;
+    in >> one;
+    if (one.empty() || (in >> extra)) {
+        return "";
+    }
+    return prefix ? one + "*" : one;
+}
+static std::map<std::string, bool>& changes() {   // word -> added (true) or removed (false)
+    static std::map<std::string, bool> m = [] {
+        std::map<std::string, bool> v;
+        std::ifstream f("data/badwords.txt");
+        std::string line;
+        while (std::getline(f, line)) {
+            bool removed = !line.empty() && line[0] == '-';
+            std::string w = entry(removed ? line.substr(1) : line);
+            if (!w.empty()) {
+                v[w] = !removed;
+            }
+        }
+        return v;
+    }();
+    return m;
+}
+
+bool editBadWord(const std::string& word, bool add) {
+    std::string w = entry(word);
+    if (w.empty() || (w.back() == '*' && w.size() < 4)) {   // "a*" would mute everybody
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(wordMutex);
+    changes()[w] = add;
+    std::error_code ec;
+    std::filesystem::create_directories("data", ec);
+    std::ofstream out("data/badwords.txt");
+    for (const auto& c : changes()) {
+        out << (c.second ? "" : "-") << c.first << "\n";
+    }
+    return true;
+}
+
+std::string addedBadWords() {
+    std::lock_guard<std::mutex> lock(wordMutex);
+    std::string out;
+    for (const auto& c : changes()) {
+        if (c.second) {
+            out += (out.empty() ? "" : ", ") + c.first;
+        }
+    }
+    return out;
+}
+
+bool isBad(const std::string& text) {
+    static const std::vector<std::string> base = [] {
+        std::vector<std::string> v;
+        std::ifstream f("words/badwords.txt");
+        std::string line;
+        while (std::getline(f, line)) {
+            std::string w = line.empty() || line[0] == '#' ? "" : entry(line);
+            if (!w.empty()) {
+                v.push_back(w);
+            }
+        }
+        return v;
+    }();
+    std::map<std::string, bool> list;
+    {
+        std::lock_guard<std::mutex> lock(wordMutex);
+        list = changes();
+    }
+    for (const auto& w : base) {
+        list.emplace(w, true);   // the owner's choice wins
+    }
+    std::istringstream in(plain(text));
+    std::string word;
+    while (in >> word) {
+        for (const auto& bad : list) {
+            const std::string& b = bad.first;
+            if (bad.second && (b.back() == '*' ? word.compare(0, b.size() - 1, b, 0, b.size() - 1) == 0 : word == b)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool mute(int64_t chatId, int64_t userId, int minutes) {
+    return tg("restrictChatMember", {{"chat_id", chatId}, {"user_id", userId},
+                                     {"permissions", {{"can_send_messages", false}}},
+                                     {"until_date", std::time(nullptr) + minutes * 60}})
+        .value("ok", false);
 }
 
 }  // namespace X

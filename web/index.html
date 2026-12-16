@@ -10,8 +10,9 @@
 body.gold{--l:#f4e3b1;--d:#a97c35;--acc:#f0c45c}
 body.neon{--l:#2b3350;--d:#151a2e;--acc:#3ef0d0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:12px 16px}
+body{margin:0;background:var(--bg);min-height:100vh;color:var(--ink);font:16px system-ui,sans-serif;padding:12px 16px}
 main{max-width:440px;margin:auto}
+header[hidden]{display:none}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 button,input{font:inherit;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
 button{cursor:pointer}
@@ -29,9 +30,34 @@ h3{margin:16px 0 4px;color:var(--mute);font-size:13px;text-transform:uppercase}
 .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.b{color:#111}
 .disc{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60%;color:#f0c45c;box-shadow:0 2px 4px #0008}
 .p0{background:#e64b4b}.p1{background:#222}.p2{background:#f2c230}.p3{background:#f4f4f4}
+.scene{position:fixed;inset:0;z-index:-1;background:linear-gradient(#0b1030,#232a55 55%,#3a2f55);overflow:hidden}
+.scene svg{position:absolute;bottom:0;width:100%;height:62%}
+.fog{position:absolute;bottom:8%;left:-60%;width:220%;height:22%;background:radial-gradient(closest-side,#b9c2ff2e,transparent);animation:fog 14s ease-in-out infinite alternate}
+.moon{position:absolute;top:17%;left:62%;width:74px;height:74px;border-radius:50%;background:#f6f0d8;box-shadow:0 0 50px 14px #f6f0d855}
+@keyframes fog{to{transform:translateX(25%)}}
+.top{display:flex;justify-content:space-between;gap:8px}
+.ava{width:64px;height:64px;border-radius:50%;border:3px solid #f0c45c;background:linear-gradient(135deg,#8e6bd8,#4a7bd0);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}
+.bar{height:6px;width:110px;background:#0006;border-radius:3px;margin-top:4px}.bar i{display:block;height:100%;border-radius:3px;background:#f0c45c}
+.money{text-align:right;font-size:28px;font-weight:800;color:#ffe9a8}.money small{display:block;font-size:15px;color:var(--ink)}
+.pill{display:block;width:max-content;margin:14px auto;padding:6px 16px;border-radius:20px;background:#0007;color:#8ff0a4;font-size:14px}
+.mid{display:flex;justify-content:space-between;min-height:250px;align-items:center}
+.side{display:flex;flex-direction:column;gap:12px}
+.tile{width:72px;padding:8px 4px;font-size:12px;background:#141a35d9;border:1px solid #c9d1df55}.tile b{display:block;font-size:30px}
+.strip{display:flex;gap:6px;justify-content:space-between;margin:12px 0}
+.strip button{flex:1;min-width:0;padding:8px 0;font-size:11px;background:#141a35d9}.strip b{display:block;font-size:28px}
+.strip button.on{outline:2px solid #f0c45c;background:#2b2a55}
+.play{width:100%;padding:18px;font-size:28px;font-weight:900;letter-spacing:4px;color:#2a1c00;background:linear-gradient(#ffe08a,#e3a427);box-shadow:0 5px 0 #8a5f0e}
+.money button{font-size:14px;padding:8px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;background:#1a1f29e6;border-radius:12px;padding:10px 12px;margin:8px 0;gap:8px}
 </style>
 </head>
 <body>
+<div class="scene"><div class="moon"></div>
+<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+<path fill="#1b2144" d="M0 300V150h30v-30h28v55h22V90l20-28 20 28v100h30v-60h40v40h24V70h34v110h26v-50l22-20 22 20v70h32V100h30v200Z"/>
+<path fill="#0c1024" d="M0 300V215h45v-35h35v50h40v-20l25-25 25 25v45h50v-60h30v40h45v-30h38v35h30v-45h37v105Z"/>
+<g fill="#ffd97a"><path d="M10 165h7v9h-7zM95 110h7v9h-7zM95 140h7v9h-7zM208 92h7v9h-7zM222 120h7v9h-7zM280 150h7v9h-7zM378 130h7v9h-7zM55 195h8v10h-8zM190 215h8v10h-8zM345 240h8v10h-8z"/></g>
+</svg><div class="fog"></div></div>
 <main>
 <header><button id="back">‹ Menu</button><button id="gems">💎 …</button></header>
 <div id="view"></div>
@@ -49,7 +75,7 @@ async function api(action, extra = {}) {
   } catch { return {error: 'net'}; }
 }
 const toast = m => tg && tg.showAlert && tg.isVersionAtLeast('6.2') ? tg.showAlert(m) : alert(m);
-function setMe(r) { if (r && !r.error) { me = r; $('#gems').textContent = '💎 ' + me.diamonds; } }
+function setMe(r) { if (r && !r.error && r.diamonds !== undefined) { me = r; $('#gems').textContent = '💎 ' + me.diamonds; } }
 async function refresh() { setMe(await api('me')); }
 async function spend(what) {
   const r = await api('spend', {what});
@@ -291,6 +317,7 @@ const ODD = 'odd';
 const title = k => k === ODD ? '🕵️ Find the Impostor' : GAMES[k].name;
 
 function stop() {
+  const h = document.querySelector('header'); if (h) h.hidden = false;
   gen++; clearInterval(timer); clearTimeout(timer);
   if (G && G.room && !G.over) api('leave', {room: G.room});
   G = null;
@@ -299,19 +326,62 @@ function screen(html) { view.innerHTML = html; }
 function btn(text, fn, cls = '') {
   const b = document.createElement('button'); b.textContent = text; b.className = cls; b.onclick = fn; return b;
 }
+const ICONS = {chess: ['♛', 'Chess'], checkers: ['⛀', 'Checkers'], c4: ['🔴', 'Four'], ttt: ['❌', 'XO'], odd: ['🕵️', 'Impostor']};
+const RANKS = ['Stranger', 'Citizen', 'Watcher', 'Detective', 'Inspector', 'Keeper'];
+let chosen = 'odd';
+function report(won) { api('result', {won}).then(setMe); }
+function page(head) {
+  stop(); document.querySelector('header').hidden = false; $('#back').style.visibility = 'visible';
+  screen('<h2></h2><div id="list"></div>'); view.querySelector('h2').textContent = head; return $('#list');
+}
+function line(text, button, fn) {
+  const d = document.createElement('div'); d.className = 'row';
+  const s = document.createElement('span'); s.textContent = text; d.append(s);
+  if (button) d.append(btn(button, fn));
+  return d;
+}
 function menu() {
-  stop(); $('#back').style.visibility = 'hidden';
-  screen('<h3>Games</h3><div class="grid" id="g"></div><h3>Board style</h3><div class="grid" id="t"></div>');
-  [...Object.keys(GAMES), ODD].forEach(k => $('#g').append(btn(title(k), () => modes(k), k === ODD ? 'wide' : '')));
-  const cur = document.body.className;
+  stop(); document.querySelector('header').hidden = true;
+  const xp = me.xp || 0, level = 1 + Math.floor(xp / 100), name = me.name || 'Player';
+  screen(`<div class="top"><div><div class="ava"></div><b id="nm"></b><div>Lvl ${level} · ${RANKS[Math.min(level - 1, 5)]}</div><div class="bar"><i style="width:${xp % 100}%"></i></div></div>
+    <div class="money">${me.diamonds} 💎<small>${me.coins || 0}$</small><button id="buy">＋ Buy 💎</button></div></div>
+    <span class="pill">● ${me.online || 1} online</span>
+    <div class="mid"><div class="side" id="l"></div><div class="side" id="r"></div></div>
+    <div class="strip" id="s"></div><button class="play" id="go">PLAY</button>`);
+  $('#nm').textContent = name; $('.ava').textContent = [...name][0];
+  $('#buy').onclick = buy;
+  const tile = (to, icon, label, fn) => { const b = btn('', fn, 'tile'); b.innerHTML = `<b>${icon}</b>${label}`; $(to).append(b); };
+  tile('#l', '📋', 'Tasks', tasks); tile('#l', '🏆', 'Rating', rating); tile('#l', '🎨', 'Shop', shop);
+  tile('#r', '🤝', 'Friend', () => lobby(chosen, 'create')); tile('#r', '🔑', 'Code', () => modes(chosen)); tile('#r', '🎁', 'Gift', tasks);
+  for (const [k, [icon, label]] of Object.entries(ICONS)) {
+    const b = btn('', () => { chosen = k; menu(); }, k === chosen ? 'on' : ''); b.innerHTML = `<b>${icon}</b>${label}`; $('#s').append(b);
+  }
+  $('#go').onclick = () => modes(chosen);
+}
+function tasks() {
+  const list = page('📋 Daily tasks');
+  (me.tasks || []).forEach((t, i) => {
+    const ready = !t.done && t.have >= t.need;
+    list.append(line(`${t.title}${t.need ? ` (${t.have}/${t.need})` : ''} · ${t.reward}$`, t.done ? '✅' : ready ? 'Claim' : '',
+      async () => { setMe(await api('claim', {task: i})); if (view.querySelector('#list')) tasks(); }));
+  });
+}
+async function rating() {
+  const list = page('🏆 Rating'), id = gen, r = await api('top');
+  if (id !== gen) return;
+  if (!r.top || !r.top.length) return list.append(line('Play a game to get on the board'));
+  r.top.forEach((p, i) => list.append(line(`${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${p.name} · ${p.xp} XP · ${p.wins} wins`)));
+}
+function shop() {
+  const list = page('🎨 Board styles');
   for (const [id, label, cost] of [['', 'Silver', 0], ['gold', 'Gold', 10], ['neon', 'Neon', 15]]) {
-    const owned = !id || me.themes.includes('theme_' + id);
-    $('#t').append(btn(owned ? label : `${label} 💎${cost}`, async () => {
+    const owned = !id || (me.themes || []).includes('theme_' + id), used = document.body.className === id;
+    list.append(line(label, used ? '✅' : owned ? 'Use' : `💎 ${cost}`, async () => {
       if (!owned && !await spend('theme_' + id)) return;
       document.body.className = id;
       try { localStorage.theme = id; } catch {}
-      menu();
-    }, cur === id ? 'on' : ''));
+      shop();
+    }));
   }
 }
 function modes(k) {
@@ -335,6 +405,10 @@ async function lobby(k, how) {
   if (r.ready) return start(r);
   G = {room: r.room};
   $('#status').innerHTML = how === 'create' ? `Send your friend this code:<h1>${r.room}</h1>Waiting…` : 'Looking for an opponent…';
+  if (how === 'create' && me.bot) $('#status').append(btn('📨 Send invite', () => {
+    const url = 'https://t.me/share/url?url=' + encodeURIComponent(`https://t.me/${me.bot}?start=join_${r.room}`) + '&text=' + encodeURIComponent('Play with me!');
+    if (tg) tg.openTelegramLink(url);
+  }));
   timer = setInterval(async () => {
     const v = await api('poll', {room: r.room});
     if (id === gen && v.ready) { clearInterval(timer); G = null; start(v); }
@@ -366,7 +440,7 @@ function play(k, opt) {
         const m = g.moves(G.s).find(y => JSON.stringify(y) === JSON.stringify(x.m));
         if (m) commit(m);
       }
-      if (v.closed && !G.over) { G.over = true; G.note = 'Opponent left. You win!'; draw(); }
+      if (v.closed && !G.over) { G.over = true; G.note = 'Opponent left. You win!'; report(true); draw(); }
     }, 1200);
   }
   draw();
@@ -390,6 +464,7 @@ function draw() {
   const res = g.result(s);
   let text = G.note;
   if (res !== null) {
+    if (!G.over && !G.local) report(res === (G.room ? G.me : 0));
     G.over = true;
     text = res === -1 ? '🤝 Draw' : G.local ? `Player ${res + 1} wins` : res === (G.room ? G.me : 0) ? '🏆 You win!' : '💀 You lose';
   } else if (!G.over) {
@@ -470,6 +545,7 @@ function odd(opt) {
   function finish() {
     G.over = true; clearInterval(timer);
     const other = opt.room ? theirs : G.bot;
+    report(other === -1 || G.score > other);
     const text = other === -1 ? 'Opponent left. You win!' : G.score > other ? '🏆 You win!' : G.score < other ? '💀 You lose' : '🤝 Draw';
     screen(`<div id="status"><h2>${text}</h2>You ${G.score}${other === -1 ? '' : ' : ' + other}</div>`);
   }
@@ -507,18 +583,29 @@ function odd(opt) {
   next();
 }
 
-$('#back').onclick = menu;
-$('#gems').onclick = () => {
-  stop(); $('#back').style.visibility = 'visible';
-  screen('<h3>Buy diamonds with Telegram Stars</h3><div class="grid" id="p"></div><p style="color:var(--mute)">Virtual items, no cash value. Terms: /terms in the bot.</p>');
-  me.packs.forEach((p, i) => $('#p').append(btn(`💎 ${p.d} — ⭐ ${p.s}`, async () => {
+function buy() {
+  const list = page('💎 Buy diamonds');
+  (me.packs || []).forEach((p, i) => list.append(line(`💎 ${p.d}`, `⭐ ${p.s}`, async () => {
     const r = await api('buy', {pack: i});
     if (r.error) return toast('Payment unavailable');
     tg.openInvoice(r.link, status => { if (status === 'paid') setTimeout(refresh, 2000); });
-  }, 'wide')));
-};
+  })));
+  list.append(line('Virtual items, no cash value. Terms: /terms'));
+}
+$('#back').onclick = menu;
+$('#gems').onclick = buy;
 try { document.body.className = localStorage.theme || ''; } catch {}
-menu(); refresh().then(() => { if (!G && $('#t')) menu(); });
+menu();
+refresh().then(async () => {
+  const code = new URLSearchParams(location.search).get('join');
+  if (code) {
+    const v = await api('join', {room: code});
+    if (!v.error) return play(v.game, {room: v.room, me: v.me, seed: v.seed, opponent: v.opponent});
+    toast('That invite has expired');
+  }
+  if (!G && $('#go')) menu();
+});
+setInterval(() => { if ($('#go')) refresh().then(() => { if ($('#go')) menu(); }); }, 45000);
 </script>
 </body>
 </html>
