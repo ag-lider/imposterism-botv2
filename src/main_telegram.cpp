@@ -20,8 +20,9 @@
 #include "GameEngine.h"
 #include "BotStore.h"
 #include "Messages.h"
+#include "Extras.h"
 
-static const char* BOT_VERSION = "v6 (7 languages, group settings panel, support)";
+static const char* BOT_VERSION = "v7 (mini games, diamonds, lore)";
 
 // ------------------------------------------------------------------ settings
 static const int MAX_TIMER_SECONDS  = 600;
@@ -311,6 +312,8 @@ static Panel groupMenuPanel(int l) {
     p.kb->inlineKeyboard.push_back({makeButton(L(l, "btn_money"), "menu_balance"), makeButton(L(l, "btn_board"), "menu_lb")});
     p.kb->inlineKeyboard.push_back({makeButton(L(l, "btn_settings"), "menu_settings"), makeButton(L(l, "btn_help"), "menu_help")});
     p.kb->inlineKeyboard.push_back({makeButton(L(l, "btn_support"), "menu_support")});
+    p.kb->inlineKeyboard.push_back({makeUrlButton(X::t(l, "play"), "https://t.me/" + botUsername + "?start=play"),
+                                    makeUrlButton(X::t(l, "diamonds"), "https://t.me/" + botUsername + "?start=diamonds")});
     p.kb->inlineKeyboard.push_back({makeUrlButton(L(l, "btn_community"), GROUP_LINK)});
     return p;
 }
@@ -319,6 +322,7 @@ static TgBot::InlineKeyboardMarkup::Ptr playAgainKeyboard(int l) {
     auto kb = newKb();
     kb->inlineKeyboard.push_back({makeButton(L(l, "btn_playagain"), "ng_menu"), makeButton(L(l, "btn_board"), "menu_lb")});
     kb->inlineKeyboard.push_back({makeButton(L(l, "btn_shop"), "menu_shop"), makeButton(L(l, "btn_support"), "menu_support")});
+    kb->inlineKeyboard.push_back({makeUrlButton(X::t(l, "play"), "https://t.me/" + botUsername + "?start=play")});
     kb->inlineKeyboard.push_back({makeUrlButton(L(l, "btn_community"), GROUP_LINK)});
     return kb;
 }
@@ -375,7 +379,46 @@ static Panel shopPanel(int l, int64_t userId, bool personal, int64_t gid) {
     oss << "\n" << L(l, "shop_reward", {{"reward", std::to_string(store.winReward(gid))},
                                         {"long", std::to_string(set(gid, "longreward"))},
                                         {"after", std::to_string(set(gid, "longafter"))}});
+    auto& rows = p.kb->inlineKeyboard;
+    if (personal) {
+        oss << "\n💎 " << store.diamonds(userId);
+    }
+    oss << "\n\n" << X::t(l, "gemshop");
+    for (const auto& item : BotStore::items()) {
+        rows.push_back({makeButton("💎" + std::to_string(X::gemPrice(item.key)) + " " + itemLabel(l, item.key), "dbuy_" + item.key)});
+    }
+    rows.push_back({makeButton("🛡 " + X::t(l, "shield") + " 💎" + std::to_string(X::gemPrice("shield")), "shield")});
+    rows.push_back({makeButton("💱 1💎 → 50$", "d2m")});
+    rows.push_back({makeUrlButton(X::t(l, "diamonds"), "https://t.me/" + botUsername + "?start=diamonds")});
     p.text = oss.str();
+    return p;
+}
+
+static Panel diamondPanel(int l, int64_t userId) {
+    Panel p;
+    p.text = X::t(l, "gemintro") + "\n\n💎 " + std::to_string(store.diamonds(userId));
+    p.kb = newKb();
+    for (size_t i = 0; i < X::packs().size(); ++i) {
+        const auto& k = X::packs()[i];
+        p.kb->inlineKeyboard.push_back({makeButton("💎 " + std::to_string(k.diamonds) + " — ⭐ " + std::to_string(k.stars),
+                                                   "pack_" + std::to_string(i))});
+    }
+    return p;
+}
+
+static Panel playPanel(int l) {
+    Panel p;
+    p.text = X::t(l, "playintro");
+    p.kb = newKb();
+    if (X::webUrl().empty()) {
+        p.text = X::t(l, "nogames");
+        return p;
+    }
+    TgBot::InlineKeyboardButton::Ptr b(new TgBot::InlineKeyboardButton);
+    b->text = X::t(l, "play");
+    b->webApp = std::make_shared<TgBot::WebAppInfo>();
+    b->webApp->url = X::webUrl();
+    p.kb->inlineKeyboard.push_back({b});
     return p;
 }
 
@@ -486,6 +529,8 @@ static Panel settingsPanel(int64_t gid, const std::string& page) {
         title = "📏 Game rules";
         number("Max players", "maxplayers", std::to_string(set(gid, "maxplayers")));
         number("Max words per hint", "words", std::to_string(set(gid, "words")));
+        number("Hint rounds before voting", "voterounds", std::to_string(set(gid, "voterounds")));
+        toggle("Story (lore) messages", "lore");
         toggle("Show who voted for whom", "openvote");
         toggle("Any player can press Start", "anystart");
         toggle("Dice and stickers", "fun");
@@ -549,6 +594,7 @@ static void applySettings(ChatSession& s, int64_t chatId) {
     s.engine.setRules(chatLang(chatId), set(chatId, "maxplayers"), set(chatId, "words"),
                       set(chatId, "hint"), set(chatId, "openvote") != 0);
     s.engine.setGuessSeconds(set(chatId, "guess"));
+    s.engine.setVoteAfter(set(chatId, "voterounds"));
 }
 
 static bool loadGroupWords(ChatSession& s, int64_t chatId) {
@@ -580,6 +626,16 @@ static void promptCurrentSpeaker(ChatSession& s, int64_t chatId, std::vector<Out
     outs.push_back(o);
 }
 
+static void addLore(std::vector<Out>& outs, int64_t chatId, int lang, const std::string& kind) {
+    if (!set(chatId, "lore")) {
+        return;
+    }
+    Out o;
+    o.chatId = chatId;
+    o.text = X::lore(lang, kind);
+    outs.push_back(o);
+}
+
 static void enterClues(ChatSession& s, int64_t chatId, std::vector<Out>& outs) {
     Out o;
     o.chatId = chatId;
@@ -605,6 +661,10 @@ static void enterDiscussion(ChatSession& s, int64_t chatId, std::vector<Out>& ou
         }
     } else {
         s.idleRounds = 0;
+    }
+    if (!s.engine.finishClueRound()) {
+        enterClues(s, chatId, outs);
+        return;
     }
     s.engine.startDiscussion();
     s.remaining = set(chatId, "discuss");
@@ -711,6 +771,7 @@ static void afterVote(ChatSession& s, int64_t chatId, const VoteResult& r, std::
         o.chatId = chatId;
         o.text = r.feedbackMessage;
         outs.push_back(o);
+        addLore(outs, chatId, s.engine.getLanguage(), r.matchOver ? "end" : "out");
         if (r.matchOver) {
             announceEnd(s, chatId, outs);
         } else if (r.awaitingMrWhiteGuess) {
@@ -797,6 +858,7 @@ static bool tryStartMatch(ChatSession& s, int64_t chatId, std::vector<Out>& outs
     outs.push_back(o);
     addDice(outs, chatId, "🎲");
     addSticker(outs, chatId, "start");
+    addLore(outs, chatId, s.engine.getLanguage(), "start");
     enterClues(s, chatId, outs);
     return true;
 }
@@ -1121,6 +1183,7 @@ static TgBot::ReplyKeyboardMarkup::Ptr mainReplyKeyboard(int l, bool admin) {
     if (admin) {
         kb->keyboard.push_back({btn(PANEL_BUTTON)});
     }
+    kb->keyboard.push_back({btn(X::t(l, "play")), btn(X::t(l, "diamonds"))});
     kb->resizeKeyboard = true;
     kb->isPersistent = true;
     return kb;
@@ -1296,7 +1359,11 @@ static bool handleUserDm(TgBot::Bot& bot, TgBot::Message::Ptr message) {
     int64_t userId = message->from->id;
     int l = userLang(message->from);
     Panel p;
-    if (isButton(text, "btn_shop")) {
+    if (X::is(text, "play")) {
+        p = playPanel(l);
+    } else if (X::is(text, "diamonds")) {
+        p = diamondPanel(l, userId);
+    } else if (isButton(text, "btn_shop")) {
         p = shopPanel(l, userId, true, matchOf(userId));
     } else if (isButton(text, "btn_money")) {
         p.text = L(l, "balance", {{"name", message->from->firstName}, {"money", std::to_string(store.balance(userId))}});
@@ -1612,6 +1679,11 @@ int main() {
             cmds.push_back(bc);
         };
         add("menu", "📋 Open the button menu");
+        add("play", "🕹 Chess, checkers and more games");
+        add("diamonds", "💎 Buy diamonds with Telegram Stars");
+        add("lore", "📜 The story of Imposterism");
+        add("terms", "📄 Purchase terms");
+        add("paysupport", "💳 Payment help");
         add("newgame", "🎮 Open a lobby");
         add("settings", "⚙️ Group admins: all game settings");
         add("support", "📞 Owner contact, complaints and ideas");
@@ -1644,7 +1716,11 @@ int main() {
         }
         int l = userLang(message->from);
         bool admin = store.isAdmin(message->from->id, message->from->username.value_or(""));
-        if (argsAfterCommand(message->text.value_or("")) == "support") {
+        std::string arg = argsAfterCommand(message->text.value_or(""));
+        if (arg == "play" || arg == "diamonds") {
+            Panel p = arg == "play" ? playPanel(l) : diamondPanel(l, message->from->id);
+            apiSend(bot, chatId, p.text, p.kb);
+        } else if (arg == "support") {
             Panel p = supportPanel(l, true);
             apiSend(bot, chatId, p.text, p.kb);
         } else {
@@ -1657,6 +1733,53 @@ int main() {
     bot.getEvents().onCommand("start", startHandler);
     bot.getEvents().onCommand("menu", startHandler);
 
+    for (const std::string cmd : {"play", "diamonds"}) {
+        bot.getEvents().onCommand(cmd, [&bot, cmd](TgBot::Message::Ptr message) {
+            int64_t chatId = message->chat->id;
+            if (!message->from) {
+                return;
+            }
+            int l = chatId > 0 ? userLang(message->from) : chatLang(chatId);
+            if (chatId < 0) {   // Telegram allows mini app buttons only in private chats
+                auto kb = newKb();
+                kb->inlineKeyboard.push_back({makeUrlButton(X::t(l, cmd), "https://t.me/" + botUsername + "?start=" + cmd)});
+                apiSend(bot, chatId, X::t(l, cmd), kb);
+                return;
+            }
+            Panel p = cmd == "play" ? playPanel(l) : diamondPanel(l, message->from->id);
+            apiSend(bot, chatId, p.text, p.kb);
+        });
+    }
+    bot.getEvents().onCommand("lore", [&bot](TgBot::Message::Ptr message) {
+        int64_t chatId = message->chat->id;
+        int l = (chatId > 0 && message->from) ? userLang(message->from) : chatLang(chatId);
+        apiSend(bot, chatId, X::lore(l, "story"));
+    });
+    // payments
+    bot.getEvents().onCommand("terms", [&bot](TgBot::Message::Ptr message) {
+        apiSend(bot, message->chat->id, X::t(message->from ? userLang(message->from) : 0, "terms"));
+    });
+    bot.getEvents().onCommand("paysupport", [&bot](TgBot::Message::Ptr message) {
+        int l = message->from ? userLang(message->from) : 0;
+        apiSend(bot, message->chat->id, X::t(l, "paysupport") + " " + OWNER_LINK);
+    });
+    bot.getEvents().onCommand("refund", [&bot](TgBot::Message::Ptr message) {
+        if (!checkAdmin(bot, message)) {
+            return;
+        }
+        std::string charge = argsAfterCommand(message->text.value_or(""));
+        int64_t userId = 0;
+        bool ok = store.refundPayment(charge, userId) && X::refundStars(userId, charge);
+        apiSend(bot, message->chat->id, ok ? "✅ Refunded" : "⚠️ Refund failed: /refund <charge id>");
+    });
+    bot.getEvents().onPreCheckoutQuery([&bot](TgBot::PreCheckoutQuery::Ptr q) {
+        bool ok = X::validOrder(q->invoicePayload, q->from->id, q->totalAmount, q->currency);
+        try {
+            bot.getApi().answerPreCheckoutQuery(q->id, ok, ok ? "" : "Order expired, please try again.");
+        } catch (const std::exception& e) {
+            std::cerr << "pre-checkout failed: " << e.what() << "\n";
+        }
+    });
     bot.getEvents().onCommand("support", [&bot](TgBot::Message::Ptr message) {
         int64_t chatId = message->chat->id;
         int l = (chatId > 0 && message->from) ? userLang(message->from) : chatLang(chatId);
@@ -2130,6 +2253,53 @@ int main() {
         try {
             if (data.rfind("gs|", 0) == 0) {
                 settingsCallback(bot, data, userId, username, chatId, (*msgPtr)->messageId, outs, toast, alert);
+            } else if (data.rfind("pack_", 0) == 0) {
+                if (chatId < 0) {
+                    toast = L(l, "press_start", {{"bot", botUsername}});
+                    alert = true;
+                } else {
+                    std::string link = X::invoiceLink(userId, std::atoi(data.c_str() + 5));
+                    if (link.empty()) {
+                        toast = "⚠️";
+                    } else {
+                        auto kb = newKb();
+                        kb->inlineKeyboard.push_back({makeUrlButton("⭐ Pay", link)});
+                        sendPanel(outs, chatId, {"💎", kb});
+                    }
+                }
+            } else if (data == "d2m" || data.rfind("dbuy_", 0) == 0) {
+                alert = true;
+                std::string key = data == "d2m" ? "" : data.substr(5);
+                if (!key.empty() && !store.hasItem(key)) {
+                    toast = L(l, "not_now");
+                } else if (!store.spendDiamonds(userId, key.empty() ? 1 : X::gemPrice(key))) {
+                    toast = X::t(l, "nogems");
+                } else {
+                    if (key.empty()) {
+                        store.addMoney(userId, firstName, 50);
+                    } else {
+                        store.giveItem(userId, key);
+                    }
+                    toast = "✅ 💎 " + std::to_string(store.diamonds(userId)) + " | 💰 " + std::to_string(store.balance(userId)) + "$";
+                }
+            } else if (data == "shield") {
+                alert = true;
+                int64_t gid = chatId > 0 ? matchOf(userId) : chatId;
+                std::lock_guard<std::mutex> lock(sessionMutex);
+                auto it = sessions.find(gid);
+                if (it == sessions.end() || !it->second.engine.isMatchActive() || !it->second.engine.isAlivePlayer(userId)) {
+                    toast = L(l, "shop_needmatch");
+                } else if (!set(gid, "shop")) {
+                    toast = L(l, "shop_off");
+                } else if (it->second.bought.count({userId, "shield"})) {
+                    toast = L(l, "shop_already");
+                } else if (!store.spendDiamonds(userId, X::gemPrice("shield"))) {
+                    toast = X::t(l, "nogems");
+                } else {
+                    it->second.bought.insert({userId, "shield"});
+                    it->second.engine.addShield(userId);
+                    toast = "🛡 ✅";
+                }
             } else if (data == "menu_support") {
                 Panel p = supportPanel(l, chatId > 0);
                 sendPanel(outs, chatId, p);
@@ -2496,6 +2666,16 @@ int main() {
     // ---- plain chat messages: clues and Mr. White's final guess
     bot.getEvents().onNonCommandMessage([&bot](TgBot::Message::Ptr message) {
         int64_t chatId = message->chat->id;
+        if (message->successfulPayment && message->from) {
+            const auto& pay = message->successfulPayment;
+            int64_t uid = message->from->id;
+            int gems = X::orderDiamonds(pay->invoicePayload, uid, pay->totalAmount, pay->currency);
+            if (gems > 0 && store.creditPayment(uid, gems, pay->telegramPaymentChargeId)) {
+                std::cout << "PAYMENT user=" << uid << " diamonds=" << gems << " charge=" << pay->telegramPaymentChargeId << "\n";
+                apiSend(bot, chatId, "✅ +" + std::to_string(gems) + " 💎 (" + std::to_string(store.diamonds(uid)) + ")");
+            }
+            return;
+        }
         if (chatId > 0) {
             if (!handleUserDm(bot, message)) {
                 handleAdminDm(bot, message);   // the panel button, typed answers and stickers from the admin
@@ -2568,6 +2748,7 @@ int main() {
     std::cout << "IMPOSTERISM bot VERSION " << BOT_VERSION << "\n";
     std::cout << "Stickers loaded: " << getStickerId("start").size() << " (start) - use /setsticker to add more\n";
     std::cout << "Bot online: @" << botUsername << "\n";
+    X::start(token, store);
     std::thread(tickerLoop, std::ref(bot)).detach();
 
     try {

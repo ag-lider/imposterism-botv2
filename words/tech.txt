@@ -38,3 +38,14 @@ Pixel|Resolution
 Webcam|Microphone
 USB|HDMI
 Linux|macOS
+Keyboard|Piano
+Server|Cloud
+Password|PIN
+Camera|Scanner
+Charger|Battery
+Headphones|Speaker
+Website|App
+Bluetooth|WiFi
+Virus|Bug
+Printer|Copier
+Smartwatch|Fitness tracker

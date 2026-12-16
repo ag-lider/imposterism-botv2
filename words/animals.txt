@@ -34,3 +34,8 @@ Peacock|Flamingo
 Hedgehog|Porcupine
 Leopard|Cheetah
 Pigeon|Sparrow
+Rabbit|Hare
+Camel|Llama
+Seal|Walrus
+Donkey|Horse
+Penguin|Puffin

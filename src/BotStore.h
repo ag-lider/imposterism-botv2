@@ -79,6 +79,13 @@ public:
 
     std::string statsText() const;
 
+    // diamonds: bought only with Telegram Stars (data/diamonds.txt, data/payments.txt)
+    int diamonds(int64_t userId) const;
+    bool spendDiamonds(int64_t userId, int amount);
+    bool creditPayment(int64_t userId, int amount, const std::string& chargeId);   // false = already counted
+    bool refundPayment(const std::string& chargeId, int64_t& userId);
+    bool owns(int64_t userId, const std::string& key) const { return itemCount(userId, key) > 0; }
+
 private:
     struct Wallet {
         std::string name;
@@ -97,6 +104,10 @@ private:
     std::map<int64_t, std::map<std::string, int>> settings;
     std::map<int64_t, std::map<std::string, int>> inventory;
     void saveInventory() const;
+    struct Payment { int64_t userId; int amount; bool refunded; };
+    std::map<int64_t, int> gems;
+    std::map<std::string, Payment> payments;
+    void saveGems() const;
 
     void saveSettings() const;
     void load();

@@ -38,3 +38,10 @@ Pomegranate|Cherry
 Cinnamon|Vanilla
 Espresso|Latte
 Sandwich|Hot Dog
+Burger|Sandwich
+Butter|Margarine
+Noodles|Spaghetti
+Yogurt|Kefir
+Cucumber|Zucchini
+Rice|Buckwheat
+Sausage|Kebab

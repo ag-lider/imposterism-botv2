@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Imposterism Arcade</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0e1116;--card:#1a1f29;--ink:#eef1f6;--mute:#8b93a5;--acc:#c9d1df;--l:#d9dee8;--d:#6c7689}
+body.gold{--l:#f4e3b1;--d:#a97c35;--acc:#f0c45c}
+body.neon{--l:#2b3350;--d:#151a2e;--acc:#3ef0d0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:12px 16px}
+main{max-width:440px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+button,input{font:inherit;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+button.on{outline:2px solid var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.grid .wide{grid-column:1/-1}
+h3{margin:16px 0 4px;color:var(--mute);font-size:13px;text-transform:uppercase}
+#status{min-height:24px;text-align:center;margin:8px 0}
+#board{display:grid;aspect-ratio:1;width:100%;border-radius:8px;overflow:hidden}
+.c{display:flex;align-items:center;justify-content:center;position:relative;font-size:min(9.5vw,44px);background:var(--l);cursor:pointer;min-width:0;min-height:0;aspect-ratio:1}
+.c.dk{background:var(--d)}
+.c.sel{box-shadow:inset 0 0 0 4px #2f80ed}
+.c.to::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:#2f80edaa}
+.c.hint{box-shadow:inset 0 0 0 4px #2ecc71;background:#7ee2a8}
+.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.b{color:#111}
+.disc{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60%;color:#f0c45c;box-shadow:0 2px 4px #0008}
+.p0{background:#e64b4b}.p1{background:#222}.p2{background:#f2c230}.p3{background:#f4f4f4}
+</style>
+</head>
+<body>
+<main>
+<header><button id="back">‹ Menu</button><button id="gems">💎 …</button></header>
+<div id="view"></div>
+</main>
+<script>
+const tg = window.Telegram && Telegram.WebApp; tg && (tg.ready(), tg.expand());
+const $ = s => document.querySelector(s), view = $('#view');
+const rnd = a => a[Math.random() * a.length | 0];
+let me = {diamonds: 0, themes: [], packs: []}, G = null, timer = null, gen = 0;
+
+async function api(action, extra = {}) {
+  try {
+    const r = await fetch('/api', {method: 'POST', body: JSON.stringify({initData: tg ? tg.initData : '', action, ...extra})});
+    return await r.json();
+  } catch { return {error: 'net'}; }
+}
+const toast = m => tg && tg.showAlert && tg.isVersionAtLeast('6.2') ? tg.showAlert(m) : alert(m);
+function setMe(r) { if (r && !r.error) { me = r; $('#gems').textContent = '💎 ' + me.diamonds; } }
+async function refresh() { setMe(await api('me')); }
+async function spend(what) {
+  const r = await api('spend', {what});
+  if (r.error) { toast(r.error === 'gems' ? 'Not enough 💎' : 'Open this from Telegram and try again'); return false; }
+  setMe(r); return true;
+}
+
+/* ---------- rules: state = {b, t (0 moves first), ...}; move = {from?, to, path?} */
+const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+const Chess = {
+  name: '♟ Chess', w: 8,
+  init() {
+    const b = Array(64).fill('');
+    'rnbqkbnr'.split('').forEach((p, i) => { b[i] = p; b[56 + i] = p.toUpperCase(); b[8 + i] = 'p'; b[48 + i] = 'P'; });
+    return {b, t: 0, castle: 'KQkq', ep: -1, half: 0};
+  },
+  own: (p, t) => p && (p === p.toUpperCase()) === (t === 0),
+  attacked(b, sq, by) {
+    const r = sq >> 3, c = sq & 7, is = (rr, cc, ch) => inside(rr, cc) && b[rr * 8 + cc] === (by ? ch : ch.toUpperCase());
+    const pr = by === 0 ? r + 1 : r - 1;
+    if (is(pr, c - 1, 'p') || is(pr, c + 1, 'p')) return true;
+    for (const [a, d] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]) if (is(r + a, c + d, 'n')) return true;
+    for (const [a, d] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+      if (is(r + a, c + d, 'k')) return true;
+      for (let rr = r + a, cc = c + d; inside(rr, cc); rr += a, cc += d) {
+        if (!b[rr * 8 + cc]) continue;
+        if (is(rr, cc, 'q') || is(rr, cc, a && d ? 'b' : 'r')) return true;
+        break;
+      }
+    }
+    return false;
+  },
+  pseudo(s) {
+    const out = [], {b, t} = s;
+    for (let i = 0; i < 64; i++) {
+      const p = b[i]; if (!this.own(p, t)) continue;
+      const r = i >> 3, c = i & 7, k = p.toLowerCase();
+      const add = (rr, cc) => {
+        if (!inside(rr, cc) || this.own(b[rr * 8 + cc], t)) return false;
+        out.push({from: i, to: rr * 8 + cc}); return !b[rr * 8 + cc];
+      };
+      if (k === 'p') {
+        const d = t ? 1 : -1;
+        if (inside(r + d, c) && !b[i + 8 * d]) {
+          out.push({from: i, to: i + 8 * d});
+          if (r === (t ? 1 : 6) && !b[i + 16 * d]) out.push({from: i, to: i + 16 * d});
+        }
+        for (const x of [-1, 1]) if (inside(r + d, c + x)) {
+          const j = i + 8 * d + x;
+          if (this.own(b[j], 1 - t) || j === s.ep) out.push({from: i, to: j});
+        }
+      } else if (k === 'n') {
+        for (const [a, d] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]) add(r + a, c + d);
+      } else {
+        const dirs = k === 'r' ? [[1,0],[-1,0],[0,1],[0,-1]] : k === 'b' ? [[1,1],[1,-1],[-1,1],[-1,-1]]
+          : [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+        for (const [a, d] of dirs) for (let n = 1; n < (k === 'k' ? 2 : 8); n++) if (!add(r + a * n, c + d * n)) break;
+        if (k === 'k' && i === (t ? 4 : 60) && !this.attacked(b, i, 1 - t)) {
+          const rook = t ? 'r' : 'R';
+          if (s.castle.includes(t ? 'k' : 'K') && b[i + 3] === rook && !b[i + 1] && !b[i + 2] && !this.attacked(b, i + 1, 1 - t)) out.push({from: i, to: i + 2});
+          if (s.castle.includes(t ? 'q' : 'Q') && b[i - 4] === rook && !b[i - 1] && !b[i - 2] && !b[i - 3] && !this.attacked(b, i - 1, 1 - t)) out.push({from: i, to: i - 2});
+        }
+      }
+    }
+    return out;
+  },
+  apply(s, m) {
+    const b = s.b.slice(); let p = b[m.from];
+    const pawn = p.toLowerCase() === 'p', cap = b[m.to] !== '';
+    if (pawn && m.to === s.ep) b[m.to + (s.t ? -8 : 8)] = '';
+    if (p.toLowerCase() === 'k' && Math.abs(m.to - m.from) === 2) {
+      const [rf, rt] = m.to > m.from ? [m.from + 3, m.from + 1] : [m.from - 4, m.from - 1];
+      b[rt] = b[rf]; b[rf] = '';
+    }
+    if (pawn && (m.to < 8 || m.to > 55)) p = s.t ? 'q' : 'Q';
+    b[m.to] = p; b[m.from] = '';
+    let castle = s.castle;
+    for (const [sq, f] of [[60,'KQ'],[4,'kq'],[63,'K'],[56,'Q'],[7,'k'],[0,'q']])
+      if (m.from === sq || m.to === sq) for (const x of f) castle = castle.replace(x, '');
+    return {b, t: 1 - s.t, castle, ep: pawn && Math.abs(m.to - m.from) === 16 ? (m.to + m.from) / 2 : -1, half: pawn || cap ? 0 : s.half + 1};
+  },
+  inCheck(b, t) { return this.attacked(b, b.indexOf(t ? 'k' : 'K'), 1 - t); },
+  moves(s) { return this.pseudo(s).filter(m => !this.inCheck(this.apply(s, m).b, s.t)); },
+  result(s) {
+    if (!this.moves(s).length) return this.inCheck(s.b, s.t) ? 1 - s.t : -1;
+    if (s.half >= 100 || s.b.filter(x => x).join('').replace(/[kKbBnN]/g, '') === '' && s.b.filter(x => x).length < 4) return -1;
+    return null;
+  },
+  eval(s) {
+    const v = {p: 100, n: 320, b: 330, r: 500, q: 900, k: 0}; let e = 0;
+    s.b.forEach((p, i) => {
+      if (!p) return;
+      const k = p.toLowerCase(), r = i >> 3, c = i & 7, mine = this.own(p, s.t);
+      let x = v[k];
+      if (k === 'p') x += (p === 'P' ? 6 - r : r - 1) * 8;
+      if (k === 'n' || k === 'b' || k === 'p') x += 12 - 3 * (Math.abs(3.5 - r) + Math.abs(3.5 - c));
+      e += mine ? x : -x;
+    });
+    return e;
+  },
+  cell(p) { return p ? `<span class="${p === p.toUpperCase() ? 'w' : 'b'}">${{p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'}[p.toLowerCase()]}︎</span>` : ''; },
+  dark: i => ((i >> 3) + i) & 1,
+  depth: [1, 2, 3]
+};
+
+const Checkers = {
+  name: '⛀ Checkers', w: 8,
+  init() {
+    const b = Array(64).fill('');
+    for (let i = 0; i < 64; i++) if (((i >> 3) + i) & 1) b[i] = i < 24 ? 'b' : i > 39 ? 'r' : '';
+    return {b, t: 0, quiet: 0};
+  },
+  own: (p, t) => p && p.toLowerCase() === (t ? 'b' : 'r'),
+  dirs(p) { return p === 'r' ? [[-1,-1],[-1,1]] : p === 'b' ? [[1,-1],[1,1]] : [[-1,-1],[-1,1],[1,-1],[1,1]]; },
+  jumps(b, i, p, path, taken, out) {
+    let more = false;
+    for (const [a, d] of this.dirs(p)) {
+      const r = (i >> 3) + a, c = (i & 7) + d, R = r + a, C = c + d;
+      if (!inside(R, C)) continue;
+      const m = r * 8 + c, to = R * 8 + C;
+      if (!b[m] || b[m].toLowerCase() === p.toLowerCase() || taken.includes(m) || (b[to] && to !== path[0])) continue;
+      more = true;
+      const crowned = p === p.toLowerCase() && R === (p === 'r' ? 0 : 7);
+      if (crowned) out.push({from: path[0], to, path: [...path, to], taken: [...taken, m]});
+      else this.jumps(b, to, p, [...path, to], [...taken, m], out);
+    }
+    if (!more && taken.length) out.push({from: path[0], to: i, path, taken});
+  },
+  moves(s) {
+    const jumps = [], steps = [];
+    s.b.forEach((p, i) => {
+      if (!this.own(p, s.t)) return;
+      this.jumps(s.b, i, p, [i], [], jumps);
+      for (const [a, d] of this.dirs(p)) {
+        const r = (i >> 3) + a, c = (i & 7) + d;
+        if (inside(r, c) && !s.b[r * 8 + c]) steps.push({from: i, to: r * 8 + c});
+      }
+    });
+    return jumps.length ? jumps : steps;
+  },
+  apply(s, m) {
+    const b = s.b.slice(); let p = b[m.from];
+    const man = p === p.toLowerCase();
+    b[m.from] = ''; (m.taken || []).forEach(x => b[x] = '');
+    if (man && (m.to >> 3) === (p === 'r' ? 0 : 7)) p = p.toUpperCase();
+    b[m.to] = p;
+    return {b, t: 1 - s.t, quiet: m.taken || man ? 0 : s.quiet + 1};
+  },
+  result(s) { return !this.moves(s).length ? 1 - s.t : s.quiet >= 80 ? -1 : null; },
+  eval(s) {
+    let e = 0;
+    s.b.forEach((p, i) => {
+      if (!p) return;
+      const x = p === p.toUpperCase() ? 180 : 100 + (p === 'r' ? 7 - (i >> 3) : i >> 3) * 4;
+      e += this.own(p, s.t) ? x : -x;
+    });
+    return e;
+  },
+  cell(p) { return p ? `<div class="disc p${p.toLowerCase() === 'r' ? 0 : 1}">${p === p.toUpperCase() ? '♛︎' : ''}</div>` : ''; },
+  dark: i => ((i >> 3) + i) & 1,
+  depth: [1, 4, 7]
+};
+
+/* lines of length n on a w*h board */
+function lines(w, h, n) {
+  const out = [];
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) for (const [a, d] of [[0,1],[1,0],[1,1],[1,-1]]) {
+    const R = r + a * (n - 1), C = c + d * (n - 1);
+    if (R >= 0 && R < h && C >= 0 && C < w) out.push([...Array(n)].map((_, k) => (r + a * k) * w + c + d * k));
+  }
+  return out;
+}
+function row(name, w, h, n, drop, depth) {
+  const L = lines(w, h, n);
+  return {
+    name, w, h,
+    init: () => ({b: Array(w * h).fill(''), t: 0}),
+    moves(s) {
+      if (!drop) return s.b.map((x, i) => x ? null : {to: i}).filter(Boolean);
+      const out = [];
+      for (const c of [3,2,4,1,5,0,6]) for (let r = h - 1; r >= 0; r--) if (!s.b[r * w + c]) { out.push({to: r * w + c}); break; }
+      return out;
+    },
+    apply(s, m) { const b = s.b.slice(); b[m.to] = s.t ? 'y' : 'x'; return {b, t: 1 - s.t}; },
+    result(s) {
+      for (const l of L) if (s.b[l[0]] && l.every(i => s.b[i] === s.b[l[0]])) return s.b[l[0]] === 'x' ? 0 : 1;
+      return s.b.every(x => x) ? -1 : null;
+    },
+    eval(s) {
+      let e = 0; const mine = s.t ? 'y' : 'x';
+      for (const l of L) {
+        let a = 0, b = 0;
+        for (const i of l) if (s.b[i]) s.b[i] === mine ? a++ : b++;
+        if (!b) e += a * a * a; else if (!a) e -= b * b * b;
+      }
+      return e;
+    },
+    cell(p) { return !p ? '' : drop ? `<div class="disc p${p === 'x' ? 0 : 2}"></div>` : p === 'x' ? '❌' : '⭕'; },
+    dark: () => false,
+    depth
+  };
+}
+const GAMES = {chess: Chess, checkers: Checkers, c4: row('🔴 Four in a row', 7, 6, 4, true, [1, 4, 7]), ttt: row('❌ Tic-tac-toe', 3, 3, 3, false, [1, 3, 9])};
+
+/* ---------- AI: alpha-beta search with a time limit */
+function bestMove(g, state, depth, ms = 1500) {
+  const stop = Date.now() + ms;
+  function search(s, d, a, b) {
+    const res = g.result(s);
+    if (res !== null) return res === -1 ? 0 : (res === s.t ? 1 : -1) * (100000 + d);
+    if (d <= 0) return g.eval(s);
+    if (Date.now() > stop) throw 'time';
+    for (const m of order(s, g.moves(s))) {
+      const v = -search(g.apply(s, m), d - 1, -b, -a);
+      if (v > a) a = v;
+      if (a >= b) break;
+    }
+    return a;
+  }
+  const order = (s, ms) => ms.sort((x, y) => (s.b[y.to] ? 1 : 0) - (s.b[x.to] ? 1 : 0));
+  const all = g.moves(state).sort(() => Math.random() - .5);
+  let best = all[0];
+  for (let d = 1; d <= depth; d++) {
+    try {
+      let top = -Infinity, pick = best;
+      for (const m of [best, ...all.filter(x => x !== best)]) {
+        const v = -search(g.apply(state, m), d - 1, -Infinity, -top);
+        if (v > top) { top = v; pick = m; }
+      }
+      best = pick;
+    } catch (e) { if (e !== 'time') throw e; break; }
+  }
+  return best;
+}
+
+/* ---------- screens */
+const ODD = 'odd';
+const title = k => k === ODD ? '🕵️ Find the Impostor' : GAMES[k].name;
+
+function stop() {
+  gen++; clearInterval(timer); clearTimeout(timer);
+  if (G && G.room && !G.over) api('leave', {room: G.room});
+  G = null;
+}
+function screen(html) { view.innerHTML = html; }
+function btn(text, fn, cls = '') {
+  const b = document.createElement('button'); b.textContent = text; b.className = cls; b.onclick = fn; return b;
+}
+function menu() {
+  stop(); $('#back').style.visibility = 'hidden';
+  screen('<h3>Games</h3><div class="grid" id="g"></div><h3>Board style</h3><div class="grid" id="t"></div>');
+  [...Object.keys(GAMES), ODD].forEach(k => $('#g').append(btn(title(k), () => modes(k), k === ODD ? 'wide' : '')));
+  const cur = document.body.className;
+  for (const [id, label, cost] of [['', 'Silver', 0], ['gold', 'Gold', 10], ['neon', 'Neon', 15]]) {
+    const owned = !id || me.themes.includes('theme_' + id);
+    $('#t').append(btn(owned ? label : `${label} 💎${cost}`, async () => {
+      if (!owned && !await spend('theme_' + id)) return;
+      document.body.className = id;
+      try { localStorage.theme = id; } catch {}
+      menu();
+    }, cur === id ? 'on' : ''));
+  }
+}
+function modes(k) {
+  stop(); $('#back').style.visibility = 'visible';
+  screen(`<h2>${title(k)}</h2><h3>Against the bot</h3><div class="grid" id="ai"></div>
+    <h3>Against people</h3><div class="grid" id="on"></div><input id="code" placeholder="Friend's code" maxlength="5" style="width:100%">`);
+  ['Easy', 'Medium', 'Hard'].forEach((n, i) => $('#ai').append(btn(n, () => play(k, {ai: i}), i === 2 ? 'wide' : '')));
+  $('#on').append(btn('🌍 Random player', () => lobby(k, 'quick')), btn('🔗 Invite friend', () => lobby(k, 'create')),
+    btn('🔑 Join code', () => lobby(k, 'join')));
+  if (k !== ODD) $('#on').append(btn('👥 One phone', () => play(k, {local: true})));
+}
+async function lobby(k, how) {
+  const code = $('#code') && $('#code').value.trim();
+  if (how === 'join' && !code) return toast('Type the code first');
+  stop(); const id = gen;
+  screen('<div id="status">Connecting…</div>');
+  const r = await api(how, how === 'join' ? {room: code} : {game: k});
+  if (id !== gen) return;
+  if (r.error) { toast(r.error === 'noroom' ? 'Room not found' : 'Could not connect. Open from Telegram.'); return modes(k); }
+  const start = v => play(v.game, {room: v.room, me: v.me, seed: v.seed, opponent: v.opponent});
+  if (r.ready) return start(r);
+  G = {room: r.room};
+  $('#status').innerHTML = how === 'create' ? `Send your friend this code:<h1>${r.room}</h1>Waiting…` : 'Looking for an opponent…';
+  timer = setInterval(async () => {
+    const v = await api('poll', {room: r.room});
+    if (id === gen && v.ready) { clearInterval(timer); G = null; start(v); }
+  }, 1500);
+}
+
+function play(k, opt) {
+  stop(); $('#back').style.visibility = 'visible';
+  if (k === ODD) return odd(opt);
+  const g = GAMES[k], id = gen;
+  G = {...opt, g, s: g.init(), sel: -1, hint: null, seen: 0, hints: 0, over: false, note: ''};
+  screen('<div id="status"></div><div id="board"></div><div class="grid"><button id="hint"></button><button id="again">↻ Restart</button></div>');
+  $('#board').style.gridTemplateColumns = `repeat(${g.w},1fr)`;
+  $('#board').style.aspectRatio = `${g.w}/${g.h || g.w}`;
+  $('#hint').onclick = hint;
+  $('#again').onclick = () => opt.room ? modes(k) : play(k, opt);
+  if (opt.room) {
+    $('#again').textContent = 'Leave';
+    let busy = false;
+    timer = setInterval(async () => {
+      if (busy) return; busy = true;
+      const v = await api('poll', {room: G.room, since: G.seen});
+      busy = false;
+      if (id !== gen || v.error) return;
+      for (const x of v.moves) {
+        G.seen++;
+        if (x.p === G.me) continue;
+        // only accept moves that are legal on this board
+        const m = g.moves(G.s).find(y => JSON.stringify(y) === JSON.stringify(x.m));
+        if (m) commit(m);
+      }
+      if (v.closed && !G.over) { G.over = true; G.note = 'Opponent left. You win!'; draw(); }
+    }, 1200);
+  }
+  draw();
+}
+const myTurn = () => !G.over && !G.sending && (G.local || (G.room ? G.s.t === G.me : G.s.t === 0));
+const flipped = () => G.room && G.me === 1 && (G.g === Chess || G.g === Checkers);
+
+function draw() {
+  const {g, s} = G, moves = myTurn() ? g.moves(s) : [];
+  const targets = G.sel >= 0 ? moves.filter(m => m.from === G.sel).map(m => m.to) : [];
+  const board = $('#board'); board.innerHTML = '';
+  const idx = [...s.b.keys()]; if (flipped()) idx.reverse();
+  for (const i of idx) {
+    const d = document.createElement('div');
+    d.className = 'c' + (g.dark(i) ? ' dk' : '') + (i === G.sel ? ' sel' : '') + (targets.includes(i) ? ' to' : '') +
+      (G.hint && (G.hint.to === i || G.hint.from === i) ? ' hint' : '');
+    d.innerHTML = g.cell(s.b[i]);
+    d.onclick = () => tap(i);
+    board.append(d);
+  }
+  const res = g.result(s);
+  let text = G.note;
+  if (res !== null) {
+    G.over = true;
+    text = res === -1 ? '🤝 Draw' : G.local ? `Player ${res + 1} wins` : res === (G.room ? G.me : 0) ? '🏆 You win!' : '💀 You lose';
+  } else if (!G.over) {
+    text = G.local ? `Player ${s.t + 1}'s turn` : myTurn() ? 'Your turn' : G.room ? `${G.opponent}'s turn…` : 'Bot is thinking…';
+    if (g === Chess && g.inCheck(s.b, s.t)) text += ' — check!';
+  }
+  $('#status').textContent = text;
+  $('#hint').textContent = G.hints ? '💡 Hint (💎1)' : '💡 Hint (free)';
+}
+function tap(i) {
+  if (!myTurn()) return;
+  const moves = G.g.moves(G.s);
+  if (G.s && moves[0] && moves[0].from === undefined) {          // drop / place games
+    const m = moves.find(x => G.g === GAMES.c4 ? x.to % 7 === i % 7 : x.to === i);
+    return m && commit(m);
+  }
+  const m = G.sel >= 0 && moves.find(x => x.from === G.sel && x.to === i);
+  if (m) return commit(m);
+  G.sel = moves.some(x => x.from === i) ? i : -1;
+  draw();
+}
+async function commit(m) {
+  const id = gen, mine = myTurn();
+  if (G.room && mine) {
+    G.sending = true;
+    const r = await api('move', {room: G.room, move: m});
+    if (id !== gen) return;
+    G.sending = false;
+    if (r.error) return toast('Move not sent, try again');
+  }
+  G.s = G.g.apply(G.s, m); G.sel = -1; G.hint = null;
+  draw();
+  if (!G.room && !G.local && !G.over && G.s.t === 1)
+    timer = setTimeout(() => { if (id === gen) commit(bestMove(G.g, G.s, G.g.depth[G.ai])); }, 350);
+}
+async function hint() {
+  if (!myTurn() || G.hint || G.asking) return;
+  const id = gen, turn = G.s; G.asking = true;
+  const paid = !G.hints || await spend('hint');
+  if (id !== gen) return;
+  G.asking = false;
+  if (!paid || G.s !== turn) return;
+  G.hints++;
+  G.hint = bestMove(G.g, G.s, Math.max(...G.g.depth));
+  G.sel = G.hint.from ?? -1;
+  draw();
+}
+
+/* ---------- Find the Impostor: 4 words belong together, 1 does not */
+const GROUPS = [
+  'Apple Banana Mango Pear Peach Cherry', 'Tiger Lion Wolf Bear Fox Leopard', 'Guitar Violin Piano Drum Flute Harp',
+  'Mars Venus Jupiter Saturn Neptune Mercury', 'Python Java Rust Swift Kotlin Ruby', 'Football Tennis Boxing Judo Golf Rugby',
+  'Samarkand Bukhara Khiva Tashkent Namangan Andijan', 'Oak Pine Birch Maple Willow Cedar', 'Gold Silver Iron Copper Zinc Tin',
+  'Doctor Pilot Chef Teacher Lawyer Farmer', 'Red Blue Green Yellow Purple Orange', 'Nile Amazon Danube Volga Thames Ganges',
+  'Plov Lagman Somsa Manti Shashlik Norin', 'Hammer Saw Drill Wrench Chisel Pliers', 'Eagle Parrot Owl Swan Falcon Pigeon',
+  'Shark Salmon Tuna Carp Trout Cod', 'Chair Table Sofa Bed Desk Shelf', 'Rain Snow Fog Hail Storm Wind',
+  'Triangle Square Circle Hexagon Oval Rhombus', 'Bus Train Tram Metro Taxi Ferry'].map(s => s.split(' '));
+const ROUNDS = 8;
+
+function odd(opt) {
+  const id = gen;
+  let seed = opt.seed ?? Math.random() * 1e6 | 0;
+  const rand = n => (seed = (seed * 9301 + 49297) % 233280) / 233280 * n | 0;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const qs = [...Array(ROUNDS)].map(() => {
+    const [a, b] = shuffle([...GROUPS.keys()]), bad = shuffle([...GROUPS[b]])[0];
+    return {bad, words: shuffle([...shuffle([...GROUPS[a]]).slice(0, 4), bad])};
+  });
+  G = {...opt, n: 0, score: 0, bot: 0, hints: 0, over: false};
+  let theirs = null;
+  if (opt.room) timer = setInterval(async () => {
+    const v = await api('poll', {room: opt.room});
+    if (id !== gen || v.error) return;
+    const x = v.moves.find(m => m.p !== opt.me);
+    if (x) theirs = x.m; else if (v.closed) theirs = -1;
+    if (theirs !== null && G.n >= ROUNDS) finish();
+  }, 1500);
+  function finish() {
+    G.over = true; clearInterval(timer);
+    const other = opt.room ? theirs : G.bot;
+    const text = other === -1 ? 'Opponent left. You win!' : G.score > other ? '🏆 You win!' : G.score < other ? '💀 You lose' : '🤝 Draw';
+    screen(`<div id="status"><h2>${text}</h2>You ${G.score}${other === -1 ? '' : ' : ' + other}</div>`);
+  }
+  async function next() {
+    if (id !== gen) return;
+    if (G.n >= ROUNDS) {
+      if (!opt.room) return finish();
+      screen(`<div id="status">You scored ${G.score}. Waiting for opponent…</div>`);
+      await api('move', {room: opt.room, move: G.score});
+      if (id === gen && theirs !== null) finish();
+      return;
+    }
+    const q = qs[G.n], t0 = Date.now();
+    screen(`<div id="status">Round ${G.n + 1}/${ROUNDS} · Score ${G.score}${opt.room ? '' : ' · Bot ' + G.bot}</div>
+      <h3>Which word is the impostor?</h3><div class="grid" id="w"></div><div class="grid"><button id="hint" class="wide"></button></div>`);
+    let done = false;
+    const buttons = q.words.map(w => btn(w, function () {
+      if (done) return; done = true;
+      if (w === q.bad) G.score += 1 + (Date.now() - t0 < 5000 ? 1 : 0);
+      if (!opt.room && Math.random() < [.45, .65, .85][opt.ai]) G.bot += 1 + (Math.random() < .5 ? 1 : 0);
+      this.textContent = (w === q.bad ? '✅ ' : '❌ ') + w;
+      buttons[q.words.indexOf(q.bad)].classList.add('on');
+      G.n++; setTimeout(next, 900);
+    }));
+    $('#w').append(...buttons);
+    const h = $('#hint'); let used = false;
+    h.textContent = G.hints ? '💡 Hint (💎1)' : '💡 Hint (free)';
+    h.onclick = async () => {
+      if (used || done) return; used = true;
+      if (G.hints && !await spend('hint')) return;
+      G.hints++;
+      buttons.filter((_, i) => q.words[i] !== q.bad).slice(0, 2).forEach(b => b.style.opacity = .25);
+    };
+  }
+  next();
+}
+
+$('#back').onclick = menu;
+$('#gems').onclick = () => {
+  stop(); $('#back').style.visibility = 'visible';
+  screen('<h3>Buy diamonds with Telegram Stars</h3><div class="grid" id="p"></div><p style="color:var(--mute)">Virtual items, no cash value. Terms: /terms in the bot.</p>');
+  me.packs.forEach((p, i) => $('#p').append(btn(`💎 ${p.d} — ⭐ ${p.s}`, async () => {
+    const r = await api('buy', {pack: i});
+    if (r.error) return toast('Payment unavailable');
+    tg.openInvoice(r.link, status => { if (status === 'paid') setTimeout(refresh, 2000); });
+  }, 'wide')));
+};
+try { document.body.className = localStorage.theme || ''; } catch {}
+menu(); refresh().then(() => { if (!G && $('#t')) menu(); });
+</script>
+</body>
+</html>

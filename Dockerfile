@@ -23,7 +23,7 @@ RUN git clone --depth 1 https://github.com/reo7sp/tgbot-cpp.git /tmp/tgbot-cpp \
 WORKDIR /app
 COPY . .
 
-RUN g++ -std=c++20 -O2 src/main_telegram.cpp src/GameEngine.cpp src/BotStore.cpp src/Messages.cpp \
+RUN g++ -std=c++20 -O2 src/main_telegram.cpp src/GameEngine.cpp src/BotStore.cpp src/Messages.cpp src/Extras.cpp \
     -o imposter_bot -lTgBot -lcurl -lssl -lcrypto -lpthread \
     && mkdir -p data words
 

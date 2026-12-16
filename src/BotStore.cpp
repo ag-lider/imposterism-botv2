@@ -38,7 +38,8 @@ const SettingDef* findSetting(const std::string& key) {
         {"buynote", 0, 0, 1, 1},      {"reward", -1, 0, 50, 5},
         {"longreward", 20, 0, 50, 5}, {"longafter", 2, 1, 5, 1},
         {"price_word", -1, 10, 500, 10}, {"price_letter", -1, 10, 500, 10},
-        {"price_detect", -1, 10, 500, 10}};
+        {"price_detect", -1, 10, 500, 10},
+        {"voterounds", 2, 1, 5, 1},  {"lore", 1, 0, 1, 1}};
     for (const auto& d : list) {
         if (key == d.key) {
             return &d;
@@ -198,6 +199,26 @@ void BotStore::load() {
         if (std::getline(fields, id, '|') && std::getline(fields, key, '|') && std::getline(fields, count)) {
             try {
                 inventory[std::stoll(id)][key] = std::stoi(count);
+            } catch (...) {
+            }
+        }
+    }
+
+    std::ifstream df("data/diamonds.txt");
+    while (std::getline(df, line)) {
+        std::istringstream f(line);
+        long long id = 0; int n = 0; char sep = 0;
+        if (f >> id >> sep >> n) {
+            gems[id] = n;
+        }
+    }
+    std::ifstream pf("data/payments.txt");
+    while (std::getline(pf, line)) {
+        std::istringstream f(line);
+        std::string charge, id, amount, state;
+        if (std::getline(f, charge, '|') && std::getline(f, id, '|') && std::getline(f, amount, '|') && std::getline(f, state)) {
+            try {
+                payments[charge] = {std::stoll(id), std::stoi(amount), state == "1"};
             } catch (...) {
             }
         }
@@ -425,4 +446,67 @@ std::string BotStore::statsText() const {
         oss << "\n  " << item.key << " = " << prices.at(item.key) << "$";
     }
     return oss.str();
+}
+
+// write to a temporary file first, so a crash never leaves a half-written money file
+static void writeSafely(const std::string& path, const std::string& body) {
+    ensureDataDir();
+    {
+        std::ofstream out(path + ".tmp");
+        out << body;
+    }
+    std::error_code ec;
+    std::filesystem::rename(path + ".tmp", path, ec);
+}
+
+void BotStore::saveGems() const {
+    std::ostringstream d, p;
+    for (const auto& g : gems) {
+        d << g.first << "|" << g.second << "\n";
+    }
+    for (const auto& x : payments) {
+        p << x.first << "|" << x.second.userId << "|" << x.second.amount << "|" << (x.second.refunded ? 1 : 0) << "\n";
+    }
+    writeSafely("data/diamonds.txt", d.str());
+    writeSafely("data/payments.txt", p.str());
+}
+
+int BotStore::diamonds(int64_t userId) const {
+    std::lock_guard<std::mutex> lock(mtx);
+    auto it = gems.find(userId);
+    return it == gems.end() ? 0 : it->second;
+}
+
+bool BotStore::spendDiamonds(int64_t userId, int amount) {
+    std::lock_guard<std::mutex> lock(mtx);
+    if (amount <= 0 || gems[userId] < amount) {
+        return false;
+    }
+    gems[userId] -= amount;
+    saveGems();
+    return true;
+}
+
+bool BotStore::creditPayment(int64_t userId, int amount, const std::string& chargeId) {
+    std::lock_guard<std::mutex> lock(mtx);
+    if (payments.count(chargeId)) {
+        return false;
+    }
+    payments[chargeId] = {userId, amount, false};
+    gems[userId] += amount;
+    saveGems();
+    return true;
+}
+
+bool BotStore::refundPayment(const std::string& chargeId, int64_t& userId) {
+    std::lock_guard<std::mutex> lock(mtx);
+    auto it = payments.find(chargeId);
+    if (it == payments.end() || it->second.refunded) {
+        return false;
+    }
+    it->second.refunded = true;
+    userId = it->second.userId;
+    gems[userId] = std::max(0, gems[userId] - it->second.amount);
+    saveGems();
+    return true;
 }

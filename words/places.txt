@@ -32,3 +32,13 @@ Antarctica|Arctic
 Everest|Kilimanjaro
 Airport|Train Station
 Capital|Village
+Airport|Train station
+Hospital|Pharmacy
+Cinema|Theatre
+Hotel|Hostel
+Bakery|Cafe
+Park|Garden
+Bank|Exchange office
+Stadium|Gym
+Zoo|Aquarium
+Lighthouse|Tower

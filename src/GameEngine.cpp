@@ -356,6 +356,9 @@ bool GameEngine::startMatch() {
     pendingMrWhiteId = 0;
     round = 1;
     clueLog.clear();
+    roundsSinceVote = 0;
+    tiesInRow = 0;
+    shields.clear();
     beginClueRound();
     return true;
 }
@@ -501,6 +504,18 @@ std::string GameEngine::getClueRecapText() const {
 }
 
 // ------------------------------------------------- discussion & decision
+
+bool GameEngine::finishClueRound() {
+    if (!matchActive) {
+        return false;
+    }
+    if (++roundsSinceVote >= voteAfter) {
+        return true;
+    }
+    ++round;
+    beginClueRound();
+    return false;
+}
 
 void GameEngine::startDiscussion() {
     if (matchActive) {
@@ -801,6 +816,16 @@ VoteResult GameEngine::finishVoting(bool timedOut) {
         p.votedFor = -1;
     }
 
+    // a second tie in a row: stop re-voting, nobody leaves
+    bool secondTie = false;
+    if (topCandidates.size() > 1 && !(skipVotes > 0 && skipVotes >= maxVotes)) {
+        secondTie = ++tiesInRow >= 2;
+    }
+    if (topCandidates.size() == 1 || secondTie || timedOut || (skipVotes > 0 && skipVotes >= maxVotes)) {
+        tiesInRow = 0;
+        roundsSinceVote = 0;
+    }
+
     // "skip" matched or beat every player: nobody leaves, everybody gives more clues
     if (skipVotes > 0 && skipVotes >= maxVotes) {
         ++round;
@@ -811,7 +836,7 @@ VoteResult GameEngine::finishVoting(bool timedOut) {
         return res;
     }
 
-    if (timedOut && (maxVotes <= 0 || topCandidates.size() > 1)) {
+    if ((timedOut || secondTie) && (secondTie || maxVotes <= 0 || topCandidates.size() > 1)) {
         // nobody voted, or no clear winner: nobody leaves, the game moves on
         ++round;
         beginClueRound();
@@ -827,6 +852,14 @@ VoteResult GameEngine::finishVoting(bool timedOut) {
     }
 
     int eliminatedIdx = topCandidates[0];
+    if (shields.erase(players[eliminatedIdx].userId) > 0) {
+        ++round;
+        beginClueRound();
+        res.skipped = true;
+        res.roundEnded = true;
+        res.feedbackMessage = "\xF0\x9F\x9B\xA1 " + players[eliminatedIdx].name + " — SHIELD! (round " + std::to_string(round) + ")";
+        return res;
+    }
     players[eliminatedIdx].alive = false;
     res.roundEnded = true;
 

@@ -41,3 +41,17 @@ Clock|Watch
 Camera|Binoculars
 Birthday|Wedding
 Balloon|Bubble
+Lion|Tiger
+Pen|Pencil
+Shoe|Sandal
+Clock|Calendar
+Forest|Jungle
+Letter|Email
+Candle|Torch
+Island|Peninsula
+Ghost|Zombie
+Crown|Helmet
+Ladder|Stairs
+Fridge|Freezer
+Soap|Shampoo
+Desert|Beach

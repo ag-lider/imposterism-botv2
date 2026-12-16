@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <set>
 #include <cstdint>
 #include <functional>
 #include <utility>
@@ -122,6 +123,10 @@ private:
     int spyTarget = 1;
     int whiteTarget = 1;
     int cluesThisRound = 0;
+    int voteAfter = 1;            // clue rounds needed before the first talk/vote
+    int roundsSinceVote = 0;
+    int tiesInRow = 0;
+    std::set<int64_t> shields;    // players protected from one elimination
     std::function<void(const std::vector<std::pair<int64_t, std::string>>&)> winCallback;
 
     std::string toLowerCase(const std::string& text) const;
@@ -138,6 +143,10 @@ public:
     void setRules(int language, int players, int words, int hintChance, bool showVotes);
     int getLanguage() const;
     int getMaxWords() const { return maxWords; }
+    void setVoteAfter(int rounds) { voteAfter = rounds < 1 ? 1 : rounds; }
+    // call when a clue round is over: false = too early to vote, a new clue round has started
+    bool finishClueRound();
+    bool addShield(int64_t userId) { return isAlivePlayer(userId) && shields.insert(userId).second; }
     void setGuessSeconds(int s) { guessSeconds = s; }
     std::vector<std::pair<int, std::string>> getKickList() const;   // number (as shown) + name
 

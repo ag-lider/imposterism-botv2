@@ -28,3 +28,11 @@ Alphabet|Dictionary
 Globe|Map
 Microscope|Telescope
 Experiment|Project
+Teacher|Professor
+Notebook|Diary
+Chalk|Marker
+Lesson|Lecture
+Grade|Score
+Backpack|Briefcase
+Principal|Dean
+Canteen|Cafeteria

@@ -38,3 +38,15 @@ Nukus|Urganch
 Metro|Avtobus
 Osh|Dimlama
 Bahor|Yoz
+Osh|Manti
+Somsa|Chuchvara
+Hovuz|Ko'l
+Do'ppi|Telpak
+Choy|Qahva
+Bozor|Do'kon
+Kitob|Daftar
+Ot|Eshak
+Qovun|Tarvuz
+Uzum|Anor
+To'y|Bayram
+Mahalla|Qishloq

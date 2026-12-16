@@ -116,3 +116,7 @@ uzbek~Minaret=Dome~Minora=Gumbaz~Минарет=Купол~مئذنة=قبة~Min
 uzbek~Carpet=Quilt~Gilam=Ko'rpa~Ковёр=Одеяло~سجادة=لحاف~Alfombra=Edredón~Tapis=Couette~Halı=Yorgan
 uzbek~Drum=Flute~Doira=Nay~Бубен=Флейта~دف=ناي~Pandero=Flauta~Tambourin=Flûte~Def=Ney
 uzbek~Amu Darya=Syr Darya~Amudaryo=Sirdaryo~Амударья=Сырдарья~جيحون=سيحون~Amu Daria=Sir Daria~Amou-Daria=Syr-Daria~Ceyhun=Seyhun
+general~Forest=Desert~O'rmon=Cho'l~Лес=Пустыня~غابة=صحراء~Bosque=Desierto~Forêt=Désert~Orman=Çöl
+general~Pen=Pencil~Ruchka=Qalam~Ручка=Карандаш~قلم حبر=قلم رصاص~Bolígrafo=Lápiz~Stylo=Crayon~Tükenmez=Kurşun kalem
+school~Teacher=Student~O'qituvchi=O'quvchi~Учитель=Ученик~معلم=طالب~Profesor=Alumno~Professeur=Élève~Öğretmen=Öğrenci
+places~Airport=Station~Aeroport=Vokzal~Аэропорт=Вокзал~مطار=محطة~Aeropuerto=Estación~Aéroport=Gare~Havalimanı=Gar
