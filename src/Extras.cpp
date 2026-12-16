@@ -232,6 +232,10 @@ struct Room {
     bool open = false;         // waiting for a random opponent
     bool closed = false;
     int seed = 0;
+    int base = 0, inc = 0;   // clock in seconds, base 0 = no limit
+    long long start = 0;     // when the second player joined (ms)
+    long long lastMove = 0;
+    long long left[2] = {0, 0};
     std::time_t touched = 0;
 };
 std::map<std::string, Room> rooms;
@@ -250,9 +254,19 @@ std::string newCode() {
     return c;
 }
 
+long long nowMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
+void startClock(Room& r) {
+    r.start = r.lastMove = nowMs();
+    r.left[0] = r.left[1] = r.base * 1000LL;
+}
+
 json view(const std::string& code, const Room& r, int me) {
     return {{"room", code}, {"game", r.game}, {"me", me}, {"seed", r.seed}, {"ready", r.id[1] != 0},
-            {"opponent", r.name[1 - me]}, {"closed", r.closed}};
+            {"opponent", r.name[1 - me]}, {"closed", r.closed}, {"base", r.base}, {"inc", r.inc},
+            {"start", r.start}, {"now", nowMs()}};
 }
 
 const std::map<std::string, int> THEMES = {{"theme_gold", 10}, {"theme_neon", 15}};
@@ -314,18 +328,22 @@ json api(const json& q) {
         it = now - it->second.touched > 1800 ? rooms.erase(it) : std::next(it);
     }
     if (a == "quick" || a == "create") {
+        int base = std::max(0, std::min(3600, q.value("base", 0)));
+        int inc = std::max(0, std::min(60, q.value("inc", 0)));
         std::string game = q.value("game", "");
-        if (game != "chess" && game != "checkers" && game != "c4" && game != "ttt" && game != "odd") {
+        if (game != "chess" && game != "checkers" && game != "c4" && game != "ttt") {
             return {{"error", "game"}};
         }
         if (a == "quick") {
             for (auto& e : rooms) {
                 Room& r = e.second;
-                if (r.open && !r.closed && r.game == game && r.id[0] != uid && now - r.touched < 10) {
+                if (r.open && !r.closed && r.game == game && r.id[0] != uid && now - r.touched < 10 &&
+                    r.base == base && r.inc == inc) {
                     r.open = false;
                     r.id[1] = uid;
                     r.name[1] = name;
                     r.touched = now;
+                    startClock(r);
                     return view(e.first, r, 1);
                 }
             }
@@ -336,6 +354,8 @@ json api(const json& q) {
         std::string code = newCode();
         Room& r = rooms[code];
         r.game = game;
+        r.base = base;
+        r.inc = inc;
         r.id[0] = uid;
         r.name[0] = name;
         r.open = a == "quick";
@@ -359,6 +379,7 @@ json api(const json& q) {
         r.id[1] = uid;
         r.name[1] = name;
         r.touched = now;
+        startClock(r);
         return view(code, r, 1);
     }
     int p = r.id[0] == uid ? 0 : r.id[1] == uid ? 1 : -1;
@@ -371,13 +392,20 @@ json api(const json& q) {
         return {{"ok", true}};
     }
     if (a == "move") {
-        // turn games alternate; "odd" players answer at the same time
-        bool turnOk = r.game == "odd" || static_cast<int>(r.moves.size() % 2) == p;
+        bool turnOk = static_cast<int>(r.moves.size() % 2) == p;
         if (r.id[1] == 0 || !turnOk || r.moves.size() >= 600 || !q.contains("move") || q["move"].dump().size() > 300) {
             return {{"error", "turn"}};
         }
-        r.moves.push_back({{"p", p}, {"m", q["move"]}});
-        return {{"ok", true}};
+        long long t = nowMs();
+        if (r.base > 0) {
+            if (t - r.lastMove > r.left[p]) {
+                return {{"error", "time"}};
+            }
+            r.left[p] += r.inc * 1000LL - (t - r.lastMove);
+        }
+        r.lastMove = t;
+        r.moves.push_back({{"p", p}, {"m", q["move"]}, {"t", t}});
+        return {{"ok", true}, {"t", t}};
     }
     json out = view(code, r, p);
     size_t since = static_cast<size_t>(std::max(0, q.value("since", 0)));

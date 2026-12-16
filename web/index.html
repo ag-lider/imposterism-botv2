@@ -2,72 +2,129 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Imposterism Arcade</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0e1116;--card:#1a1f29;--ink:#eef1f6;--mute:#8b93a5;--acc:#c9d1df;--l:#d9dee8;--d:#6c7689}
-body.gold{--l:#f4e3b1;--d:#a97c35;--acc:#f0c45c}
-body.neon{--l:#2b3350;--d:#151a2e;--acc:#3ef0d0}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);min-height:100vh;color:var(--ink);font:16px system-ui,sans-serif;padding:12px 16px}
-main{max-width:440px;margin:auto}
-header[hidden]{display:none}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-button,input{font:inherit;border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
-button{cursor:pointer}
-button.on{outline:2px solid var(--acc)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-.grid .wide{grid-column:1/-1}
-h3{margin:16px 0 4px;color:var(--mute);font-size:13px;text-transform:uppercase}
-#status{min-height:24px;text-align:center;margin:8px 0}
-#board{display:grid;aspect-ratio:1;width:100%;border-radius:8px;overflow:hidden}
-.c{display:flex;align-items:center;justify-content:center;position:relative;font-size:min(9.5vw,44px);background:var(--l);cursor:pointer;min-width:0;min-height:0;aspect-ratio:1}
+:root{--bg:#0d0f14;--card:#171b23;--card2:#202632;--line:#2a3140;--ink:#f2f4f8;--mute:#8b94a7;--gold:#e8b64c;--l:#e9edf2;--d:#7b8aa3}
+body.gold{--l:#f0dfba;--d:#a87c4f}
+body.neon{--l:#8fa4c4;--d:#2b3a5c;--gold:#35e0c2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1a2030,var(--bg));background-attachment:fixed;color:var(--ink);font:15px/1.35 Inter,system-ui,Roboto,sans-serif;min-height:100vh}
+main{max-width:460px;margin:auto;padding:12px 14px 90px}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 12px}
+button{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}button:disabled{opacity:.4}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.mute{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.ava{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#3b4866,#222a3d);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex:none}
+.bar{height:5px;background:#0006;border-radius:3px;margin-top:6px}.bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.chip{display:flex;align-items:center;gap:6px;border-radius:20px;padding:8px 12px}
+.gems svg{stroke:#6fd6ff}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game{padding:0;overflow:hidden;text-align:left;border-radius:18px}
+.game .art{aspect-ratio:16/11;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.game .art>div{background:var(--l);display:flex;align-items:center;justify-content:center;padding:2px;min-height:0;min-width:0}.game .art>div.dk{background:var(--d)}
+.game .art svg{width:90%;height:90%}
+.game span{display:block;padding:10px 12px;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#12151cf2;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mute);font-size:11px;padding:6px}nav button svg{display:block;margin:0 auto 3px}nav button.on{color:var(--gold)}
+h2{margin:6px 0 4px;font-size:20px}h3{margin:14px 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{flex:1;min-width:62px;padding:10px 6px}
+button.on{border-color:var(--gold);background:var(--card2);color:var(--gold)}
+.primary{width:100%;padding:15px;font-size:17px;background:linear-gradient(#f4ca6a,#dda233);border:0;color:#2a1d02;margin-top:14px}
+.player{padding:6px 0}.player .ava{width:36px;height:36px;font-size:16px;border-radius:10px}
+.clock{font:700 22px ui-monospace,monospace;background:var(--card);border-radius:10px;padding:6px 12px;border:1px solid var(--line)}
+.clock.run{background:var(--ink);color:#111}.clock.low{background:#e0484d;color:#fff}
+.taken{height:18px;display:flex}.taken svg,.taken .disc{width:16px;height:16px;margin-right:-4px}
+#board{display:grid;width:100%;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px #0008;touch-action:manipulation}
+.c{position:relative;display:flex;align-items:center;justify-content:center;background:var(--l);aspect-ratio:1;min-width:0;min-height:0;cursor:pointer}
 .c.dk{background:var(--d)}
-.c.sel{box-shadow:inset 0 0 0 4px #2f80ed}
-.c.to::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:#2f80edaa}
-.c.hint{box-shadow:inset 0 0 0 4px #2ecc71;background:#7ee2a8}
-.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.b{color:#111}
-.disc{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60%;color:#f0c45c;box-shadow:0 2px 4px #0008}
-.p0{background:#e64b4b}.p1{background:#222}.p2{background:#f2c230}.p3{background:#f4f4f4}
-.scene{position:fixed;inset:0;z-index:-1;background:linear-gradient(#0b1030,#232a55 55%,#3a2f55);overflow:hidden}
-.scene svg{position:absolute;bottom:0;width:100%;height:62%}
-.fog{position:absolute;bottom:8%;left:-60%;width:220%;height:22%;background:radial-gradient(closest-side,#b9c2ff2e,transparent);animation:fog 14s ease-in-out infinite alternate}
-.moon{position:absolute;top:17%;left:62%;width:74px;height:74px;border-radius:50%;background:#f6f0d8;box-shadow:0 0 50px 14px #f6f0d855}
-@keyframes fog{to{transform:translateX(25%)}}
-.top{display:flex;justify-content:space-between;gap:8px}
-.ava{width:64px;height:64px;border-radius:50%;border:3px solid #f0c45c;background:linear-gradient(135deg,#8e6bd8,#4a7bd0);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}
-.bar{height:6px;width:110px;background:#0006;border-radius:3px;margin-top:4px}.bar i{display:block;height:100%;border-radius:3px;background:#f0c45c}
-.money{text-align:right;font-size:28px;font-weight:800;color:#ffe9a8}.money small{display:block;font-size:15px;color:var(--ink)}
-.pill{display:block;width:max-content;margin:14px auto;padding:6px 16px;border-radius:20px;background:#0007;color:#8ff0a4;font-size:14px}
-.mid{display:flex;justify-content:space-between;min-height:250px;align-items:center}
-.side{display:flex;flex-direction:column;gap:12px}
-.tile{width:72px;padding:8px 4px;font-size:12px;background:#141a35d9;border:1px solid #c9d1df55}.tile b{display:block;font-size:30px}
-.strip{display:flex;gap:6px;justify-content:space-between;margin:12px 0}
-.strip button{flex:1;min-width:0;padding:8px 0;font-size:11px;background:#141a35d9}.strip b{display:block;font-size:28px}
-.strip button.on{outline:2px solid #f0c45c;background:#2b2a55}
-.play{width:100%;padding:18px;font-size:28px;font-weight:900;letter-spacing:4px;color:#2a1c00;background:linear-gradient(#ffe08a,#e3a427);box-shadow:0 5px 0 #8a5f0e}
-.money button{font-size:14px;padding:8px 12px}
-.row{display:flex;justify-content:space-between;align-items:center;background:#1a1f29e6;border-radius:12px;padding:10px 12px;margin:8px 0;gap:8px}
+.c.last::before{content:"";position:absolute;inset:0;background:#f5d0424d}
+.c.sel::before{content:"";position:absolute;inset:0;background:#3d8bfd88}
+.c.check{background:radial-gradient(#ff3b3bee 25%,#ff3b3b55 60%,transparent 75%),var(--l)}
+.c.to::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:#14284a66;z-index:2}
+.c.to.full::after{width:88%;height:88%;background:none;border:4px solid #14284a66}
+.c.hint{box-shadow:inset 0 0 0 4px #25c26e}
+.c>svg{width:92%;height:92%;position:relative;z-index:1;filter:drop-shadow(0 2px 1px #0005)}
+.c small{position:absolute;left:2px;bottom:0;font-size:9px;opacity:.55;color:#111;font-weight:700}
+.disc{width:80%;height:80%;border-radius:50%;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 #0005,inset 0 0 0 5px #ffffff1f,0 3px 5px #0007}
+.disc svg{width:60%;height:60%;fill:#f4c95d}
+.p0{background:#e4484e}.p1{background:#242a35}.p2{background:#f4c430}
+#board.four{background:#2457c5;padding:6px;gap:5px}
+#board.four .c{background:#0e1a3a;border-radius:50%}#board.four .disc{width:100%;height:100%}
+#board.xo{gap:8px;background:none;box-shadow:none}#board.xo .c{background:var(--card2);border-radius:14px}
+.drop{animation:drop .25s ease-in}@keyframes drop{from{transform:translateY(-220%)}}
+.pop{animation:pop .2s}@keyframes pop{from{transform:scale(.6)}}
+#moves{display:flex;gap:10px;overflow-x:auto;white-space:nowrap;padding:8px 2px;font:13px ui-monospace,monospace;color:var(--mute);min-height:34px}
+.tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.tools button{font-size:11px;padding:8px 2px}.tools svg{display:block;margin:0 auto 3px}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
+.modal>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:320px;text-align:center}
+.modal button{width:100%;margin-top:8px}.promo{display:flex;gap:8px}.promo button{background:var(--l);padding:6px}.promo svg{width:100%}
+input{width:100%;text-transform:uppercase;text-align:center;letter-spacing:4px}
+.code{font-size:34px;font-weight:800;letter-spacing:8px;color:var(--gold)}
 </style>
 </head>
 <body>
-<div class="scene"><div class="moon"></div>
-<svg viewBox="0 0 400 300" preserveAspectRatio="none">
-<path fill="#1b2144" d="M0 300V150h30v-30h28v55h22V90l20-28 20 28v100h30v-60h40v40h24V70h34v110h26v-50l22-20 22 20v70h32V100h30v200Z"/>
-<path fill="#0c1024" d="M0 300V215h45v-35h35v50h40v-20l25-25 25 25v45h50v-60h30v40h45v-30h38v35h30v-45h37v105Z"/>
-<g fill="#ffd97a"><path d="M10 165h7v9h-7zM95 110h7v9h-7zM95 140h7v9h-7zM208 92h7v9h-7zM222 120h7v9h-7zM280 150h7v9h-7zM378 130h7v9h-7zM55 195h8v10h-8zM190 215h8v10h-8zM345 240h8v10h-8z"/></g>
-</svg><div class="fog"></div></div>
-<main>
-<header><button id="back">‹ Menu</button><button id="gems">💎 …</button></header>
-<div id="view"></div>
-</main>
+<main id="view"></main>
+<nav id="nav"></nav>
 <script>
 const tg = window.Telegram && Telegram.WebApp; tg && (tg.ready(), tg.expand());
 const $ = s => document.querySelector(s), view = $('#view');
 const rnd = a => a[Math.random() * a.length | 0];
-let me = {diamonds: 0, themes: [], packs: []}, G = null, timer = null, gen = 0;
+let me = {diamonds: 0, themes: [], packs: []}, G = null, timer = null, clockTimer = null, gen = 0, tab = 'play';
+const store = {get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }};
 
+/* ---------- icons and pieces (drawn here) */
+const icon = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const I = {
+  play: icon('<path d="M7 4l13 8-13 8z"/>'), tasks: icon('<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18h2"/>'),
+  rating: icon('<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8"/>'),
+  shop: icon('<path d="M4 9l2-5h12l2 5M5 9v11h14V9M4 9h16M10 20v-6h4v6"/>'),
+  gem: icon('<path d="M6 4h12l4 6-10 11L2 10zM2 10h20M9 10l3 11 3-11-3-6z"/>'),
+  back: icon('<path d="M15 5l-7 7 7 7"/>'), undo: icon('<path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/>'),
+  bulb: icon('<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.500c1 1 1 2 1 2h6s0-1 1-2A6 6 0 0012 3z"/>'),
+  flip: icon('<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>'), flag: icon('<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>'),
+  sound: icon('<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6M20 6a8 8 0 010 12"/>'), mute: icon('<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>')
+};
+const SHAPES = {
+  p: '<circle cx="22.500" cy="13" r="6"/><path d="M17 20h11l-2 3c0 6 3 9 6 12H13c3-3 6-6 6-12z"/>',
+  r: '<path d="M11 9h5v4h4V9h5v4h4V9h5v9l-4 3v11l3 3H12l3-3V21l-4-3z"/>',
+  n: '<path d="M14 35c0-9 4-12 8-16l-6 3-5-2 3-7 8-6V3l5 4c7 3 9 10 9 16 0 5-2 8-2 12z"/><circle cx="19" cy="13" r="1.400" class="eye"/>',
+  b: '<circle cx="22.500" cy="7" r="3"/><path d="M22.500 10c7 5 10 10 8 15l-3 4 2 6H15.500l2-6-3-4c-2-5 1-10 8-15z"/><path d="M22.500 16v9M18.500 20h8" class="cut"/>',
+  q: '<path d="M8 13l7 9 2-13 5.500 12L28 9l2 13 7-9-5 19v3H13v-3z"/><circle cx="8" cy="11" r="2.500"/><circle cx="17" cy="7" r="2.500"/><circle cx="28" cy="7" r="2.500"/><circle cx="37" cy="11" r="2.500"/>',
+  k: '<path d="M20.500 3h4v4h4v4h-4v5h-4v-5h-4V7h4z"/><path d="M22.500 18c3-5 14-4 14 4 0 4-4 7-5 10v3h-18v-3c-1-3-5-6-5-10 0-8 11-9 14-4z"/>'
+};
+function piece(p) {
+  const white = p === p.toUpperCase(), fill = white ? '#fbfbfd' : '#2b303b', edge = white ? '#323846' : '#0b0d11';
+  return `<svg viewBox="0 0 45 45" fill="${fill}" stroke="${edge}" stroke-width="1.6" stroke-linejoin="round">${SHAPES[p.toLowerCase()]
+    .replace('class="eye"', `fill="${edge}"`).replace('class="cut"', `stroke="${white ? '#323846' : '#cfd5e2'}"`)}<path d="M11 36h23v5H11z"/></svg>`;
+}
+const CROWN = '<svg viewBox="0 0 24 24"><path d="M3 8l5 4 4-7 4 7 5-4-2 11H5z"/></svg>';
+function cell(g, p) {
+  if (!p) return '';
+  if (g === Chess) return piece(p);
+  if (g === Checkers) return `<div class="disc p${p.toLowerCase() === 'r' ? 0 : 1}">${p === p.toUpperCase() ? CROWN : ''}</div>`;
+  if (g === GAMES.c4) return `<div class="disc p${p === 'x' ? 0 : 2}"></div>`;
+  return p === 'x' ? '<svg viewBox="0 0 24 24" stroke="#4da3ff" stroke-width="3.500" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="#f4c430" stroke-width="3.500"><circle cx="12" cy="12" r="7.500"/></svg>';
+}
+
+/* ---------- sound */
+let audio, sound = store.get('sound', '1') === '1';
+function beep(freq, len = .07, type = 'triangle') {
+  if (!sound) return;
+  try {
+    audio = audio || new AudioContext();
+    const o = audio.createOscillator(), v = audio.createGain();
+    o.type = type; o.frequency.value = freq; v.gain.setValueAtTime(.12, audio.currentTime);
+    v.gain.exponentialRampToValueAtTime(.001, audio.currentTime + len);
+    o.connect(v).connect(audio.destination); o.start(); o.stop(audio.currentTime + len);
+  } catch {}
+}
+const buzz = () => tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light');
+
+/* ---------- server */
 async function api(action, extra = {}) {
   try {
     const r = await fetch('/api', {method: 'POST', body: JSON.stringify({initData: tg ? tg.initData : '', action, ...extra})});
@@ -75,19 +132,20 @@ async function api(action, extra = {}) {
   } catch { return {error: 'net'}; }
 }
 const toast = m => tg && tg.showAlert && tg.isVersionAtLeast('6.2') ? tg.showAlert(m) : alert(m);
-function setMe(r) { if (r && !r.error && r.diamonds !== undefined) { me = r; $('#gems').textContent = '💎 ' + me.diamonds; } }
+function setMe(r) { if (r && !r.error && r.diamonds !== undefined) me = r; }
 async function refresh() { setMe(await api('me')); }
 async function spend(what) {
   const r = await api('spend', {what});
-  if (r.error) { toast(r.error === 'gems' ? 'Not enough 💎' : 'Open this from Telegram and try again'); return false; }
+  if (r.error) { toast(r.error === 'gems' ? 'Not enough diamonds' : 'Open this from Telegram and try again'); return false; }
   setMe(r); return true;
 }
+const report = won => api('result', {won}).then(setMe);
 
 /* ---------- rules: state = {b, t (0 moves first), ...}; move = {from?, to, path?} */
 const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
 
 const Chess = {
-  name: '♟ Chess', w: 8,
+  w: 8,
   init() {
     const b = Array(64).fill('');
     'rnbqkbnr'.split('').forEach((p, i) => { b[i] = p; b[56 + i] = p.toUpperCase(); b[8 + i] = 'p'; b[48 + i] = 'P'; });
@@ -151,7 +209,7 @@ const Chess = {
       const [rf, rt] = m.to > m.from ? [m.from + 3, m.from + 1] : [m.from - 4, m.from - 1];
       b[rt] = b[rf]; b[rf] = '';
     }
-    if (pawn && (m.to < 8 || m.to > 55)) p = s.t ? 'q' : 'Q';
+    if (pawn && (m.to < 8 || m.to > 55)) p = s.t ? m.promo || 'q' : (m.promo || 'q').toUpperCase();
     b[m.to] = p; b[m.from] = '';
     let castle = s.castle;
     for (const [sq, f] of [[60,'KQ'],[4,'kq'],[63,'K'],[56,'Q'],[7,'k'],[0,'q']])
@@ -177,13 +235,12 @@ const Chess = {
     });
     return e;
   },
-  cell(p) { return p ? `<span class="${p === p.toUpperCase() ? 'w' : 'b'}">${{p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'}[p.toLowerCase()]}︎</span>` : ''; },
   dark: i => ((i >> 3) + i) & 1,
   depth: [1, 2, 3]
 };
 
 const Checkers = {
-  name: '⛀ Checkers', w: 8,
+  w: 8,
   init() {
     const b = Array(64).fill('');
     for (let i = 0; i < 64; i++) if (((i >> 3) + i) & 1) b[i] = i < 24 ? 'b' : i > 39 ? 'r' : '';
@@ -235,7 +292,6 @@ const Checkers = {
     });
     return e;
   },
-  cell(p) { return p ? `<div class="disc p${p.toLowerCase() === 'r' ? 0 : 1}">${p === p.toUpperCase() ? '♛︎' : ''}</div>` : ''; },
   dark: i => ((i >> 3) + i) & 1,
   depth: [1, 4, 7]
 };
@@ -249,10 +305,10 @@ function lines(w, h, n) {
   }
   return out;
 }
-function row(name, w, h, n, drop, depth) {
+function row(w, h, n, drop, depth) {
   const L = lines(w, h, n);
   return {
-    name, w, h,
+    w, h,
     init: () => ({b: Array(w * h).fill(''), t: 0}),
     moves(s) {
       if (!drop) return s.b.map((x, i) => x ? null : {to: i}).filter(Boolean);
@@ -274,12 +330,11 @@ function row(name, w, h, n, drop, depth) {
       }
       return e;
     },
-    cell(p) { return !p ? '' : drop ? `<div class="disc p${p === 'x' ? 0 : 2}"></div>` : p === 'x' ? '❌' : '⭕'; },
-    dark: () => false,
+      dark: () => false,
     depth
   };
 }
-const GAMES = {chess: Chess, checkers: Checkers, c4: row('🔴 Four in a row', 7, 6, 4, true, [1, 4, 7]), ttt: row('❌ Tic-tac-toe', 3, 3, 3, false, [1, 3, 9])};
+const GAMES = {chess: Chess, checkers: Checkers, c4: row(7, 6, 4, true, [1, 4, 7]), ttt: row(3, 3, 3, false, [1, 3, 9])};
 
 /* ---------- AI: alpha-beta search with a time limit */
 function bestMove(g, state, depth, ms = 1500) {
@@ -312,193 +367,300 @@ function bestMove(g, state, depth, ms = 1500) {
   return best;
 }
 
-/* ---------- screens */
-const ODD = 'odd';
-const title = k => k === ODD ? '🕵️ Find the Impostor' : GAMES[k].name;
 
-function stop() {
-  const h = document.querySelector('header'); if (h) h.hidden = false;
-  gen++; clearInterval(timer); clearTimeout(timer);
-  if (G && G.room && !G.over) api('leave', {room: G.room});
-  G = null;
-}
-function screen(html) { view.innerHTML = html; }
-function btn(text, fn, cls = '') {
-  const b = document.createElement('button'); b.textContent = text; b.className = cls; b.onclick = fn; return b;
-}
-const ICONS = {chess: ['♛', 'Chess'], checkers: ['⛀', 'Checkers'], c4: ['🔴', 'Four'], ttt: ['❌', 'XO'], odd: ['🕵️', 'Impostor']};
+/* ---------- screens */
+const NAMES = {chess: 'Chess', checkers: 'Checkers', c4: 'Four in a Row', ttt: 'Tic-Tac-Toe'};
 const RANKS = ['Stranger', 'Citizen', 'Watcher', 'Detective', 'Inspector', 'Keeper'];
-let chosen = 'odd';
-function report(won) { api('result', {won}).then(setMe); }
-function page(head) {
-  stop(); document.querySelector('header').hidden = false; $('#back').style.visibility = 'visible';
-  screen('<h2></h2><div id="list"></div>'); view.querySelector('h2').textContent = head; return $('#list');
+const TIMES = [['1 min', 60, 0], ['3+2', 180, 2], ['5 min', 300, 0], ['10 min', 600, 0], ['No limit', 0, 0]];
+
+function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+function btn(html, fn, cls = '') { const b = document.createElement('button'); b.innerHTML = html; b.className = cls; b.onclick = fn; return b; }
+function stop() {
+  gen++; clearInterval(timer); clearTimeout(timer); clearInterval(clockTimer);
+  if (G && G.room && !G.over) api('leave', {room: G.room});
+  G = null; document.querySelectorAll('.modal').forEach(x => x.remove());
 }
-function line(text, button, fn) {
-  const d = document.createElement('div'); d.className = 'row';
-  const s = document.createElement('span'); s.textContent = text; d.append(s);
-  if (button) d.append(btn(button, fn));
-  return d;
+function modal(html) { const m = el(`<div class="modal"><div>${html}</div></div>`); document.body.append(m); return m.firstChild; }
+function screen(html, showNav = false) { view.innerHTML = html; $('#nav').hidden = !showNav; $('#nav').style.display = showNav ? 'flex' : 'none'; window.scrollTo(0, 0); }
+function header(title, back = home) {
+  const h = el(`<div class="row"><button class="chip">${I.back}</button><h2 class="grow"></h2></div>`);
+  h.querySelector('h2').textContent = title; h.querySelector('button').onclick = back; view.prepend(h);
 }
-function menu() {
-  stop(); document.querySelector('header').hidden = true;
+function nav() {
+  $('#nav').innerHTML = '';
+  for (const [k, label, fn] of [['play', 'Play', home], ['tasks', 'Tasks', tasks], ['rating', 'Rating', rating], ['shop', 'Shop', shop]])
+    $('#nav').append(btn(I[k] + label, () => { tab = k; fn(); }, tab === k ? 'on' : ''));
+}
+function thumb(k) {
+  const chess = ['r', '', 'k', '', '', 'n', '', 'q', 'P', '', 'Q', ''], checkers = ['', 'b', '', 'b', 'b', '', '', '', '', 'r', '', 'r'];
+  const four = ['', '', '', '', '', 'y', 'x', '', 'x', 'x', 'y', 'y'], xo = ['x', '', 'y', '', '', 'x', '', '', 'y', '', 'x', ''];
+  const marks = {chess, checkers, c4: four, ttt: xo}[k];
+  return marks.map((p, i) => `<div class="${k === 'chess' || k === 'checkers' ? ((i + (i / 4 | 0)) & 1 ? 'dk' : '') : 'dk'}">${cell(GAMES[k], p)}</div>`).join('');
+}
+function home() {
+  stop(); tab = 'play';
   const xp = me.xp || 0, level = 1 + Math.floor(xp / 100), name = me.name || 'Player';
-  screen(`<div class="top"><div><div class="ava"></div><b id="nm"></b><div>Lvl ${level} · ${RANKS[Math.min(level - 1, 5)]}</div><div class="bar"><i style="width:${xp % 100}%"></i></div></div>
-    <div class="money">${me.diamonds} 💎<small>${me.coins || 0}$</small><button id="buy">＋ Buy 💎</button></div></div>
-    <span class="pill">● ${me.online || 1} online</span>
-    <div class="mid"><div class="side" id="l"></div><div class="side" id="r"></div></div>
-    <div class="strip" id="s"></div><button class="play" id="go">PLAY</button>`);
-  $('#nm').textContent = name; $('.ava').textContent = [...name][0];
-  $('#buy').onclick = buy;
-  const tile = (to, icon, label, fn) => { const b = btn('', fn, 'tile'); b.innerHTML = `<b>${icon}</b>${label}`; $(to).append(b); };
-  tile('#l', '📋', 'Tasks', tasks); tile('#l', '🏆', 'Rating', rating); tile('#l', '🎨', 'Shop', shop);
-  tile('#r', '🤝', 'Friend', () => lobby(chosen, 'create')); tile('#r', '🔑', 'Code', () => modes(chosen)); tile('#r', '🎁', 'Gift', tasks);
-  for (const [k, [icon, label]] of Object.entries(ICONS)) {
-    const b = btn('', () => { chosen = k; menu(); }, k === chosen ? 'on' : ''); b.innerHTML = `<b>${icon}</b>${label}`; $('#s').append(b);
-  }
-  $('#go').onclick = () => modes(chosen);
+  screen(`<div class="card row"><div class="ava"></div><div class="grow"><b id="nm"></b><div class="mute">Level ${level} · ${RANKS[Math.min(level - 1, 5)]}</div><div class="bar"><i style="width:${xp % 100}%"></i></div></div>
+    <button class="chip gems" id="buy">${I.gem}${me.diamonds} +</button></div>
+    <div class="row mute"><span class="grow">${me.online || 1} online</span><span>${me.coins || 0}$ coins</span></div>
+    <h3>Choose a game</h3><div class="games" id="g"></div><button class="primary" id="join">Join a friend by code</button>`, true);
+  $('#nm').textContent = name; $('.ava').textContent = [...name][0]; $('#buy').onclick = buy;
+  for (const k of Object.keys(GAMES)) $('#g').append(btn(`<div class="art">${thumb(k)}</div><span>${NAMES[k]}</span>`, () => setup(k), 'game'));
+  $('#join').onclick = joinScreen; nav();
 }
-function tasks() {
-  const list = page('📋 Daily tasks');
-  (me.tasks || []).forEach((t, i) => {
-    const ready = !t.done && t.have >= t.need;
-    list.append(line(`${t.title}${t.need ? ` (${t.have}/${t.need})` : ''} · ${t.reward}$`, t.done ? '✅' : ready ? 'Claim' : '',
-      async () => { setMe(await api('claim', {task: i})); if (view.querySelector('#list')) tasks(); }));
-  });
+function joinScreen() {
+  screen('<div class="card"><input id="code" maxlength="5" placeholder="CODE"><button class="primary" id="ok">Join</button></div>');
+  header('Join by code');
+  $('#ok').onclick = async () => {
+    const code = $('#code').value.trim(); if (!code) return;
+    const v = await api('join', {room: code});
+    if (v.error) return toast('Room not found');
+    online(v);
+  };
 }
-async function rating() {
-  const list = page('🏆 Rating'), id = gen, r = await api('top');
-  if (id !== gen) return;
-  if (!r.top || !r.top.length) return list.append(line('Play a game to get on the board'));
-  r.top.forEach((p, i) => list.append(line(`${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${p.name} · ${p.xp} XP · ${p.wins} wins`)));
+function chips(box, items, key, def) {
+  let value = +store.get(key, def); if (!items[value]) value = def;
+  items.forEach((label, i) => box.append(btn(label, function () {
+    value = i; store.set(key, i); [...box.children].forEach((b, j) => b.className = j === i ? 'on' : '');
+  }, i === value ? 'on' : '')));
+  return () => value;
 }
-function shop() {
-  const list = page('🎨 Board styles');
-  for (const [id, label, cost] of [['', 'Silver', 0], ['gold', 'Gold', 10], ['neon', 'Neon', 15]]) {
-    const owned = !id || (me.themes || []).includes('theme_' + id), used = document.body.className === id;
-    list.append(line(label, used ? '✅' : owned ? 'Use' : `💎 ${cost}`, async () => {
-      if (!owned && !await spend('theme_' + id)) return;
-      document.body.className = id;
-      try { localStorage.theme = id; } catch {}
-      shop();
-    }));
-  }
+function setup(k) {
+  stop(); const timed = k === 'chess' || k === 'checkers';
+  screen(`<div class="card"><h3>Opponent</h3><div class="chips" id="m"></div>
+    <div id="botopts"><h3>Difficulty</h3><div class="chips" id="lv"></div><h3>You play</h3><div class="chips" id="sd"></div></div>
+    ${timed ? '<h3>Time control</h3><div class="chips" id="tm"></div>' : ''}<button class="primary" id="go">Start game</button></div>`);
+  header(NAMES[k]);
+  const sides = k === 'chess' ? ['White', 'Black', 'Random'] : ['First', 'Second', 'Random'];
+  const mode = chips($('#m'), ['Bot', 'Online', 'Friend', 'Two players'], 'mode', 0);
+  const level = chips($('#lv'), ['Easy', 'Medium', 'Hard'], 'level', 1), side = chips($('#sd'), sides, 'side', 0);
+  const time = timed ? chips($('#tm'), TIMES.map(t => t[0]), 'time', 3) : () => 4;
+  const show = () => $('#botopts').hidden = mode() !== 0;
+  $('#m').addEventListener('click', show); show();
+  $('#go').onclick = () => {
+    const [, base, inc] = TIMES[time()];
+    if (mode() === 0) play(k, {ai: level(), side: side() === 2 ? rnd([0, 1]) : side(), base, inc});
+    else if (mode() === 3) play(k, {local: true, base, inc});
+    else lobby(k, mode() === 1 ? 'quick' : 'create', base, inc);
+  };
 }
-function modes(k) {
-  stop(); $('#back').style.visibility = 'visible';
-  screen(`<h2>${title(k)}</h2><h3>Against the bot</h3><div class="grid" id="ai"></div>
-    <h3>Against people</h3><div class="grid" id="on"></div><input id="code" placeholder="Friend's code" maxlength="5" style="width:100%">`);
-  ['Easy', 'Medium', 'Hard'].forEach((n, i) => $('#ai').append(btn(n, () => play(k, {ai: i}), i === 2 ? 'wide' : '')));
-  $('#on').append(btn('🌍 Random player', () => lobby(k, 'quick')), btn('🔗 Invite friend', () => lobby(k, 'create')),
-    btn('🔑 Join code', () => lobby(k, 'join')));
-  if (k !== ODD) $('#on').append(btn('👥 One phone', () => play(k, {local: true})));
-}
-async function lobby(k, how) {
-  const code = $('#code') && $('#code').value.trim();
-  if (how === 'join' && !code) return toast('Type the code first');
+const online = v => play(v.game, {room: v.room, side: v.me, opponent: v.opponent, base: v.base, inc: v.inc, start: v.start, skew: v.now - Date.now()});
+async function lobby(k, how, base, inc) {
   stop(); const id = gen;
-  screen('<div id="status">Connecting…</div>');
-  const r = await api(how, how === 'join' ? {room: code} : {game: k});
+  screen('<div class="card" style="text-align:center" id="w">Connecting…</div>'); header(NAMES[k], () => setup(k));
+  const r = await api(how, {game: k, base, inc});
   if (id !== gen) return;
-  if (r.error) { toast(r.error === 'noroom' ? 'Room not found' : 'Could not connect. Open from Telegram.'); return modes(k); }
-  const start = v => play(v.game, {room: v.room, me: v.me, seed: v.seed, opponent: v.opponent});
-  if (r.ready) return start(r);
+  if (r.error) { toast('Could not connect. Open this from Telegram.'); return setup(k); }
+  if (r.ready) return online(r);
   G = {room: r.room};
-  $('#status').innerHTML = how === 'create' ? `Send your friend this code:<h1>${r.room}</h1>Waiting…` : 'Looking for an opponent…';
-  if (how === 'create' && me.bot) $('#status').append(btn('📨 Send invite', () => {
-    const url = 'https://t.me/share/url?url=' + encodeURIComponent(`https://t.me/${me.bot}?start=join_${r.room}`) + '&text=' + encodeURIComponent('Play with me!');
+  $('#w').innerHTML = how === 'create' ? `<div class="mute">Room code</div><div class="code">${r.room}</div><p class="mute">Waiting for your friend…</p>` : '<p>Looking for an opponent…</p>';
+  if (how === 'create' && me.bot) $('#w').append(btn('Send invite', () => {
+    const url = 'https://t.me/share/url?url=' + encodeURIComponent(`https://t.me/${me.bot}?start=join_${r.room}`) + '&text=' + encodeURIComponent(`Play ${NAMES[k]} with me!`);
     if (tg) tg.openTelegramLink(url);
-  }));
+  }, 'primary'));
   timer = setInterval(async () => {
     const v = await api('poll', {room: r.room});
-    if (id === gen && v.ready) { clearInterval(timer); G = null; start(v); }
+    if (id === gen && v.ready) { clearInterval(timer); G = null; online(v); }
   }, 1500);
 }
 
+/* ---------- the board */
+const same = (a, b) => a.from === b.from && a.to === b.to && a.promo === b.promo && String(a.path) === String(b.path);
+const sq = i => 'abcdefgh'[i % 8] + (8 - (i >> 3));
+function note(g, s, m) {
+  if (g === GAMES.c4) return 'col ' + (m.to % 7 + 1);
+  if (g === GAMES.ttt) return 'abc'[m.to % 3] + (3 - (m.to / 3 | 0));
+  if (g === Checkers) return sq(m.from) + (m.taken ? 'x' : '-') + sq(m.to);
+  const p = s.b[m.from].toUpperCase();
+  if (p === 'K' && Math.abs(m.to - m.from) === 2) return m.to > m.from ? 'O-O' : 'O-O-O';
+  return (p === 'P' ? '' : p) + sq(m.from) + (s.b[m.to] || (p === 'P' && m.to === s.ep) ? 'x' : '-') + sq(m.to) + (m.promo ? '=' + m.promo.toUpperCase() : '');
+}
+const posKey = s => s.b.join() + s.t + (s.castle || '') + (s.ep ?? '');
+
 function play(k, opt) {
-  stop(); $('#back').style.visibility = 'visible';
-  if (k === ODD) return odd(opt);
-  const g = GAMES[k], id = gen;
-  G = {...opt, g, s: g.init(), sel: -1, hint: null, seen: 0, hints: 0, over: false, note: ''};
-  screen('<div id="status"></div><div id="board"></div><div class="grid"><button id="hint"></button><button id="again">↻ Restart</button></div>');
-  $('#board').style.gridTemplateColumns = `repeat(${g.w},1fr)`;
-  $('#board').style.aspectRatio = `${g.w}/${g.h || g.w}`;
-  $('#hint').onclick = hint;
-  $('#again').onclick = () => opt.room ? modes(k) : play(k, opt);
-  if (opt.room) {
-    $('#again').textContent = 'Leave';
+  stop(); const g = GAMES[k], id = gen;
+  const s = g.init();
+  G = {side: 0, ...opt, k, g, s, sel: -1, hint: null, last: null, seen: 0, hints: 0, over: false, past: [], log: [], keys: [posKey(s)],
+    left: [opt.base * 1000, opt.base * 1000], turnStart: opt.start || Date.now() + (opt.skew || 0)};
+  G.flip = (k === 'chess' || k === 'checkers') && !G.local && G.side === 1;
+  screen('<div class="player row" id="top"></div><div id="board"></div><div class="player row" id="bottom"></div><div class="mute" id="status" style="text-align:center"></div><div id="moves"></div><div class="tools" id="tools"></div>');
+  const board = $('#board');
+  board.style.gridTemplateColumns = `repeat(${g.w},1fr)`;
+  if (k === 'c4') board.className = 'four';
+  if (k === 'ttt') board.className = 'xo';
+  header(NAMES[k], leave);
+  const tool = (name, ic, label, fn) => { const b = btn(ic + label, fn); b.id = name; $('#tools').append(b); };
+  tool('hint', I.bulb, 'Hint', hint);
+  tool('undo', I.undo, 'Undo', undo);
+  if (k === 'chess' || k === 'checkers') tool('flip', I.flip, 'Flip', () => { G.flip = !G.flip; draw(); });
+  tool('snd', sound ? I.sound : I.mute, 'Sound', () => { sound = !sound; store.set('sound', sound ? '1' : '0'); $('#snd').innerHTML = (sound ? I.sound : I.mute) + 'Sound'; });
+  tool('resign', I.flag, 'Resign', resign);
+  if (G.room) {
     let busy = false;
     timer = setInterval(async () => {
       if (busy) return; busy = true;
       const v = await api('poll', {room: G.room, since: G.seen});
       busy = false;
       if (id !== gen || v.error) return;
+      G.skew = v.now - Date.now();
       for (const x of v.moves) {
         G.seen++;
-        if (x.p === G.me) continue;
-        // only accept moves that are legal on this board
-        const m = g.moves(G.s).find(y => JSON.stringify(y) === JSON.stringify(x.m));
-        if (m) commit(m);
+        if (x.p === G.side) continue;
+        const m = g.moves(G.s).find(y => same(y, x.m));   // only legal moves are accepted
+        if (m) commit(m, x.t);
       }
-      if (v.closed && !G.over) { G.over = true; G.note = 'Opponent left. You win!'; report(true); draw(); }
-    }, 1200);
+      if (v.closed && !G.over) finish(G.side, 'Opponent left the game');
+      else if (G.base && !G.over && G.s.t !== G.side && remaining(G.s.t) < -1500) finish(G.side, 'Opponent ran out of time');
+    }, 1000);
   }
+  if (G.base) clockTimer = setInterval(tick, 200);
   draw();
+  botMove();
 }
-const myTurn = () => !G.over && !G.sending && (G.local || (G.room ? G.s.t === G.me : G.s.t === 0));
-const flipped = () => G.room && G.me === 1 && (G.g === Chess || G.g === Checkers);
-
+function leave() {
+  if (!G || G.over || !G.log.length) return G ? setup(G.k) : home();
+  const m = modal('<b>Leave this game?</b><button class="primary">Leave</button><button>Keep playing</button>');
+  const [yes, no] = m.querySelectorAll('button');
+  yes.onclick = () => setup(G.k); no.onclick = () => m.parentNode.remove();
+}
+function resign() {
+  if (G.over) return;
+  const m = modal('<b>Resign this game?</b><button class="primary">Resign</button><button>Cancel</button>');
+  const [yes, no] = m.querySelectorAll('button');
+  yes.onclick = () => { m.parentNode.remove(); if (G.over) return; if (G.room) api('leave', {room: G.room}); finish(G.local ? 1 - G.s.t : 1 - G.side, 'Resignation'); };
+  no.onclick = () => m.parentNode.remove();
+}
+const now = () => Date.now() + (G.skew || 0);
+const remaining = p => G.left[p] - (G.s.t === p && !G.over && (G.room || G.log.length) ? now() - G.turnStart : 0);
+function tick() {
+  if (!G || !G.base || !G.g) return;
+  for (const p of [0, 1]) {
+    const c = $('#clock' + p); if (!c) continue;
+    const ms = Math.max(0, remaining(p)), sec = Math.ceil(ms / 1000);
+    c.textContent = ms < 20000 ? (ms / 1000).toFixed(1) : `${sec / 60 | 0}:${String(sec % 60).padStart(2, '0')}`;
+    c.className = 'clock' + (ms < 20000 ? ' low' : !G.over && G.s.t === p ? ' run' : '');
+  }
+  if (!G.over && remaining(G.s.t) <= 0 && (!G.room || G.s.t === G.side)) finish(1 - G.s.t, 'Time is up');
+}
+const myTurn = () => !G.over && !G.sending && (G.local || G.s.t === G.side);
+function playerBar(box, p) {
+  const name = G.local ? (G.k === 'chess' ? ['White', 'Black'] : ['Player 1', 'Player 2'])[p] : p === G.side ? me.name || 'You' : G.room ? G.opponent : `Bot · ${['Easy', 'Medium', 'Hard'][G.ai]}`;
+  box.innerHTML = `<div class="ava"></div><div class="grow"><b></b><div class="taken"></div></div>${G.base ? `<div class="clock" id="clock${p}"></div>` : ''}`;
+  box.querySelector('b').textContent = name; box.querySelector('.ava').textContent = [...name][0];
+  if (G.k === 'chess' || G.k === 'checkers') {
+    const left = G.s.b.slice(), lost = [];
+    for (const x of G.g.init().b) if (x && !G.g.own(x, p)) {
+      const at = left.findIndex(y => y && (y === x || (G.k === 'checkers' && y.toLowerCase() === x)));
+      if (at < 0) lost.push(x); else left[at] = '';
+    }
+    box.querySelector('.taken').innerHTML = lost.map(x => cell(G.g, x)).join('');
+  }
+}
 function draw() {
   const {g, s} = G, moves = myTurn() ? g.moves(s) : [];
   const targets = G.sel >= 0 ? moves.filter(m => m.from === G.sel).map(m => m.to) : [];
+  const checked = g === Chess && g.inCheck(s.b, s.t) ? s.b.indexOf(s.t ? 'k' : 'K') : -1;
   const board = $('#board'); board.innerHTML = '';
-  const idx = [...s.b.keys()]; if (flipped()) idx.reverse();
-  for (const i of idx) {
-    const d = document.createElement('div');
-    d.className = 'c' + (g.dark(i) ? ' dk' : '') + (i === G.sel ? ' sel' : '') + (targets.includes(i) ? ' to' : '') +
+  const idx = [...s.b.keys()]; if (G.flip) idx.reverse();
+  idx.forEach((i, n) => {
+    const d = document.createElement('div'), grid = g === Chess || g === Checkers;
+    d.className = 'c' + (grid && g.dark(i) ? ' dk' : '') + (i === G.sel ? ' sel' : '') + (targets.includes(i) ? ' to' + (s.b[i] ? ' full' : '') : '') +
+      (G.last && (G.last.to === i || G.last.from === i) ? ' last' : '') + (i === checked ? ' check' : '') +
       (G.hint && (G.hint.to === i || G.hint.from === i) ? ' hint' : '');
-    d.innerHTML = g.cell(s.b[i]);
+    d.innerHTML = cell(g, s.b[i]);
+    if (G.fresh && G.last && G.last.to === i && d.firstChild) d.firstChild.classList.add(g === GAMES.c4 ? 'drop' : 'pop');
+    if (grid && (n % 8 === 0 || n >= 56)) d.append(el(`<small>${n >= 56 ? 'abcdefgh'[i % 8] : 8 - (i >> 3)}</small>`));
     d.onclick = () => tap(i);
     board.append(d);
-  }
-  const res = g.result(s);
-  let text = G.note;
-  if (res !== null) {
-    if (!G.over && !G.local) report(res === (G.room ? G.me : 0));
-    G.over = true;
-    text = res === -1 ? '🤝 Draw' : G.local ? `Player ${res + 1} wins` : res === (G.room ? G.me : 0) ? '🏆 You win!' : '💀 You lose';
-  } else if (!G.over) {
-    text = G.local ? `Player ${s.t + 1}'s turn` : myTurn() ? 'Your turn' : G.room ? `${G.opponent}'s turn…` : 'Bot is thinking…';
-    if (g === Chess && g.inCheck(s.b, s.t)) text += ' — check!';
-  }
-  $('#status').textContent = text;
-  $('#hint').textContent = G.hints ? '💡 Hint (💎1)' : '💡 Hint (free)';
+  });
+  G.fresh = false;
+  const bottom = G.flip ? 1 : 0;
+  playerBar($('#top'), 1 - bottom); playerBar($('#bottom'), bottom);
+  $('#status').textContent = G.over ? G.result : (G.local ? `${s.t ? 'Second' : 'First'} player to move` : myTurn() ? 'Your move' : 'Waiting…') + (checked >= 0 ? ' · Check!' : '');
+  $('#moves').textContent = G.log.map((x, i) => (i % 2 ? '' : (i / 2 + 1) + '. ') + x).join('  ');
+  $('#moves').scrollLeft = 1e6;
+  $('#hint').disabled = !myTurn(); $('#undo').disabled = !!G.room || !G.past.length || G.over;
+  $('#resign').disabled = G.over;
+  tick();
 }
 function tap(i) {
   if (!myTurn()) return;
   const moves = G.g.moves(G.s);
-  if (G.s && moves[0] && moves[0].from === undefined) {          // drop / place games
-    const m = moves.find(x => G.g === GAMES.c4 ? x.to % 7 === i % 7 : x.to === i);
+  if (moves[0] && moves[0].from === undefined) {
+    const m = moves.find(x => G.k === 'c4' ? x.to % 7 === i % 7 : x.to === i);
     return m && commit(m);
   }
-  const m = G.sel >= 0 && moves.find(x => x.from === G.sel && x.to === i);
-  if (m) return commit(m);
+  const found = G.sel >= 0 ? moves.filter(x => x.from === G.sel && x.to === i) : [];
+  if (found.length && G.g === Chess && G.s.b[G.sel].toLowerCase() === 'p' && (i < 8 || i > 55)) {
+    const m = modal('<b>Promote to</b><div class="promo"></div>'), turn = G.s, from = G.sel;
+    for (const p of ['q', 'r', 'b', 'n']) m.querySelector('.promo').append(btn(piece(G.s.t ? p : p.toUpperCase()), () => {
+      m.parentNode.remove(); if (G && G.s === turn && !G.over) commit({from, to: i, promo: p});
+    }));
+    return;
+  }
+  if (found.length) return commit(found[0]);
   G.sel = moves.some(x => x.from === i) ? i : -1;
   draw();
 }
-async function commit(m) {
-  const id = gen, mine = myTurn();
+async function commit(m, serverTime) {
+  const id = gen, mine = myTurn(), mover = G.s.t;
   if (G.room && mine) {
     G.sending = true;
     const r = await api('move', {room: G.room, move: m});
     if (id !== gen) return;
     G.sending = false;
-    if (r.error) return toast('Move not sent, try again');
+    if (G.over) return;
+    if (r.error) return r.error === 'time' ? finish(1 - mover, 'Time is up') : toast('Move not sent, try again');
+    serverTime = r.t;
   }
-  G.s = G.g.apply(G.s, m); G.sel = -1; G.hint = null;
+  const at = serverTime || now();
+  G.past.push({s: G.s, last: G.last, left: G.left.slice()});
+  if (G.base && (G.room || G.log.length)) G.left[mover] += G.inc * 1000 - (at - G.turnStart);
+  G.turnStart = at;
+  G.log.push(note(G.g, G.s, m));
+  const capture = m.taken || (G.g === Chess && G.s.b[m.to]);
+  G.s = G.g.apply(G.s, m); G.sel = -1; G.hint = null; G.last = m; G.fresh = true;
+  G.keys.push(posKey(G.s));
+  beep(capture ? 220 : 440, capture ? .12 : .06); buzz();
+  const res = G.g.result(G.s), repeat = G.g === Chess && G.keys.filter(x => x === G.keys.at(-1)).length >= 3;
+  if (res !== null || repeat) return finish(res ?? -1, repeat && res === null ? 'Repetition' : res === -1 ? '' : G.g === Chess ? 'Checkmate' : '');
   draw();
-  if (!G.room && !G.local && !G.over && G.s.t === 1)
-    timer = setTimeout(() => { if (id === gen) commit(bestMove(G.g, G.s, G.g.depth[G.ai])); }, 350);
+  botMove();
+}
+function botMove() {
+  const id = gen;
+  if (G.room || G.local || G.over || G.s.t === G.side) return;
+  const turn = G.s;
+  timer = setTimeout(() => {
+    if (id !== gen || G.over || G.s !== turn) return;
+    const think = G.base ? Math.max(150, Math.min(1500, remaining(G.s.t) / 30)) : 1500;
+    commit(bestMove(G.g, G.s, G.g.depth[G.ai], think));
+  }, 450);
+}
+function undo() {
+  if (G.room || G.over || !G.past.length) return;
+  clearTimeout(timer);
+  let p;
+  do {
+    p = G.past.pop(); G.log.pop(); G.keys.pop(); G.s = p.s; G.last = p.last; G.left = p.left;
+  } while (!G.local && G.s.t !== G.side && G.past.length);
+  G.turnStart = now(); G.sel = -1; G.hint = null; draw(); botMove();
+}
+function finish(winner, why) {
+  if (G.over) return;
+  if (G.base) G.left[G.s.t] = Math.max(0, remaining(G.s.t));
+  G.over = true; G.sel = -1;
+  const head = winner === -1 ? 'Draw' : G.local ? `${(G.k === 'chess' ? ['White', 'Black'] : ['Player 1', 'Player 2'])[winner]} wins` : winner === G.side ? 'You win!' : 'You lose';
+  G.result = why ? `${head} · ${why}` : head;
+  if (!G.local) report(winner === G.side);
+  document.querySelectorAll('.modal').forEach(x => x.remove());
+  draw();
+  [523, 659, winner === G.side || G.local ? 784 : 392].forEach((f, i) => setTimeout(() => beep(f, .15), i * 120));
+  const m = modal('<h2></h2><div class="mute"></div><button class="primary">Play again</button><button>Change settings</button><button>Look at the board</button>');
+  m.querySelector('h2').textContent = head; m.querySelector('.mute').textContent = why;
+  const [again, change, look] = m.querySelectorAll('button'), old = {...G};
+  again.onclick = () => old.room ? lobby(old.k, 'quick', old.base, old.inc) : play(old.k, {ai: old.ai, side: old.side, local: old.local, base: old.base, inc: old.inc});
+  change.onclick = () => setup(old.k); look.onclick = () => m.parentNode.remove();
 }
 async function hint() {
   if (!myTurn() || G.hint || G.asking) return;
@@ -506,106 +668,68 @@ async function hint() {
   const paid = !G.hints || await spend('hint');
   if (id !== gen) return;
   G.asking = false;
-  if (!paid || G.s !== turn) return;
+  if (!paid || G.s !== turn || G.over) return;
   G.hints++;
-  G.hint = bestMove(G.g, G.s, Math.max(...G.g.depth));
+  G.hint = bestMove(G.g, G.s, Math.max(...G.g.depth), G.base ? 700 : 1500);
   G.sel = G.hint.from ?? -1;
   draw();
+  $('#status').textContent = `Best move is marked · next hint costs 1 diamond`;
 }
 
-/* ---------- Find the Impostor: 4 words belong together, 1 does not */
-const GROUPS = [
-  'Apple Banana Mango Pear Peach Cherry', 'Tiger Lion Wolf Bear Fox Leopard', 'Guitar Violin Piano Drum Flute Harp',
-  'Mars Venus Jupiter Saturn Neptune Mercury', 'Python Java Rust Swift Kotlin Ruby', 'Football Tennis Boxing Judo Golf Rugby',
-  'Samarkand Bukhara Khiva Tashkent Namangan Andijan', 'Oak Pine Birch Maple Willow Cedar', 'Gold Silver Iron Copper Zinc Tin',
-  'Doctor Pilot Chef Teacher Lawyer Farmer', 'Red Blue Green Yellow Purple Orange', 'Nile Amazon Danube Volga Thames Ganges',
-  'Plov Lagman Somsa Manti Shashlik Norin', 'Hammer Saw Drill Wrench Chisel Pliers', 'Eagle Parrot Owl Swan Falcon Pigeon',
-  'Shark Salmon Tuna Carp Trout Cod', 'Chair Table Sofa Bed Desk Shelf', 'Rain Snow Fog Hail Storm Wind',
-  'Triangle Square Circle Hexagon Oval Rhombus', 'Bus Train Tram Metro Taxi Ferry'].map(s => s.split(' '));
-const ROUNDS = 8;
-
-function odd(opt) {
-  const id = gen;
-  let seed = opt.seed ?? Math.random() * 1e6 | 0;
-  const rand = n => (seed = (seed * 9301 + 49297) % 233280) / 233280 * n | 0;
-  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const qs = [...Array(ROUNDS)].map(() => {
-    const [a, b] = shuffle([...GROUPS.keys()]), bad = shuffle([...GROUPS[b]])[0];
-    return {bad, words: shuffle([...shuffle([...GROUPS[a]]).slice(0, 4), bad])};
+/* ---------- other pages */
+function page(title) { screen('<div id="list"></div>', true); header(title, home); nav(); return $('#list'); }
+function line(title, sub, button, fn) {
+  const d = el('<div class="card row"><div class="grow"><b></b><div class="mute"></div></div></div>');
+  d.querySelector('b').textContent = title; d.querySelector('.mute').textContent = sub;
+  if (button) { const b = btn(button, fn, 'chip'); b.disabled = !fn; d.append(b); }
+  return d;
+}
+function tasks() {
+  stop(); const list = page('Daily tasks');
+  (me.tasks || []).forEach((t, i) => {
+    const ready = !t.done && t.have >= t.need;
+    list.append(line(t.title, `${t.need ? `${t.have}/${t.need} · ` : ''}${t.reward}$ coins`, t.done ? 'Done' : 'Claim',
+      ready ? async () => { setMe(await api('claim', {task: i})); tasks(); } : null));
   });
-  G = {...opt, n: 0, score: 0, bot: 0, hints: 0, over: false};
-  let theirs = null;
-  if (opt.room) timer = setInterval(async () => {
-    const v = await api('poll', {room: opt.room});
-    if (id !== gen || v.error) return;
-    const x = v.moves.find(m => m.p !== opt.me);
-    if (x) theirs = x.m; else if (v.closed) theirs = -1;
-    if (theirs !== null && G.n >= ROUNDS) finish();
-  }, 1500);
-  function finish() {
-    G.over = true; clearInterval(timer);
-    const other = opt.room ? theirs : G.bot;
-    report(other === -1 || G.score > other);
-    const text = other === -1 ? 'Opponent left. You win!' : G.score > other ? '🏆 You win!' : G.score < other ? '💀 You lose' : '🤝 Draw';
-    screen(`<div id="status"><h2>${text}</h2>You ${G.score}${other === -1 ? '' : ' : ' + other}</div>`);
-  }
-  async function next() {
-    if (id !== gen) return;
-    if (G.n >= ROUNDS) {
-      if (!opt.room) return finish();
-      screen(`<div id="status">You scored ${G.score}. Waiting for opponent…</div>`);
-      await api('move', {room: opt.room, move: G.score});
-      if (id === gen && theirs !== null) finish();
-      return;
-    }
-    const q = qs[G.n], t0 = Date.now();
-    screen(`<div id="status">Round ${G.n + 1}/${ROUNDS} · Score ${G.score}${opt.room ? '' : ' · Bot ' + G.bot}</div>
-      <h3>Which word is the impostor?</h3><div class="grid" id="w"></div><div class="grid"><button id="hint" class="wide"></button></div>`);
-    let done = false;
-    const buttons = q.words.map(w => btn(w, function () {
-      if (done) return; done = true;
-      if (w === q.bad) G.score += 1 + (Date.now() - t0 < 5000 ? 1 : 0);
-      if (!opt.room && Math.random() < [.45, .65, .85][opt.ai]) G.bot += 1 + (Math.random() < .5 ? 1 : 0);
-      this.textContent = (w === q.bad ? '✅ ' : '❌ ') + w;
-      buttons[q.words.indexOf(q.bad)].classList.add('on');
-      G.n++; setTimeout(next, 900);
-    }));
-    $('#w').append(...buttons);
-    const h = $('#hint'); let used = false;
-    h.textContent = G.hints ? '💡 Hint (💎1)' : '💡 Hint (free)';
-    h.onclick = async () => {
-      if (used || done) return; used = true;
-      if (G.hints && !await spend('hint')) return;
-      G.hints++;
-      buttons.filter((_, i) => q.words[i] !== q.bad).slice(0, 2).forEach(b => b.style.opacity = .25);
-    };
-  }
-  next();
 }
-
+async function rating() {
+  stop(); const list = page('Rating'), id = gen, r = await api('top');
+  if (id !== gen) return;
+  if (!r.top || !r.top.length) return list.append(line('No games yet', 'Play one to get on the board'));
+  r.top.forEach((p, i) => list.append(line(`${i + 1}. ${p.name}`, `${p.xp} XP · ${p.wins} wins`)));
+}
+function shop() {
+  stop(); const list = page('Shop');
+  for (const [id, label, cost] of [['', 'Silver board', 0], ['gold', 'Wood board', 10], ['neon', 'Midnight board', 15]]) {
+    const owned = !id || (me.themes || []).includes('theme_' + id), used = document.body.className === id;
+    list.append(line(label, owned ? 'Owned' : `${cost} diamonds`, used ? 'In use' : owned ? 'Use' : 'Buy', used ? null : async () => {
+      if (!owned && !await spend('theme_' + id)) return;
+      document.body.className = id; store.set('theme', id); shop();
+    }));
+  }
+  list.append(btn('Buy diamonds', buy, 'primary'));
+}
 function buy() {
-  const list = page('💎 Buy diamonds');
-  (me.packs || []).forEach((p, i) => list.append(line(`💎 ${p.d}`, `⭐ ${p.s}`, async () => {
+  stop(); const list = page('Diamonds');
+  (me.packs || []).forEach((p, i) => list.append(line(`${p.d} diamonds`, 'Paid with Telegram Stars', `${p.s} ⭐`, async () => {
     const r = await api('buy', {pack: i});
     if (r.error) return toast('Payment unavailable');
     tg.openInvoice(r.link, status => { if (status === 'paid') setTimeout(refresh, 2000); });
   })));
-  list.append(line('Virtual items, no cash value. Terms: /terms'));
+  list.append(line('Virtual items', 'No cash value. Terms: /terms in the bot'));
 }
-$('#back').onclick = menu;
-$('#gems').onclick = buy;
-try { document.body.className = localStorage.theme || ''; } catch {}
-menu();
+document.body.className = store.get('theme', '');
+home();
 refresh().then(async () => {
-  const code = new URLSearchParams(location.search).get('join');
+  const code = new URLSearchParams(location.search).get('join') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '').replace(/^join_/, '');
   if (code) {
     const v = await api('join', {room: code});
-    if (!v.error) return play(v.game, {room: v.room, me: v.me, seed: v.seed, opponent: v.opponent});
+    if (!v.error) return online(v);
     toast('That invite has expired');
   }
-  if (!G && $('#go')) menu();
+  if (!G && $('#g')) home();
 });
-setInterval(() => { if ($('#go')) refresh().then(() => { if ($('#go')) menu(); }); }, 45000);
+setInterval(() => { if ($('#g')) refresh().then(() => { if ($('#g')) home(); }); }, 45000);
 </script>
 </body>
 </html>
