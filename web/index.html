@@ -9,35 +9,47 @@
 :root{--bg:#0d0f14;--card:#171b23;--card2:#202632;--line:#2a3140;--ink:#f2f4f8;--mute:#8b94a7;--gold:#e8b64c;--l:#e9edf2;--d:#7b8aa3}
 body.gold{--l:#f0dfba;--d:#a87c4f}
 body.neon{--l:#8fa4c4;--d:#2b3a5c;--gold:#35e0c2}
+body.forest{--l:#e7eccf;--d:#668a4e}
+body.rose{--l:#fbe3e8;--d:#b8627a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1a2030,var(--bg));background-attachment:fixed;color:var(--ink);font:15px/1.35 Inter,system-ui,Roboto,sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#1a2030,var(--bg));background-attachment:fixed;color:var(--ink);font:15px/1.35 Inter,system-ui,Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
 main{max-width:460px;margin:auto;padding:12px 14px 90px}
-button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 12px}
-button{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}button:disabled{opacity:.4}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 12px}
+button{cursor:pointer;font-weight:600;transition:transform .1s}button:active{transform:scale(.95)}button:disabled{opacity:.4}
+select{padding:6px;border-radius:20px}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.mute{color:var(--mute);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.mute{color:var(--mute);font-size:13px}.center{text-align:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.enter .card,.enter .game{animation:up .35s ease-out backwards}.enter .game:nth-child(2){animation-delay:.05s}.enter .game:nth-child(3){animation-delay:.1s}.enter .game:nth-child(4){animation-delay:.15s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
 .ava{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#3b4866,#222a3d);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex:none}
+.frame_silver{box-shadow:0 0 0 2px #dfe6f2,0 0 8px #cfd6e488}
+.frame_gold{box-shadow:0 0 0 3px #f4c95d,0 0 12px #f4c95daa}
+.frame_fire{box-shadow:0 0 0 3px #ff7a2f;animation:fire .8s infinite alternate}@keyframes fire{from{box-shadow:0 0 0 3px #ff7a2f,0 0 6px #ff3b1f}to{box-shadow:0 0 0 3px #ffc23b,0 -4px 16px #ff5a1f}}
+.prem{color:var(--gold)}.prem::after{content:" ★"}
 .bar{height:5px;background:#0006;border-radius:3px;margin-top:6px}.bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
-.chip{display:flex;align-items:center;gap:6px;border-radius:20px;padding:8px 12px}
+.chip{display:flex;align-items:center;gap:6px;border-radius:20px;padding:8px 12px;flex:none}
 .gems svg{stroke:#6fd6ff}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.game{padding:0;overflow:hidden;text-align:left;border-radius:18px}
-.game .art{aspect-ratio:16/11;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
-.game .art>div{background:var(--l);display:flex;align-items:center;justify-content:center;padding:2px;min-height:0;min-width:0}.game .art>div.dk{background:var(--d)}
-.game .art svg{width:90%;height:90%}
+.game{padding:0;overflow:hidden;text-align:start;border-radius:18px}
+.game .art{direction:ltr;aspect-ratio:16/11;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.game .art>div,.mini>div{background:var(--l);display:flex;align-items:center;justify-content:center;padding:2px;min-height:0;min-width:0}.game .art>div.dk,.mini>div.dk{background:var(--d)}
+.game .art svg,.mini svg{width:90%;height:90%}
 .game span{display:block;padding:10px 12px;font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#35d07f;margin-inline-end:6px;animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.25}}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#12151cf2;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;background:none;border:0;color:var(--mute);font-size:11px;padding:6px}nav button svg{display:block;margin:0 auto 3px}nav button.on{color:var(--gold)}
 h2{margin:6px 0 4px;font-size:20px}h3{margin:14px 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{flex:1;min-width:62px;padding:10px 6px}
 button.on{border-color:var(--gold);background:var(--card2);color:var(--gold)}
 .primary{width:100%;padding:15px;font-size:17px;background:linear-gradient(#f4ca6a,#dda233);border:0;color:#2a1d02;margin-top:14px}
-.player{padding:6px 0}.player .ava{width:36px;height:36px;font-size:16px;border-radius:10px}
+.player{padding:6px;margin:2px -6px;border-radius:14px;position:relative}.player.turn{background:#ffffff0d;box-shadow:inset 0 0 0 1px var(--gold)}
+.player .ava{width:36px;height:36px;font-size:16px;border-radius:10px}
 .clock{font:700 22px ui-monospace,monospace;background:var(--card);border-radius:10px;padding:6px 12px;border:1px solid var(--line)}
-.clock.run{background:var(--ink);color:#111}.clock.low{background:#e0484d;color:#fff}
+.clock.run{background:var(--ink);color:#111}.clock.low{background:#e0484d;color:#fff;animation:blink 1s infinite}
 .taken{height:18px;display:flex}.taken svg,.taken .disc{width:16px;height:16px;margin-right:-4px}
-#board{display:grid;width:100%;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px #0008;touch-action:manipulation}
+#board{direction:ltr;display:grid;width:100%;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px #0008;touch-action:manipulation}
+#board.shake{animation:shake .3s}@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .c{position:relative;display:flex;align-items:center;justify-content:center;background:var(--l);aspect-ratio:1;min-width:0;min-height:0;cursor:pointer}
 .c.dk{background:var(--d)}
 .c.last::before{content:"";position:absolute;inset:0;background:#f5d0424d}
@@ -52,17 +64,24 @@ button.on{border-color:var(--gold);background:var(--card2);color:var(--gold)}
 .disc svg{width:60%;height:60%;fill:#f4c95d}
 .p0{background:#e4484e}.p1{background:#242a35}.p2{background:#f4c430}
 #board.four{background:#2457c5;padding:6px;gap:5px}
-#board.four .c{background:#0e1a3a;border-radius:50%}#board.four .disc{width:100%;height:100%}
+#board.four .c{background:#0e1a3a;border-radius:50%}#board.four .c.last::before,#board.four .c.hint{border-radius:50%}#board.four .disc{width:100%;height:100%}
 #board.xo{gap:8px;background:none;box-shadow:none}#board.xo .c{background:var(--card2);border-radius:14px}
-.drop{animation:drop .25s ease-in}@keyframes drop{from{transform:translateY(-220%)}}
-.pop{animation:pop .2s}@keyframes pop{from{transform:scale(.6)}}
-#moves{display:flex;gap:10px;overflow-x:auto;white-space:nowrap;padding:8px 2px;font:13px ui-monospace,monospace;color:var(--mute);min-height:34px}
-.tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.tools button{font-size:11px;padding:8px 2px}.tools svg{display:block;margin:0 auto 3px}
+.drop{animation:drop .3s cubic-bezier(.5,0,.8,1.4)}@keyframes drop{from{transform:translateY(-220%)}}
+.pop{animation:pop .25s}@keyframes pop{from{transform:scale(1.5)}}
+#moves{direction:ltr;display:flex;gap:10px;overflow-x:auto;white-space:nowrap;padding:8px 2px;font:13px ui-monospace,monospace;color:var(--mute);min-height:34px}
+.tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:6px}.tools button{font-size:11px;padding:8px 2px;overflow:hidden}.tools svg,.tools em{display:block;margin:0 auto 3px;font-style:normal;height:22px;font-size:18px}
+.tray{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.tray button{font-size:24px;padding:6px 9px}
+.msgs{max-height:150px;overflow-y:auto;margin-bottom:8px}.msgs p{margin:4px 0;padding:6px 10px;border-radius:12px;background:var(--card2);width:fit-content;max-width:85%;overflow-wrap:anywhere;unicode-bidi:plaintext}.msgs p.mine{margin-inline-start:auto;background:#31507e}
+.float{position:fixed;font-size:54px;z-index:20;pointer-events:none;animation:float 1.8s ease-out forwards}@keyframes float{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:translateY(-110px) rotate(12deg)}}
+.bit{position:fixed;top:-20px;z-index:20;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 .modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
-.modal>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:320px;text-align:center}
+.modal>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:320px;text-align:center;animation:up .3s}
 .modal button{width:100%;margin-top:8px}.promo{display:flex;gap:8px}.promo button{background:var(--l);padding:6px}.promo svg{width:100%}
-input{width:100%;text-transform:uppercase;text-align:center;letter-spacing:4px}
+#code{width:100%;text-transform:uppercase;text-align:center;letter-spacing:4px}
 .code{font-size:34px;font-weight:800;letter-spacing:8px;color:var(--gold)}
+.spin{width:44px;height:44px;margin:10px auto;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.pv{width:74px;height:64px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#0005;font-size:24px;overflow:hidden;text-align:center}
+.mini{direction:ltr;display:grid;grid-template-columns:repeat(2,28px);grid-template-rows:repeat(2,28px);border-radius:6px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -72,8 +91,62 @@ input{width:100%;text-transform:uppercase;text-align:center;letter-spacing:4px}
 const tg = window.Telegram && Telegram.WebApp; tg && (tg.ready(), tg.expand());
 const $ = s => document.querySelector(s), view = $('#view');
 const rnd = a => a[Math.random() * a.length | 0];
-let me = {diamonds: 0, themes: [], packs: []}, G = null, timer = null, clockTimer = null, gen = 0, tab = 'play';
+let me = {diamonds: 0, coins: 0, shop: [], packs: [], tasks: [], lobby: [], live: []}, G = null, timer = null, clockTimer = null, gen = 0, tab = 'play';
 const store = {get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }};
+
+/* ---------- languages: English key -> [uz, ru, zh, tr, ar] */
+const LANGS = [['en', 'English'], ['uz', 'O‘zbek'], ['ru', 'Русский'], ['zh', '中文'], ['tr', 'Türkçe'], ['ar', 'العربية']];
+const DICT = {
+  'Play': ['O‘yin', 'Играть', '游戏', 'Oyna', 'العب'], 'Tasks': ['Vazifalar', 'Задания', '任务', 'Görevler', 'المهام'],
+  'Rating': ['Reyting', 'Рейтинг', '排行', 'Sıralama', 'الترتيب'], 'Shop': ['Do‘kon', 'Магазин', '商店', 'Mağaza', 'المتجر'],
+  'Chess': ['Shaxmat', 'Шахматы', '国际象棋', 'Satranç', 'الشطرنج'], 'Checkers': ['Shashka', 'Шашки', '跳棋', 'Dama', 'الداما'],
+  'Four in a Row': ['To‘rttasi bir qatorda', 'Четыре в ряд', '四子棋', 'Dörtlü Sıra', 'أربعة في صف'], 'Tic-Tac-Toe': ['X va O', 'Крестики-нолики', '井字棋', 'XOX', 'إكس أو'],
+  'Level': ['Daraja', 'Уровень', '等级', 'Seviye', 'المستوى'], 'online': ['onlayn', 'в сети', '在线', 'çevrimiçi', 'متصل'],
+  'Choose a game': ['O‘yin tanlang', 'Выберите игру', '选择游戏', 'Oyun seç', 'اختر لعبة'], 'Join a friend by code': ['Do‘stga kod bilan qo‘shilish', 'Войти по коду друга', '输入好友房间码', 'Arkadaşa kodla katıl', 'انضم لصديق بالرمز'],
+  'Open games': ['Ochiq o‘yinlar', 'Открытые игры', '等待中的房间', 'Açık oyunlar', 'ألعاب مفتوحة'], 'Live now': ['Hozir o‘ynalmoqda', 'Сейчас играют', '正在对局', 'Şu an oynanıyor', 'مباشر الآن'],
+  'Nobody is waiting. Start one!': ['Hech kim kutmayapti. Boshlang!', 'Никто не ждёт. Начните!', '暂无房间，快来开一局！', 'Bekleyen yok. Başlat!', 'لا أحد ينتظر. ابدأ!'],
+  'Join': ['Qo‘shilish', 'Войти', '加入', 'Katıl', 'انضم'], 'Join by code': ['Kod bilan kirish', 'Вход по коду', '房间码加入', 'Kodla katıl', 'الدخول بالرمز'],
+  'Opponent': ['Raqib', 'Соперник', '对手', 'Rakip', 'الخصم'], 'Bot': ['Bot', 'Бот', '电脑', 'Bot', 'بوت'], 'Online': ['Onlayn', 'Онлайн', '在线匹配', 'Çevrimiçi', 'أونلاين'], 'Friend': ['Do‘st', 'Друг', '好友', 'Arkadaş', 'صديق'], 'Two players': ['Ikki o‘yinchi', 'Два игрока', '双人', 'İki oyuncu', 'لاعبان'],
+  'Difficulty': ['Qiyinlik', 'Сложность', '难度', 'Zorluk', 'الصعوبة'], 'Easy': ['Oson', 'Легко', '简单', 'Kolay', 'سهل'], 'Medium': ['O‘rta', 'Средне', '中等', 'Orta', 'متوسط'], 'Hard': ['Qiyin', 'Сложно', '困难', 'Zor', 'صعب'],
+  'You play': ['Siz', 'Вы играете', '执子', 'Tarafın', 'تلعب'], 'White': ['Oq', 'Белые', '白方', 'Beyaz', 'الأبيض'], 'Black': ['Qora', 'Чёрные', '黑方', 'Siyah', 'الأسود'], 'First': ['Birinchi', 'Первым', '先手', 'İlk', 'أولاً'], 'Second': ['Ikkinchi', 'Вторым', '后手', 'İkinci', 'ثانياً'], 'Random': ['Tasodifiy', 'Случайно', '随机', 'Rastgele', 'عشوائي'],
+  'Time control': ['Vaqt', 'Контроль времени', '用时', 'Süre', 'الوقت'], 'No limit': ['Cheksiz', 'Без лимита', '不限时', 'Sınırsız', 'بلا حد'], 'Start game': ['O‘yinni boshlash', 'Начать игру', '开始', 'Başlat', 'ابدأ اللعبة'],
+  'Wager': ['Tikish', 'Ставка', '下注', 'Bahis', 'الرهان'], 'Free': ['Tekin', 'Без ставки', '免费', 'Ücretsiz', 'مجاني'], 'Win': ['Yutsangiz', 'Победа', '赢得', 'Kazanırsan', 'الفوز'], 'Lose': ['Yutqazsangiz', 'Поражение', '输后返还', 'Kaybedersen', 'الخسارة'],
+  'Not enough coins': ['Tanga yetarli emas', 'Не хватает монет', '金币不足', 'Yeterli jeton yok', 'العملات لا تكفي'], 'Not enough diamonds': ['Olmos yetarli emas', 'Не хватает алмазов', '钻石不足', 'Yeterli elmas yok', 'الماس لا يكفي'],
+  'Room not found': ['Xona topilmadi', 'Комната не найдена', '房间不存在', 'Oda bulunamadı', 'الغرفة غير موجودة'], 'Could not connect. Open this from Telegram.': ['Ulanib bo‘lmadi. Telegramdan oching.', 'Нет связи. Откройте из Telegram.', '连接失败，请从 Telegram 打开', 'Bağlanılamadı. Telegram’dan aç.', 'تعذر الاتصال. افتحه من تيليجرام.'],
+  'Room code': ['Xona kodi', 'Код комнаты', '房间码', 'Oda kodu', 'رمز الغرفة'], 'Waiting for your friend…': ['Do‘stingiz kutilmoqda…', 'Ждём друга…', '等待好友…', 'Arkadaşın bekleniyor…', 'بانتظار صديقك…'], 'Looking for an opponent…': ['Raqib qidirilmoqda…', 'Ищем соперника…', '匹配中…', 'Rakip aranıyor…', 'نبحث عن خصم…'],
+  'Send invite': ['Taklif yuborish', 'Пригласить', '发送邀请', 'Davet gönder', 'أرسل دعوة'], 'Play with me!': ['Men bilan o‘ynang!', 'Сыграй со мной!', '来和我下一局！', 'Benimle oyna!', 'العب معي!'],
+  'Hint': ['Maslahat', 'Подсказка', '提示', 'İpucu', 'تلميح'], 'Undo': ['Qaytarish', 'Отмена', '悔棋', 'Geri al', 'تراجع'], 'Flip': ['Aylantirish', 'Поворот', '翻转', 'Çevir', 'اقلب'], 'Sound': ['Ovoz', 'Звук', '声音', 'Ses', 'الصوت'], 'Resign': ['Taslim', 'Сдаться', '认输', 'Pes et', 'استسلم'],
+  'React': ['Reaksiya', 'Реакции', '表情', 'Tepki', 'تفاعل'], 'Chat': ['Chat', 'Чат', '聊天', 'Sohbet', 'دردشة'], 'Voice': ['Ovozli', 'Голос', '语音', 'Sesli', 'صوت'], 'End call': ['Tugatish', 'Завершить', '挂断', 'Kapat', 'إنهاء'],
+  'Lock reactions': ['Reaksiyalarni qulflash', 'Заблокировать реакции', '屏蔽表情', 'Tepkileri kilitle', 'اقفل التفاعلات'], 'Unlock reactions?': ['Reaksiyalarni ochasizmi?', 'Разблокировать реакции?', '开启表情？', 'Tepkiler açılsın mı?', 'فتح التفاعلات؟'],
+  'Request sent': ['So‘rov yuborildi', 'Запрос отправлен', '请求已发送', 'İstek gönderildi', 'تم إرسال الطلب'], 'No requests left for this match': ['Bu o‘yinda so‘rov qolmadi', 'Запросы на эту партию закончились', '本局请求次数已用完', 'Bu maçta istek hakkın kalmadı', 'انتهت طلباتك لهذه المباراة'],
+  'wants to chat': ['chatlashmoqchi', 'хочет переписываться', '想和你聊天', 'sohbet etmek istiyor', 'يريد الدردشة'], 'wants a voice call': ['ovozli suhbat so‘rayapti', 'хочет поговорить голосом', '想和你语音', 'sesli konuşmak istiyor', 'يريد مكالمة صوتية'],
+  'Accept': ['Qabul', 'Принять', '接受', 'Kabul', 'قبول'], 'Decline': ['Rad etish', 'Отклонить', '拒绝', 'Reddet', 'رفض'], 'Declined': ['Rad etildi', 'Отклонено', '对方拒绝', 'Reddedildi', 'تم الرفض'], 'Message': ['Xabar', 'Сообщение', '消息', 'Mesaj', 'رسالة'], 'Send': ['Yuborish', 'Отпр.', '发送', 'Gönder', 'إرسال'],
+  'Message blocked': ['Xabar bloklandi', 'Сообщение заблокировано', '消息被屏蔽', 'Mesaj engellendi', 'تم حجب الرسالة'], 'Microphone is not available': ['Mikrofon ishlamayapti', 'Микрофон недоступен', '无法使用麦克风', 'Mikrofon kullanılamıyor', 'الميكروفون غير متاح'], 'Tap to hear': ['Eshitish uchun bosing', 'Нажмите, чтобы слышать', '点击收听', 'Duymak için dokun', 'اضغط للاستماع'],
+  'Your move': ['Sizning yurishingiz', 'Ваш ход', '该你了', 'Sıra sende', 'دورك'], 'Waiting…': ['Kutilmoqda…', 'Ждём…', '等待中…', 'Bekleniyor…', 'بانتظار…'], 'Check!': ['Shoh!', 'Шах!', '将军！', 'Şah!', 'كش ملك!'], 'to move': ['yuradi', 'ходит', '走棋', 'oynar', 'يلعب'],
+  'Draw': ['Durang', 'Ничья', '平局', 'Berabere', 'تعادل'], 'You win!': ['Yutdingiz!', 'Вы победили!', '你赢了！', 'Kazandın!', 'فزت!'], 'You lose': ['Yutqazdingiz', 'Вы проиграли', '你输了', 'Kaybettin', 'خسرت'], 'wins': ['yutdi', 'побеждает', '获胜', 'kazandı', 'يفوز'], 'Game cancelled': ['O‘yin bekor qilindi', 'Игра отменена', '对局取消', 'Oyun iptal', 'أُلغيت اللعبة'],
+  'Checkmate': ['Mot', 'Мат', '将死', 'Mat', 'كش مات'], 'Repetition': ['Takrorlanish', 'Повторение', '重复局面', 'Tekrar', 'تكرار'], 'Time is up': ['Vaqt tugadi', 'Время вышло', '超时', 'Süre doldu', 'انتهى الوقت'], 'Resignation': ['Taslim bo‘lish', 'Сдача', '认输', 'Pes etme', 'استسلام'], 'Opponent left the game': ['Raqib chiqib ketdi', 'Соперник вышел', '对手离开', 'Rakip ayrıldı', 'غادر الخصم'],
+  'Play again': ['Yana o‘ynash', 'Ещё раз', '再来一局', 'Tekrar oyna', 'العب مجدداً'], 'Change settings': ['Sozlamalar', 'Настройки', '更改设置', 'Ayarlar', 'الإعدادات'], 'Look at the board': ['Doskani ko‘rish', 'Посмотреть доску', '查看棋盘', 'Tahtaya bak', 'انظر للرقعة'],
+  'Leave this game?': ['O‘yindan chiqasizmi?', 'Выйти из игры?', '退出本局？', 'Oyundan çıkılsın mı?', 'مغادرة اللعبة؟'], 'Leave': ['Chiqish', 'Выйти', '退出', 'Çık', 'غادر'], 'Keep playing': ['Davom etish', 'Играть дальше', '继续', 'Devam et', 'تابع'], 'Resign this game?': ['Taslim bo‘lasizmi?', 'Сдаться?', '确定认输？', 'Pes edilsin mi?', 'هل تستسلم؟'], 'Cancel': ['Bekor qilish', 'Отмена', '取消', 'Vazgeç', 'إلغاء'],
+  'Promote to': ['Aylantirish', 'Превратить в', '升变为', 'Terfi', 'رقِّ إلى'], 'Best move is marked': ['Eng yaxshi yurish belgilandi', 'Лучший ход отмечен', '已标出最佳着法', 'En iyi hamle işaretlendi', 'تم تحديد أفضل نقلة'], 'Move not sent, try again': ['Yurish yuborilmadi', 'Ход не отправлен, повторите', '发送失败，请重试', 'Hamle gönderilemedi', 'لم تُرسل النقلة'],
+  'Daily tasks': ['Kunlik vazifalar', 'Ежедневные задания', '每日任务', 'Günlük görevler', 'المهام اليومية'], 'Daily gift': ['Kunlik sovg‘a', 'Подарок дня', '每日礼物', 'Günlük hediye', 'هدية اليوم'], 'Play 3 games': ['3 ta o‘yin o‘ynang', 'Сыграйте 3 партии', '玩 3 局', '3 oyun oyna', 'العب 3 مباريات'], 'Win 1 game': ['1 marta yuting', 'Выиграйте 1 раз', '赢 1 局', '1 oyun kazan', 'اربح مباراة'], 'Win 3 games': ['3 marta yuting', 'Выиграйте 3 раза', '赢 3 局', '3 oyun kazan', 'اربح 3 مباريات'],
+  'Claim': ['Olish', 'Забрать', '领取', 'Al', 'استلم'], 'Done': ['Olindi', 'Получено', '已领', 'Alındı', 'تم'], 'days in a row': ['kun ketma-ket', 'дней подряд', '天连续', 'gün üst üste', 'أيام متتالية'],
+  'Weekly season': ['Haftalik mavsum', 'Недельный сезон', '每周赛季', 'Haftalık sezon', 'الموسم الأسبوعي'], 'days left': ['kun qoldi', 'дн. осталось', '天后结束', 'gün kaldı', 'أيام متبقية'], 'points': ['ochko', 'очков', '分', 'puan', 'نقاط'],
+  'Online win +3, draw +1, once per opponent a day. Need 9+ points.': ['Onlayn g‘alaba +3, durang +1, har raqib bilan kuniga bir marta. Kamida 9 ochko.', 'Онлайн-победа +3, ничья +1, раз в день с соперником. Нужно 9+ очков.', '在线胜 +3，平 +1，同一对手每天计一次。需 9 分以上。', 'Çevrimiçi galibiyet +3, beraberlik +1, rakip başına günde bir. 9+ puan gerekir.', 'الفوز أونلاين +3 والتعادل +1، مرة يومياً لكل خصم. تحتاج 9 نقاط فأكثر.'],
+  'Last winners': ['O‘tgan g‘oliblar', 'Прошлые победители', '上届赢家', 'Son kazananlar', 'الفائزون السابقون'], 'Top players': ['Eng yaxshilar', 'Лучшие игроки', '玩家榜', 'En iyiler', 'أفضل اللاعبين'], 'No games yet': ['Hali o‘yin yo‘q', 'Пока нет игр', '暂无对局', 'Henüz oyun yok', 'لا مباريات بعد'],
+  'Boards': ['Doskalar', 'Доски', '棋盘', 'Tahtalar', 'الرقع'], 'Frames': ['Ramkalar', 'Рамки', '头像框', 'Çerçeveler', 'الإطارات'], 'Perks': ['Imkoniyatlar', 'Бонусы', '特权', 'Ayrıcalıklar', 'المزايا'], 'Win effects': ['G‘alaba effektlari', 'Эффекты победы', '胜利特效', 'Zafer efektleri', 'تأثيرات الفوز'],
+  'Silver board': ['Kumush doska', 'Серебряная доска', '银色棋盘', 'Gümüş tahta', 'رقعة فضية'], 'Wood board': ['Yog‘och doska', 'Деревянная доска', '木质棋盘', 'Ahşap tahta', 'رقعة خشبية'], 'Midnight board': ['Tungi doska', 'Ночная доска', '午夜棋盘', 'Gece tahtası', 'رقعة منتصف الليل'], 'Forest board': ['O‘rmon doskasi', 'Лесная доска', '森林棋盘', 'Orman tahtası', 'رقعة الغابة'], 'Rose board': ['Atirgul doskasi', 'Розовая доска', '玫瑰棋盘', 'Gül tahtası', 'رقعة وردية'],
+  'Silver frame': ['Kumush ramka', 'Серебряная рамка', '银框', 'Gümüş çerçeve', 'إطار فضي'], 'Gold frame': ['Oltin ramka', 'Золотая рамка', '金框', 'Altın çerçeve', 'إطار ذهبي'], 'Fire frame': ['Olov ramka', 'Огненная рамка', '火焰框', 'Ateş çerçeve', 'إطار ناري'],
+  'Premium badge': ['Premium belgisi', 'Премиум-значок', '高级徽章', 'Premium rozet', 'شارة بريميوم'], 'Gold name with a star everywhere': ['Ismingiz oltin rangda, yulduz bilan', 'Золотое имя со звездой везде', '金色名字加星标', 'Her yerde yıldızlı altın isim', 'اسم ذهبي بنجمة في كل مكان'],
+  'Mentor': ['Ustoz', 'Наставник', '导师', 'Akıl hocası', 'المرشد'], '5 free hints in every game': ['Har o‘yinda 5 ta tekin maslahat', '5 бесплатных подсказок в каждой игре', '每局 5 次免费提示', 'Her oyunda 5 ücretsiz ipucu', '5 تلميحات مجانية كل مباراة'],
+  'Emoji pack': ['Emoji to‘plami', 'Набор эмодзи', '表情包', 'Emoji paketi', 'حزمة إيموجي'], 'Star shower': ['Yulduz yomg‘iri', 'Звездопад', '星星雨', 'Yıldız yağmuru', 'مطر النجوم'], 'Diamond rain': ['Olmos yomg‘iri', 'Алмазный дождь', '钻石雨', 'Elmas yağmuru', 'مطر الماس'],
+  'Owned': ['Sizniki', 'Куплено', '已拥有', 'Sahipsin', 'مملوك'], 'Buy': ['Olish', 'Купить', '购买', 'Satın al', 'شراء'], 'Use': ['Tanlash', 'Выбрать', '使用', 'Kullan', 'استخدم'], 'In use': ['Tanlangan', 'Выбрано', '使用中', 'Kullanımda', 'قيد الاستخدام'], 'Remove': ['Olib tashlash', 'Снять', '卸下', 'Çıkar', 'إزالة'],
+  'coins': ['tanga', 'монет', '金币', 'jeton', 'عملة'], 'diamonds': ['olmos', 'алмазов', '钻石', 'elmas', 'ماسة'], 'Buy diamonds': ['Olmos sotib olish', 'Купить алмазы', '购买钻石', 'Elmas al', 'اشترِ الماس'], 'Diamonds': ['Olmoslar', 'Алмазы', '钻石', 'Elmaslar', 'الماس'], 'Paid with Telegram Stars': ['Telegram Stars orqali', 'Оплата Telegram Stars', '使用 Telegram Stars 支付', 'Telegram Stars ile', 'الدفع بنجوم تيليجرام'], 'Payment unavailable': ['To‘lov ishlamayapti', 'Оплата недоступна', '暂无法支付', 'Ödeme kullanılamıyor', 'الدفع غير متاح'],
+  'Virtual items. No cash value. Terms: /terms in the bot': ['Virtual buyumlar, pulga almashtirilmaydi. Shartlar: botda /terms', 'Виртуальные предметы, не обмениваются на деньги. Условия: /terms в боте', '虚拟物品，无现金价值。条款见机器人 /terms', 'Sanal ürünler, nakit değeri yoktur. Koşullar: botta /terms', 'عناصر افتراضية بلا قيمة نقدية. الشروط: /terms في البوت']
+};
+let lang = store.get('lang', '') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code || 'en').slice(0, 2);
+if (!LANGS.some(l => l[0] === lang)) lang = 'en';
+const T = s => lang === 'en' ? s : (DICT[s] && DICT[s][['uz', 'ru', 'zh', 'tr', 'ar'].indexOf(lang)]) || s;
+const setDir = () => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; };
 
 /* ---------- icons and pieces (drawn here) */
 const icon = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
@@ -123,23 +196,6 @@ function beep(freq, len = .07, type = 'triangle') {
   } catch {}
 }
 const buzz = () => tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light');
-
-/* ---------- server */
-async function api(action, extra = {}) {
-  try {
-    const r = await fetch('/api', {method: 'POST', body: JSON.stringify({initData: tg ? tg.initData : '', action, ...extra})});
-    return await r.json();
-  } catch { return {error: 'net'}; }
-}
-const toast = m => tg && tg.showAlert && tg.isVersionAtLeast('6.2') ? tg.showAlert(m) : alert(m);
-function setMe(r) { if (r && !r.error && r.diamonds !== undefined) me = r; }
-async function refresh() { setMe(await api('me')); }
-async function spend(what) {
-  const r = await api('spend', {what});
-  if (r.error) { toast(r.error === 'gems' ? 'Not enough diamonds' : 'Open this from Telegram and try again'); return false; }
-  setMe(r); return true;
-}
-const report = won => api('result', {won}).then(setMe);
 
 /* ---------- rules: state = {b, t (0 moves first), ...}; move = {from?, to, path?} */
 const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
@@ -370,26 +426,55 @@ function bestMove(g, state, depth, ms = 1500) {
 
 /* ---------- screens */
 const NAMES = {chess: 'Chess', checkers: 'Checkers', c4: 'Four in a Row', ttt: 'Tic-Tac-Toe'};
-const RANKS = ['Stranger', 'Citizen', 'Watcher', 'Detective', 'Inspector', 'Keeper'];
 const TIMES = [['1 min', 60, 0], ['3+2', 180, 2], ['5 min', 300, 0], ['10 min', 600, 0], ['No limit', 0, 0]];
+const STAKES = [0, 10, 20, 50, 100, 500];
+const EMOJI = ['👍', '👏', '😂', '😮', '😎', '😡', '😭', '🔥'], EMOJI_FUN = ['🤡', '💀', '🤯', '🥱', '🫡', '🐔', '👑', '🧠'];
+const ITEMS = {
+  theme_gold: ['Wood board', 'gold'], theme_neon: ['Midnight board', 'neon'], theme_forest: ['Forest board', 'forest'], theme_rose: ['Rose board', 'rose'],
+  frame_silver: ['Silver frame'], frame_gold: ['Gold frame'], frame_fire: ['Fire frame'],
+  premium: ['Premium badge', 'Gold name with a star everywhere'], mentor: ['Mentor', '5 free hints in every game'],
+  emoji_fun: ['Emoji pack', EMOJI_FUN.slice(0, 5).join('')], fx_stars: ['Star shower', '⭐'], fx_gems: ['Diamond rain', '💎']
+};
+
+async function api(action, extra = {}) {
+  try {
+    const r = await fetch('/api', {method: 'POST', body: JSON.stringify({initData: tg ? tg.initData : '', action, ...extra})});
+    return await r.json();
+  } catch { return {error: 'net'}; }
+}
+const toast = m => tg && tg.showAlert && tg.isVersionAtLeast('6.2') ? tg.showAlert(T(m)) : alert(T(m));
+const oops = e => toast(e === 'coins' ? 'Not enough coins' : e === 'gems' ? 'Not enough diamonds' : e === 'noroom' ? 'Room not found' : 'Could not connect. Open this from Telegram.');
+function setMe(r) { if (r && !r.error && r.tasks) me = r; }
+async function refresh() { setMe(await api('me')); }
+const report = won => api('result', {won}).then(setMe);
+const owns = id => (me.shop || []).some(x => x.id === id && x.owned);
 
 function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
 function btn(html, fn, cls = '') { const b = document.createElement('button'); b.innerHTML = html; b.className = cls; b.onclick = fn; return b; }
+/* a player's picture and name, never as HTML */
+function avatar(p) { const a = el('<div class="ava"></div>'); a.textContent = [...(p.name || '?')][0]; if (p.frame) a.classList.add(p.frame); return a; }
+function nameTag(p, extra = '') { const b = document.createElement('b'); b.textContent = p.name + extra; if (p.premium) b.className = 'prem'; return b; }
 function stop() {
-  gen++; clearInterval(timer); clearTimeout(timer); clearInterval(clockTimer);
+  gen++; clearInterval(timer); clearTimeout(timer); clearInterval(clockTimer); hangUp();
   if (G && G.room && !G.over) api('leave', {room: G.room});
-  G = null; document.querySelectorAll('.modal').forEach(x => x.remove());
+  G = null; document.querySelectorAll('.modal,.float,.bit').forEach(x => x.remove());
 }
 function modal(html) { const m = el(`<div class="modal"><div>${html}</div></div>`); document.body.append(m); return m.firstChild; }
-function screen(html, showNav = false) { view.innerHTML = html; $('#nav').hidden = !showNav; $('#nav').style.display = showNav ? 'flex' : 'none'; window.scrollTo(0, 0); }
+function ask(title, yes, no, fn) {
+  const m = modal(`<b></b><button class="primary">${T(yes)}</button><button>${T(no)}</button>`);
+  m.querySelector('b').textContent = title;
+  const [a, b] = m.querySelectorAll('button');
+  a.onclick = () => { m.parentNode.remove(); fn(); }; b.onclick = () => m.parentNode.remove();
+}
+function screen(html, showNav = false) { view.className = ''; view.innerHTML = html; $('#nav').hidden = !showNav; $('#nav').style.display = showNav ? 'flex' : 'none'; window.scrollTo(0, 0); }
 function header(title, back = home) {
   const h = el(`<div class="row"><button class="chip">${I.back}</button><h2 class="grow"></h2></div>`);
-  h.querySelector('h2').textContent = title; h.querySelector('button').onclick = back; view.prepend(h);
+  h.querySelector('h2').textContent = T(title); h.querySelector('button').onclick = back; view.prepend(h);
 }
 function nav() {
   $('#nav').innerHTML = '';
   for (const [k, label, fn] of [['play', 'Play', home], ['tasks', 'Tasks', tasks], ['rating', 'Rating', rating], ['shop', 'Shop', shop]])
-    $('#nav').append(btn(I[k] + label, () => { tab = k; fn(); }, tab === k ? 'on' : ''));
+    $('#nav').append(btn(I[k] + T(label), () => { tab = k; fn(); }, tab === k ? 'on' : ''));
 }
 function thumb(k) {
   const chess = ['r', '', 'k', '', '', 'n', '', 'q', 'P', '', 'Q', ''], checkers = ['', 'b', '', 'b', 'b', '', '', '', '', 'r', '', 'r'];
@@ -397,26 +482,53 @@ function thumb(k) {
   const marks = {chess, checkers, c4: four, ttt: xo}[k];
   return marks.map((p, i) => `<div class="${k === 'chess' || k === 'checkers' ? ((i + (i / 4 | 0)) & 1 ? 'dk' : '') : 'dk'}">${cell(GAMES[k], p)}</div>`).join('');
 }
+const timeLabel = base => T((TIMES.find(t => t[1] === base) || TIMES[4])[0]);
 function home() {
   stop(); tab = 'play';
-  const xp = me.xp || 0, level = 1 + Math.floor(xp / 100), name = me.name || 'Player';
-  screen(`<div class="card row"><div class="ava"></div><div class="grow"><b id="nm"></b><div class="mute">Level ${level} · ${RANKS[Math.min(level - 1, 5)]}</div><div class="bar"><i style="width:${xp % 100}%"></i></div></div>
-    <button class="chip gems" id="buy">${I.gem}${me.diamonds} +</button></div>
-    <div class="row mute"><span class="grow">${me.online || 1} online</span><span>${me.coins || 0}$ coins</span></div>
-    <h3>Choose a game</h3><div class="games" id="g"></div><button class="primary" id="join">Join a friend by code</button>`, true);
-  $('#nm').textContent = name; $('.ava').textContent = [...name][0]; $('#buy').onclick = buy;
-  for (const k of Object.keys(GAMES)) $('#g').append(btn(`<div class="art">${thumb(k)}</div><span>${NAMES[k]}</span>`, () => setup(k), 'game'));
-  $('#join').onclick = joinScreen; nav();
+  const xp = me.xp || 0, level = 1 + Math.floor(xp / 100);
+  screen(`<div class="card row" id="me"><div class="grow"><b id="nm"></b><div class="mute">${T('Level')} ${level} · <span id="coins">${me.coins || 0}</span>$</div><div class="bar"><i style="width:${xp % 100}%"></i></div></div>
+    <button class="chip gems" id="buy">${I.gem}<span id="gems">${me.diamonds || 0}</span> +</button></div>
+    <div class="row mute"><span class="grow"><span class="dot"></span><span id="on">${me.online || 1}</span> ${T('online')}</span><select id="lang"></select></div>
+    <h3>${T('Choose a game')}</h3><div class="games" id="g"></div><button class="primary" id="join">${T('Join a friend by code')}</button><div id="lobby"></div>`, true);
+  view.className = 'enter';
+  $('#nm').textContent = me.name || 'Player'; if (owns('premium')) $('#nm').className = 'prem';
+  $('#me').prepend(avatar({name: me.name || 'Player', frame: me.frame})); $('#buy').onclick = buy;
+  for (const [v, label] of LANGS) $('#lang').add(new Option(label, v, false, v === lang));
+  $('#lang').onchange = e => { lang = e.target.value; store.set('lang', lang); setDir(); home(); };
+  for (const k of Object.keys(GAMES)) $('#g').append(btn(`<div class="art">${thumb(k)}</div><span>${T(NAMES[k])}</span>`, () => setup(k), 'game'));
+  $('#join').onclick = joinScreen; fillLobby(); nav();
+}
+function fillLobby() {
+  const box = $('#lobby'); if (!box) return;
+  $('#on').textContent = me.online || 1; $('#coins').textContent = me.coins || 0; $('#gems').textContent = me.diamonds || 0;
+  box.innerHTML = `<h3>${T('Open games')}</h3>`;
+  for (const r of me.lobby || []) {
+    const d = el('<div class="card row"><div class="grow"><div></div><div class="mute"></div></div></div>');
+    d.prepend(avatar(r.host)); d.querySelector('.grow>div').append(nameTag(r.host));
+    d.querySelector('.mute').textContent = `${T(NAMES[r.game])} · ${timeLabel(r.base)}${r.stake ? ` · ${r.stake}$` : ''}`;
+    d.append(btn(T('Join'), () => enter(r.room), 'chip on'));
+    box.append(d);
+  }
+  if (!(me.lobby || []).length) box.append(el(`<div class="mute center">${T('Nobody is waiting. Start one!')}</div>`));
+  if ((me.live || []).length) box.append(el(`<h3><span class="dot"></span>${T('Live now')}</h3>`));
+  for (const r of me.live || []) {
+    const d = el('<div class="card mute"></div>');
+    d.textContent = `${r.a} ⚔ ${r.b} · ${T(NAMES[r.game])}${r.stake ? ` · ${r.stake}$` : ''}`;
+    box.append(d);
+  }
+}
+/* joining somebody's room: a wager is always confirmed first */
+async function enter(code, quiet) {
+  const p = await api('peek', {room: code});
+  if (p.error) { if (!quiet) oops(p.error); return; }
+  const go = async () => { const v = await api('join', {room: code}); if (v.error) return oops(v.error); online(v); };
+  if (p.stake) ask(`${p.host} · ${T(NAMES[p.game])} · ${T('Wager')} ${p.stake}$ (${T('Win')} ${p.stake * 1.8}$ / ${T('Lose')} ${p.stake / 10}$)`, 'Join', 'Cancel', go);
+  else await go();
 }
 function joinScreen() {
-  screen('<div class="card"><input id="code" maxlength="5" placeholder="CODE"><button class="primary" id="ok">Join</button></div>');
+  screen(`<div class="card"><input id="code" maxlength="5" placeholder="CODE"><button class="primary" id="ok">${T('Join')}</button></div>`);
   header('Join by code');
-  $('#ok').onclick = async () => {
-    const code = $('#code').value.trim(); if (!code) return;
-    const v = await api('join', {room: code});
-    if (v.error) return toast('Room not found');
-    online(v);
-  };
+  $('#ok').onclick = () => { const code = $('#code').value.trim(); if (code) enter(code); };
 }
 function chips(box, items, key, def) {
   let value = +store.get(key, def); if (!items[value]) value = def;
@@ -427,48 +539,166 @@ function chips(box, items, key, def) {
 }
 function setup(k) {
   stop(); const timed = k === 'chess' || k === 'checkers';
-  screen(`<div class="card"><h3>Opponent</h3><div class="chips" id="m"></div>
-    <div id="botopts"><h3>Difficulty</h3><div class="chips" id="lv"></div><h3>You play</h3><div class="chips" id="sd"></div></div>
-    ${timed ? '<h3>Time control</h3><div class="chips" id="tm"></div>' : ''}<button class="primary" id="go">Start game</button></div>`);
+  screen(`<div class="card"><h3>${T('Opponent')}</h3><div class="chips" id="m"></div>
+    <div id="botopts"><h3>${T('Difficulty')}</h3><div class="chips" id="lv"></div><h3>${T('You play')}</h3><div class="chips" id="sd"></div></div>
+    <div id="bet"><h3>${T('Wager')} · ${me.coins || 0}$</h3><div class="chips" id="st"></div><div class="mute center" id="win"></div></div>
+    ${timed ? `<h3>${T('Time control')}</h3><div class="chips" id="tm"></div>` : ''}<button class="primary" id="go">${T('Start game')}</button></div>`);
   header(NAMES[k]);
   const sides = k === 'chess' ? ['White', 'Black', 'Random'] : ['First', 'Second', 'Random'];
-  const mode = chips($('#m'), ['Bot', 'Online', 'Friend', 'Two players'], 'mode', 0);
-  const level = chips($('#lv'), ['Easy', 'Medium', 'Hard'], 'level', 1), side = chips($('#sd'), sides, 'side', 0);
-  const time = timed ? chips($('#tm'), TIMES.map(t => t[0]), 'time', 3) : () => 4;
-  const show = () => $('#botopts').hidden = mode() !== 0;
-  $('#m').addEventListener('click', show); show();
+  const mode = chips($('#m'), ['Bot', 'Online', 'Friend', 'Two players'].map(T), 'mode', 0);
+  const level = chips($('#lv'), ['Easy', 'Medium', 'Hard'].map(T), 'level', 1), side = chips($('#sd'), sides.map(T), 'side', 0);
+  const stake = chips($('#st'), STAKES.map(s => s ? s + '$' : T('Free')), 'stake', 0);
+  const time = timed ? chips($('#tm'), TIMES.map(t => T(t[0])), 'time', 3) : () => 4;
+  const show = () => {
+    $('#botopts').hidden = mode() !== 0; $('#bet').hidden = mode() !== 1 && mode() !== 2;
+    const s = STAKES[stake()]; $('#win').textContent = s ? `${T('Win')} ${s * 1.8}$ · ${T('Lose')} ${s / 10}$` : '';
+  };
+  $('#m').addEventListener('click', show); $('#st').addEventListener('click', show); show();
   $('#go').onclick = () => {
     const [, base, inc] = TIMES[time()];
     if (mode() === 0) play(k, {ai: level(), side: side() === 2 ? rnd([0, 1]) : side(), base, inc});
     else if (mode() === 3) play(k, {local: true, base, inc});
-    else lobby(k, mode() === 1 ? 'quick' : 'create', base, inc);
+    else lobby(k, mode() === 1 ? 'quick' : 'create', base, inc, STAKES[stake()]);
   };
 }
-const online = v => play(v.game, {room: v.room, side: v.me, opponent: v.opponent, base: v.base, inc: v.inc, start: v.start, skew: v.now - Date.now()});
-async function lobby(k, how, base, inc) {
+const online = v => play(v.game, {room: v.room, side: v.me, opp: v.players[1 - v.me], base: v.base, inc: v.inc, stake: v.stake, start: v.start, skew: v.now - Date.now()});
+async function lobby(k, how, base, inc, stake = 0) {
   stop(); const id = gen;
-  screen('<div class="card" style="text-align:center" id="w">Connecting…</div>'); header(NAMES[k], () => setup(k));
-  const r = await api(how, {game: k, base, inc});
+  screen('<div class="card center" id="w"><div class="spin"></div></div>'); header(NAMES[k], () => setup(k));
+  const r = await api(how, {game: k, base, inc, stake});
   if (id !== gen) return;
-  if (r.error) { toast('Could not connect. Open this from Telegram.'); return setup(k); }
+  if (r.error) { oops(r.error); return setup(k); }
   if (r.ready) return online(r);
   G = {room: r.room};
-  $('#w').innerHTML = how === 'create' ? `<div class="mute">Room code</div><div class="code">${r.room}</div><p class="mute">Waiting for your friend…</p>` : '<p>Looking for an opponent…</p>';
-  if (how === 'create' && me.bot) $('#w').append(btn('Send invite', () => {
-    const url = 'https://t.me/share/url?url=' + encodeURIComponent(`https://t.me/${me.bot}?start=join_${r.room}`) + '&text=' + encodeURIComponent(`Play ${NAMES[k]} with me!`);
+  $('#w').innerHTML = how === 'create' ? `<div class="mute">${T('Room code')}</div><div class="code">${r.room}</div><div class="spin"></div><p class="mute">${T('Waiting for your friend…')}</p>` : `<div class="spin"></div><p>${T('Looking for an opponent…')}</p>`;
+  if (stake) $('#w').append(el(`<div class="mute">${T('Wager')} ${stake}$ · ${T('Win')} ${stake * 1.8}$</div>`));
+  if (how === 'create' && me.bot) $('#w').append(btn(T('Send invite'), () => {
+    const url = 'https://t.me/share/url?url=' + encodeURIComponent(`https://t.me/${me.bot}?start=join_${r.room}`) + '&text=' + encodeURIComponent(`${T('Play with me!')} ${T(NAMES[k])}`);
     if (tg) tg.openTelegramLink(url);
   }, 'primary'));
   timer = setInterval(async () => {
     const v = await api('poll', {room: r.room});
-    if (id === gen && v.ready) { clearInterval(timer); G = null; online(v); }
+    if (id !== gen) return;
+    if (v.ready) { clearInterval(timer); G = null; online(v); }
+    else if (v.error === 'noroom' || v.winner === -3) setup(k);
   }, 1500);
+}
+
+/* ---------- effects */
+function float(text, p) {
+  const bar = $(G.flip === (p === 1) ? '#bottom' : '#top'); if (!bar) return;
+  const r = bar.getBoundingClientRect(), f = el('<div class="float"></div>');
+  f.textContent = text; f.style.left = r.left + 40 + Math.random() * r.width / 2 + 'px'; f.style.top = r.top - 10 + 'px';
+  document.body.append(f); setTimeout(() => f.remove(), 1800); beep(880, .08, 'sine');
+}
+function confetti(fx) {
+  for (let i = 0; i < 70; i++) {
+    const b = el('<div class="bit"></div>');
+    if (fx) b.textContent = fx; else b.style.cssText = `width:8px;height:12px;background:${rnd(['#f4c95d', '#e4484e', '#35d07f', '#4da3ff', '#c678ff'])};`;
+    b.style.left = Math.random() * 100 + 'vw'; b.style.animationDuration = 1.6 + Math.random() * 1.8 + 's'; b.style.animationDelay = Math.random() * .7 + 's';
+    if (fx) b.style.fontSize = 14 + Math.random() * 16 + 'px';
+    document.body.append(b); setTimeout(() => b.remove(), 4500);
+  }
+}
+const winFx = () => owns('fx_gems') ? '💎' : owns('fx_stars') ? '⭐' : '';
+
+/* ---------- reactions, chat, voice */
+const reactions = () => store.get('react', '1') === '1';
+const send = (k, v = '') => api('event', {room: G.room, k, v});
+function reactButton() { const b = $('#react'); if (b) b.innerHTML = `<em>${reactions() ? '😊' : '🔒'}</em>${T('React')}`; }
+function tray() {
+  if (!reactions()) return ask(T('Unlock reactions?'), 'Accept', 'Cancel', () => { store.set('react', '1'); reactButton(); });
+  const box = $('#tray'); if (box.firstChild) return box.innerHTML = '';
+  const d = el('<div class="card tray"></div>');
+  for (const e of owns('emoji_fun') ? [...EMOJI, ...EMOJI_FUN] : EMOJI) d.append(btn(e, async () => {
+    box.innerHTML = ''; const r = await send('emoji', e); if (G && r.ok) float(e, G.side);
+  }));
+  d.append(btn('🔒 ' + T('Lock reactions'), () => { store.set('react', '0'); box.innerHTML = ''; reactButton(); }, 'mute'));
+  box.append(d);
+}
+/* chat and voice both need a yes from the other side; three requests per match */
+async function request(kind) {
+  if (!G.net) return;
+  if (kind === 'chat' && G.net.chat) return $('#chat').hidden = !$('#chat').hidden;
+  if (kind === 'voice' && G.net.voice) { send('hang'); G.net.voice = false; return hangUp(); }
+  if (G.net[kind + 'Ask'] === 1 - G.side) return;
+  if (G.net[kind + 'Ask'] === G.side) return toast('Request sent');
+  if (!G.net[kind + 'Left']) return toast('No requests left for this match');
+  const r = await send(kind + 'Ask'); if (r.ok) toast('Request sent');
+}
+function social(v) {
+  const was = G.net || {chat: false, voice: false, chatAsk: -1, voiceAsk: -1};
+  G.net = v;
+  const box = $('#asks'); if (!box) return;
+  for (const kind of ['chat', 'voice']) {
+    const incoming = v[kind + 'Ask'] === 1 - G.side;
+    let row = $('#ask-' + kind);
+    if (incoming && !row) {
+      row = el(`<div class="card" id="ask-${kind}"><b></b><div class="row" style="margin-top:8px"></div></div>`);
+      row.querySelector('b').textContent = `${G.opp.name} ${T(kind === 'chat' ? 'wants to chat' : 'wants a voice call')}`;
+      for (const [label, k, cls] of [['Accept', 'Yes', 'grow on'], ['Decline', 'No', 'grow']]) row.querySelector('.row').append(btn(T(label), () => { send(kind + k); row.remove(); }, cls));
+      box.append(row); beep(660, .2, 'sine'); buzz();
+    } else if (!incoming && row) row.remove();
+    if (was[kind + 'Ask'] === G.side && v[kind + 'Ask'] === -1 && !v[kind]) toast('Declined');
+  }
+  if (v.chat && !was.chat) $('#chat').hidden = false;
+  if (v.voice && !was.voice) startVoice();
+  if (!v.voice && was.voice) hangUp();
+  const vb = $('#voice'); if (vb) { vb.innerHTML = `<em>${v.voice ? '📵' : '🎙'}</em>${T(v.voice ? 'End call' : 'Voice')}`; vb.className = v.voice ? 'on' : ''; }
+}
+function addMessage(x) {
+  const list = $('.msgs'); if (!list) return;
+  const p = document.createElement('p'); p.textContent = x.v; if (x.p === G.side) p.className = 'mine';
+  list.append(p); list.scrollTop = 1e6;
+  if (x.p !== G.side) { $('#chat').hidden = false; beep(760, .08, 'sine'); }
+}
+let call = null;
+const gathered = pc => new Promise(done => {
+  if (pc.iceGatheringState === 'complete') return done();
+  pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && done(); setTimeout(done, 3000);
+});
+function startVoice() {
+  hangUp();
+  const c = call = {}, side = G.side, room = G.room;
+  c.ready = (async () => {
+    const mic = await navigator.mediaDevices.getUserMedia({audio: true});
+    if (call !== c) { mic.getTracks().forEach(t => t.stop()); return; }
+    c.mic = mic; c.pc = new RTCPeerConnection({iceServers: me.ice || []});
+    mic.getTracks().forEach(t => c.pc.addTrack(t, mic));
+    c.pc.ontrack = e => {
+      c.out = c.out || new Audio(); c.out.srcObject = e.streams[0];
+      c.out.play().catch(() => { const b = btn(T('Tap to hear'), () => { c.out.play(); b.remove(); }, 'primary'); $('#asks') && $('#asks').append(b); });
+    };
+    if (side === 0) {
+      await c.pc.setLocalDescription(await c.pc.createOffer()); await gathered(c.pc);
+      if (call === c) await api('event', {room, k: 'offer', v: c.pc.localDescription.sdp});
+    }
+  })().catch(() => { if (call === c) { api('event', {room, k: 'hang'}); hangUp(); toast('Microphone is not available'); } });
+}
+async function signal(x) {
+  const c = call; if (!c) return;
+  await c.ready; if (call !== c || !c.pc) return;
+  try {
+    await c.pc.setRemoteDescription({type: x.k, sdp: x.v});
+    if (x.k === 'offer') {
+      await c.pc.setLocalDescription(await c.pc.createAnswer()); await gathered(c.pc);
+      if (call === c) await send('answer', c.pc.localDescription.sdp);
+    }
+  } catch {}
+}
+function hangUp() {
+  if (!call) return;
+  if (call.mic) call.mic.getTracks().forEach(t => t.stop());
+  if (call.pc) call.pc.close();
+  if (call.out) call.out.srcObject = null;
+  call = null;
 }
 
 /* ---------- the board */
 const same = (a, b) => a.from === b.from && a.to === b.to && a.promo === b.promo && String(a.path) === String(b.path);
 const sq = i => 'abcdefgh'[i % 8] + (8 - (i >> 3));
 function note(g, s, m) {
-  if (g === GAMES.c4) return 'col ' + (m.to % 7 + 1);
+  if (g === GAMES.c4) return '↓' + (m.to % 7 + 1);
   if (g === GAMES.ttt) return 'abc'[m.to % 3] + (3 - (m.to / 3 | 0));
   if (g === Checkers) return sq(m.from) + (m.taken ? 'x' : '-') + sq(m.to);
   const p = s.b[m.from].toUpperCase();
@@ -480,26 +710,37 @@ const posKey = s => s.b.join() + s.t + (s.castle || '') + (s.ep ?? '');
 function play(k, opt) {
   stop(); const g = GAMES[k], id = gen;
   const s = g.init();
-  G = {side: 0, ...opt, k, g, s, sel: -1, hint: null, last: null, seen: 0, hints: 0, over: false, past: [], log: [], keys: [posKey(s)],
+  G = {side: 0, ...opt, k, g, s, sel: -1, hint: null, last: null, seen: 0, eseen: 0, hints: 0, over: false, past: [], log: [], keys: [posKey(s)],
     left: [opt.base * 1000, opt.base * 1000], turnStart: opt.start || Date.now() + (opt.skew || 0)};
   G.flip = (k === 'chess' || k === 'checkers') && !G.local && G.side === 1;
-  screen('<div class="player row" id="top"></div><div id="board"></div><div class="player row" id="bottom"></div><div class="mute" id="status" style="text-align:center"></div><div id="moves"></div><div class="tools" id="tools"></div>');
+  screen('<div class="player row" id="top"></div><div id="board"></div><div class="player row" id="bottom"></div><div class="mute center" id="status"></div><div id="asks"></div><div id="moves"></div><div class="tools" id="social"></div><div id="tray"></div><div class="card" id="chat" hidden><div class="msgs"></div><form class="row"><input class="grow" id="msg" maxlength="90" autocomplete="off"><button></button></form></div><div class="tools" id="tools"></div>');
   const board = $('#board');
   board.style.gridTemplateColumns = `repeat(${g.w},1fr)`;
   if (k === 'c4') board.className = 'four';
   if (k === 'ttt') board.className = 'xo';
   header(NAMES[k], leave);
-  const tool = (name, ic, label, fn) => { const b = btn(ic + label, fn); b.id = name; $('#tools').append(b); };
-  tool('hint', I.bulb, 'Hint', hint);
-  tool('undo', I.undo, 'Undo', undo);
-  if (k === 'chess' || k === 'checkers') tool('flip', I.flip, 'Flip', () => { G.flip = !G.flip; draw(); });
-  tool('snd', sound ? I.sound : I.mute, 'Sound', () => { sound = !sound; store.set('sound', sound ? '1' : '0'); $('#snd').innerHTML = (sound ? I.sound : I.mute) + 'Sound'; });
-  tool('resign', I.flag, 'Resign', resign);
+  if (G.stake) $('h2').textContent += ` · ${G.stake}$`;
+  const tool = (box, name, ic, label, fn) => { const b = btn(ic + T(label), fn); b.id = name; $(box).append(b); };
+  if (!G.stake) tool('#tools', 'hint', I.bulb, 'Hint', hint);
+  if (!G.room) tool('#tools', 'undo', I.undo, 'Undo', undo);
+  if (k === 'chess' || k === 'checkers') tool('#tools', 'flip', I.flip, 'Flip', () => { G.flip = !G.flip; draw(); });
+  tool('#tools', 'snd', sound ? I.sound : I.mute, 'Sound', () => { sound = !sound; store.set('sound', sound ? '1' : '0'); $('#snd').innerHTML = (sound ? I.sound : I.mute) + T('Sound'); });
+  tool('#tools', 'resign', I.flag, 'Resign', resign);
   if (G.room) {
+    G.net = {chat: false, voice: false, chatAsk: -1, voiceAsk: -1, chatLeft: 3, voiceLeft: 3};
+    tool('#social', 'react', '', 'React', tray); reactButton();
+    tool('#social', 'chatbtn', '<em>💬</em>', 'Chat', () => request('chat'));
+    tool('#social', 'voice', '<em>🎙</em>', 'Voice', () => request('voice'));
+    $('#msg').placeholder = T('Message'); $('#chat button').textContent = T('Send');
+    $('#chat form').onsubmit = async e => {
+      e.preventDefault(); const v = $('#msg').value.trim(); if (!v) return;
+      const r = await send('msg', v);
+      if (r.ok) $('#msg').value = ''; else if (r.error === 'rude') toast('Message blocked');
+    };
     let busy = false;
     timer = setInterval(async () => {
       if (busy) return; busy = true;
-      const v = await api('poll', {room: G.room, since: G.seen});
+      const v = await api('poll', {room: G.room, since: G.seen, esince: G.eseen});
       busy = false;
       if (id !== gen || v.error) return;
       G.skew = v.now - Date.now();
@@ -509,8 +750,15 @@ function play(k, opt) {
         const m = g.moves(G.s).find(y => same(y, x.m));   // only legal moves are accepted
         if (m) commit(m, x.t);
       }
-      if (v.closed && !G.over) finish(G.side, 'Opponent left the game');
-      else if (G.base && !G.over && G.s.t !== G.side && remaining(G.s.t) < -1500) finish(G.side, 'Opponent ran out of time');
+      social(v);
+      for (const x of v.events) {
+        G.eseen++;
+        if (x.k === 'msg') addMessage(x);
+        else if (x.p === G.side) continue;
+        else if (x.k === 'emoji') { if (reactions()) float(x.v, x.p); }
+        else if (x.k === 'offer' || x.k === 'answer') signal(x);
+      }
+      if (v.winner !== -2 && !G.over) finish(v.winner, {time: 'Time is up', left: 'Opponent left the game', resign: 'Resignation', mate: 'Checkmate'}[v.why] || '');
     }, 1000);
   }
   if (G.base) clockTimer = setInterval(tick, 200);
@@ -518,17 +766,16 @@ function play(k, opt) {
   botMove();
 }
 function leave() {
-  if (!G || G.over || !G.log.length) return G ? setup(G.k) : home();
-  const m = modal('<b>Leave this game?</b><button class="primary">Leave</button><button>Keep playing</button>');
-  const [yes, no] = m.querySelectorAll('button');
-  yes.onclick = () => setup(G.k); no.onclick = () => m.parentNode.remove();
+  if (!G || G.over || (!G.room && !G.log.length)) return G ? setup(G.k) : home();
+  const k = G.k;
+  ask(T('Leave this game?'), 'Leave', 'Keep playing', () => setup(k));
 }
 function resign() {
   if (G.over) return;
-  const m = modal('<b>Resign this game?</b><button class="primary">Resign</button><button>Cancel</button>');
-  const [yes, no] = m.querySelectorAll('button');
-  yes.onclick = () => { m.parentNode.remove(); if (G.over) return; if (G.room) api('leave', {room: G.room}); finish(G.local ? 1 - G.s.t : 1 - G.side, 'Resignation'); };
-  no.onclick = () => m.parentNode.remove();
+  ask(T('Resign this game?'), 'Resign', 'Cancel', () => {
+    if (G.over) return;
+    if (G.room) api('resign', {room: G.room}); else finish(G.local ? 1 - G.s.t : 1 - G.side, 'Resignation');
+  });
 }
 const now = () => Date.now() + (G.skew || 0);
 const remaining = p => G.left[p] - (G.s.t === p && !G.over && (G.room || G.log.length) ? now() - G.turnStart : 0);
@@ -540,13 +787,16 @@ function tick() {
     c.textContent = ms < 20000 ? (ms / 1000).toFixed(1) : `${sec / 60 | 0}:${String(sec % 60).padStart(2, '0')}`;
     c.className = 'clock' + (ms < 20000 ? ' low' : !G.over && G.s.t === p ? ' run' : '');
   }
-  if (!G.over && remaining(G.s.t) <= 0 && (!G.room || G.s.t === G.side)) finish(1 - G.s.t, 'Time is up');
+  if (!G.over && !G.room && remaining(G.s.t) <= 0) finish(1 - G.s.t, 'Time is up');   // online clocks are judged by the server
 }
 const myTurn = () => !G.over && !G.sending && (G.local || G.s.t === G.side);
 function playerBar(box, p) {
-  const name = G.local ? (G.k === 'chess' ? ['White', 'Black'] : ['Player 1', 'Player 2'])[p] : p === G.side ? me.name || 'You' : G.room ? G.opponent : `Bot · ${['Easy', 'Medium', 'Hard'][G.ai]}`;
-  box.innerHTML = `<div class="ava"></div><div class="grow"><b></b><div class="taken"></div></div>${G.base ? `<div class="clock" id="clock${p}"></div>` : ''}`;
-  box.querySelector('b').textContent = name; box.querySelector('.ava').textContent = [...name][0];
+  const who = G.local ? {name: T((G.k === 'chess' ? ['White', 'Black'] : ['First', 'Second'])[p])}
+    : p === G.side ? {name: me.name || 'You', frame: me.frame, premium: owns('premium')}
+    : G.room ? G.opp : {name: `${T('Bot')} · ${T(['Easy', 'Medium', 'Hard'][G.ai])}`};
+  box.innerHTML = `<div class="grow"><div></div><div class="taken"></div></div>${G.base ? `<div class="clock" id="clock${p}"></div>` : ''}`;
+  box.prepend(avatar(who)); box.querySelector('.grow>div').append(nameTag(who));
+  box.classList.toggle('turn', !G.over && G.s.t === p);
   if (G.k === 'chess' || G.k === 'checkers') {
     const left = G.s.b.slice(), lost = [];
     for (const x of G.g.init().b) if (x && !G.g.own(x, p)) {
@@ -576,10 +826,11 @@ function draw() {
   G.fresh = false;
   const bottom = G.flip ? 1 : 0;
   playerBar($('#top'), 1 - bottom); playerBar($('#bottom'), bottom);
-  $('#status').textContent = G.over ? G.result : (G.local ? `${s.t ? 'Second' : 'First'} player to move` : myTurn() ? 'Your move' : 'Waiting…') + (checked >= 0 ? ' · Check!' : '');
+  $('#status').textContent = G.over ? G.result : (G.local ? `${T((G.k === 'chess' ? ['White', 'Black'] : ['First', 'Second'])[s.t])} ${T('to move')}` : T(myTurn() ? 'Your move' : 'Waiting…')) + (checked >= 0 ? ' · ' + T('Check!') : '');
   $('#moves').textContent = G.log.map((x, i) => (i % 2 ? '' : (i / 2 + 1) + '. ') + x).join('  ');
   $('#moves').scrollLeft = 1e6;
-  $('#hint').disabled = !myTurn(); $('#undo').disabled = !!G.room || !G.past.length || G.over;
+  if ($('#hint')) $('#hint').disabled = !myTurn();
+  if ($('#undo')) $('#undo').disabled = !G.past.length || G.over;
   $('#resign').disabled = G.over;
   tick();
 }
@@ -592,7 +843,7 @@ function tap(i) {
   }
   const found = G.sel >= 0 ? moves.filter(x => x.from === G.sel && x.to === i) : [];
   if (found.length && G.g === Chess && G.s.b[G.sel].toLowerCase() === 'p' && (i < 8 || i > 55)) {
-    const m = modal('<b>Promote to</b><div class="promo"></div>'), turn = G.s, from = G.sel;
+    const m = modal(`<b>${T('Promote to')}</b><div class="promo"></div>`), turn = G.s, from = G.sel;
     for (const p of ['q', 'r', 'b', 'n']) m.querySelector('.promo').append(btn(piece(G.s.t ? p : p.toUpperCase()), () => {
       m.parentNode.remove(); if (G && G.s === turn && !G.over) commit({from, to: i, promo: p});
     }));
@@ -610,7 +861,7 @@ async function commit(m, serverTime) {
     if (id !== gen) return;
     G.sending = false;
     if (G.over) return;
-    if (r.error) return r.error === 'time' ? finish(1 - mover, 'Time is up') : toast('Move not sent, try again');
+    if (r.error) return r.error === 'turn' ? null : toast('Move not sent, try again');
     serverTime = r.t;
   }
   const at = serverTime || now();
@@ -622,8 +873,9 @@ async function commit(m, serverTime) {
   G.s = G.g.apply(G.s, m); G.sel = -1; G.hint = null; G.last = m; G.fresh = true;
   G.keys.push(posKey(G.s));
   beep(capture ? 220 : 440, capture ? .12 : .06); buzz();
+  const board = $('#board'); board.classList.remove('shake'); if (capture) { void board.offsetWidth; board.classList.add('shake'); }
   const res = G.g.result(G.s), repeat = G.g === Chess && G.keys.filter(x => x === G.keys.at(-1)).length >= 3;
-  if (res !== null || repeat) return finish(res ?? -1, repeat && res === null ? 'Repetition' : res === -1 ? '' : G.g === Chess ? 'Checkmate' : '');
+  if (!G.room && (res !== null || repeat)) return finish(res ?? -1, repeat && res === null ? 'Repetition' : res === -1 ? '' : G.g === Chess ? 'Checkmate' : '');
   draw();
   botMove();
 }
@@ -646,26 +898,31 @@ function undo() {
   } while (!G.local && G.s.t !== G.side && G.past.length);
   G.turnStart = now(); G.sel = -1; G.hint = null; draw(); botMove();
 }
+/* winner: 0, 1, -1 draw, -3 cancelled */
 function finish(winner, why) {
   if (G.over) return;
   if (G.base) G.left[G.s.t] = Math.max(0, remaining(G.s.t));
   G.over = true; G.sel = -1;
-  const head = winner === -1 ? 'Draw' : G.local ? `${(G.k === 'chess' ? ['White', 'Black'] : ['Player 1', 'Player 2'])[winner]} wins` : winner === G.side ? 'You win!' : 'You lose';
-  G.result = why ? `${head} · ${why}` : head;
-  if (!G.local) report(winner === G.side);
+  const won = winner === G.side && !G.local;
+  const head = winner === -3 ? T('Game cancelled') : winner === -1 ? T('Draw') : G.local ? `${T((G.k === 'chess' ? ['White', 'Black'] : ['First', 'Second'])[winner])} ${T('wins')}` : T(won ? 'You win!' : 'You lose');
+  G.result = why ? `${head} · ${T(why)}` : head;
+  const pay = !G.stake ? '' : `+${winner < 0 ? G.stake : won ? G.stake * 1.8 : G.stake / 10}$`;
+  if (!G.local && !G.room) report(won); else if (G.room) refresh();
   document.querySelectorAll('.modal').forEach(x => x.remove());
   draw();
-  [523, 659, winner === G.side || G.local ? 784 : 392].forEach((f, i) => setTimeout(() => beep(f, .15), i * 120));
-  const m = modal('<h2></h2><div class="mute"></div><button class="primary">Play again</button><button>Change settings</button><button>Look at the board</button>');
-  m.querySelector('h2').textContent = head; m.querySelector('.mute').textContent = why;
+  if (won || (G.local && winner >= 0)) confetti(winFx());
+  [523, 659, won || G.local ? 784 : 392].forEach((f, i) => setTimeout(() => beep(f, .15), i * 120));
+  const m = modal(`<h2></h2><div class="mute"></div><div class="code"></div><button class="primary">${T('Play again')}</button><button>${T('Change settings')}</button><button>${T('Look at the board')}</button>`);
+  m.querySelector('h2').textContent = (won ? '🏆 ' : '') + head; m.querySelector('.mute').textContent = T(why); m.querySelector('.code').textContent = pay;
   const [again, change, look] = m.querySelectorAll('button'), old = {...G};
-  again.onclick = () => old.room ? lobby(old.k, 'quick', old.base, old.inc) : play(old.k, {ai: old.ai, side: old.side, local: old.local, base: old.base, inc: old.inc});
+  again.onclick = () => old.room ? lobby(old.k, 'quick', old.base, old.inc, old.stake) : play(old.k, {ai: old.ai, side: old.side, local: old.local, base: old.base, inc: old.inc});
   change.onclick = () => setup(old.k); look.onclick = () => m.parentNode.remove();
 }
 async function hint() {
-  if (!myTurn() || G.hint || G.asking) return;
-  const id = gen, turn = G.s; G.asking = true;
-  const paid = !G.hints || await spend('hint');
+  if (!myTurn() || G.hint || G.asking || G.stake) return;
+  const id = gen, turn = G.s, free = owns('mentor') ? 5 : 1; G.asking = true;
+  let paid = true;
+  if (G.hints >= free) { const r = await api('hint'); if (r.error) { paid = false; if (id === gen) oops(r.error); } else setMe(r); }
   if (id !== gen) return;
   G.asking = false;
   if (!paid || G.s !== turn || G.over) return;
@@ -673,63 +930,111 @@ async function hint() {
   G.hint = bestMove(G.g, G.s, Math.max(...G.g.depth), G.base ? 700 : 1500);
   G.sel = G.hint.from ?? -1;
   draw();
-  $('#status').textContent = `Best move is marked · next hint costs 1 diamond`;
+  $('#status').textContent = `${T('Best move is marked')} · ${G.hints < free ? `${free - G.hints} ${T('Free')}` : '1 💎'}`;
 }
 
 /* ---------- other pages */
-function page(title) { screen('<div id="list"></div>', true); header(title, home); nav(); return $('#list'); }
-function line(title, sub, button, fn) {
+function page(title) { screen('<div id="list"></div>', true); view.className = 'enter'; header(title, home); nav(); return $('#list'); }
+function line(title, sub, button, fn, lead) {
   const d = el('<div class="card row"><div class="grow"><b></b><div class="mute"></div></div></div>');
   d.querySelector('b').textContent = title; d.querySelector('.mute').textContent = sub;
+  if (lead) d.prepend(lead);
   if (button) { const b = btn(button, fn, 'chip'); b.disabled = !fn; d.append(b); }
   return d;
 }
+const heading = text => el(`<h3>${text}</h3>`);
 function tasks() {
   stop(); const list = page('Daily tasks');
+  if (me.streak) list.append(el(`<div class="center" style="color:var(--gold)">🔥 ${me.streak} ${T('days in a row')}</div>`));
   (me.tasks || []).forEach((t, i) => {
     const ready = !t.done && t.have >= t.need;
-    list.append(line(t.title, `${t.need ? `${t.have}/${t.need} · ` : ''}${t.reward}$ coins`, t.done ? 'Done' : 'Claim',
-      ready ? async () => { setMe(await api('claim', {task: i})); tasks(); } : null));
+    list.append(line(T(t.title), `${t.need ? `${t.have}/${t.need} · ` : ''}+${t.reward}$`, T(t.done ? 'Done' : 'Claim'),
+      ready ? async () => { setMe(await api('claim', {task: i})); confetti('🪙'); tasks(); } : null, el(`<div class="pv">${['🎁', '🎮', '🥇', '🏆'][i]}</div>`)));
   });
 }
 async function rating() {
-  stop(); const list = page('Rating'), id = gen, r = await api('top');
+  stop(); const list = page('Rating'), id = gen;
+  list.append(el(`<div class="card center"><h2>${T('Weekly season')}</h2><div class="row center"><b class="grow">🥇 15 💎</b><b class="grow">🥈 10 💎</b><b class="grow">🥉 5 💎</b></div><p>${me.points || 0} ${T('points')} · ${me.ends || 7} ${T('days left')}</p><div class="mute">${T('Online win +3, draw +1, once per opponent a day. Need 9+ points.')}</div></div>`));
+  const r = await api('top');
   if (id !== gen) return;
-  if (!r.top || !r.top.length) return list.append(line('No games yet', 'Play one to get on the board'));
-  r.top.forEach((p, i) => list.append(line(`${i + 1}. ${p.name}`, `${p.xp} XP · ${p.wins} wins`)));
-}
-function shop() {
-  stop(); const list = page('Shop');
-  for (const [id, label, cost] of [['', 'Silver board', 0], ['gold', 'Wood board', 10], ['neon', 'Midnight board', 15]]) {
-    const owned = !id || (me.themes || []).includes('theme_' + id), used = document.body.className === id;
-    list.append(line(label, owned ? 'Owned' : `${cost} diamonds`, used ? 'In use' : owned ? 'Use' : 'Buy', used ? null : async () => {
-      if (!owned && !await spend('theme_' + id)) return;
-      document.body.className = id; store.set('theme', id); shop();
-    }));
+  if ((r.winners || []).length) {
+    list.append(heading(T('Last winners')));
+    r.winners.forEach((w, i) => list.append(line(`${['🥇', '🥈', '🥉'][i]} ${w.name}`, `+${w.prize} 💎`)));
   }
-  list.append(btn('Buy diamonds', buy, 'primary'));
+  list.append(heading(T('Top players')));
+  if (!r.top || !r.top.length) return list.append(line(T('No games yet'), ''));
+  r.top.forEach((p, i) => {
+    const d = line(`${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${p.name}`, `${p.points} ${T('points')} · ${T('Level')} ${p.level} · ${p.xp} XP`, '', null, avatar(p));
+    if (p.premium) d.querySelector('b').className = 'prem';
+    list.append(d);
+  });
+}
+function preview(it) {
+  const [, extra] = ITEMS[it.id] || ['', ''], pv = el('<div class="pv"></div>');
+  if (it.kind === 'board') {
+    pv.innerHTML = `<div class="mini"><div>${piece('N')}</div><div class="dk"></div><div class="dk"></div><div>${piece('k')}</div></div>`;
+    const colors = {'': ['#e9edf2', '#7b8aa3'], gold: ['#f0dfba', '#a87c4f'], neon: ['#8fa4c4', '#2b3a5c'], forest: ['#e7eccf', '#668a4e'], rose: ['#fbe3e8', '#b8627a']}[extra];
+    pv.firstChild.style.setProperty('--l', colors[0]); pv.firstChild.style.setProperty('--d', colors[1]);
+  } else if (it.kind === 'frame') pv.append(avatar({name: me.name || 'A', frame: it.id}));
+  else if (it.id === 'premium') pv.append(nameTag({name: (me.name || 'You').slice(0, 7), premium: true}));
+  else if (it.id === 'mentor') pv.textContent = '💡×5';
+  else if (it.id === 'emoji_fun') pv.textContent = '🤡💀🤯';
+  else { pv.textContent = extra + extra + extra; pv.onclick = () => confetti(extra); }
+  return pv;
+}
+async function get(it) {
+  const r = await api('buy_item', {item: it.id});
+  if (r.error) return oops(r.error);
+  setMe(r); confetti('✨'); shop(true);
+}
+function shop(keep) {
+  const y = keep === true ? window.scrollY : 0;
+  stop(); const list = page('Shop');
+  list.append(el(`<div class="row"><b class="grow">${me.coins || 0}$</b><b>${me.diamonds || 0} 💎</b></div>`), btn(T('Buy diamonds'), buy, 'primary'));
+  const theme = store.get('theme', '');
+  for (const [kind, title] of [['perk', 'Perks'], ['board', 'Boards'], ['frame', 'Frames'], ['effect', 'Win effects']]) {
+    list.append(heading(T(title)));
+    const items = (me.shop || []).filter(x => x.kind === kind);
+    if (kind === 'board') items.unshift({id: '', kind, owned: true});
+    for (const it of items) {
+      const [name, desc] = it.id ? ITEMS[it.id] : ['Silver board'];
+      const price = `${it.price}${it.cur === 'gems' ? ' 💎' : '$'}`;
+      let label = it.owned ? T('Owned') : T('Buy'), fn = it.owned ? null : () => ask(`${T(name)} · ${price}`, 'Buy', 'Cancel', () => get(it));
+      if (it.owned && kind === 'board') {
+        const value = it.id ? desc : '';
+        label = T(theme === value ? 'In use' : 'Use');
+        fn = theme === value ? null : () => { document.body.className = value; store.set('theme', value); shop(true); };
+      }
+      if (it.owned && kind === 'frame') {
+        const on = me.frame === it.id;
+        label = T(on ? 'Remove' : 'Use');
+        fn = async () => { setMe(await api('frame', {item: on ? '' : it.id})); shop(true); };
+      }
+      const sub = [kind === 'perk' ? (it.id === 'emoji_fun' ? desc : T(desc)) : '', it.owned ? '' : price].filter(Boolean).join(' · ');
+      list.append(line(T(name), sub, label, fn, preview(it)));
+    }
+  }
+  list.append(el(`<div class="mute center">${T('Virtual items. No cash value. Terms: /terms in the bot')}</div>`));
+  window.scrollTo(0, y);
 }
 function buy() {
   stop(); const list = page('Diamonds');
-  (me.packs || []).forEach((p, i) => list.append(line(`${p.d} diamonds`, 'Paid with Telegram Stars', `${p.s} ⭐`, async () => {
+  (me.packs || []).forEach((p, i) => list.append(line(`${p.d} ${T('diamonds')}`, T('Paid with Telegram Stars'), `${p.s} ⭐`, async () => {
     const r = await api('buy', {pack: i});
     if (r.error) return toast('Payment unavailable');
-    tg.openInvoice(r.link, status => { if (status === 'paid') setTimeout(refresh, 2000); });
-  })));
-  list.append(line('Virtual items', 'No cash value. Terms: /terms in the bot'));
+    tg.openInvoice(r.link, status => { if (status === 'paid') setTimeout(async () => { await refresh(); confetti('💎'); }, 2000); });
+  }, el(`<div class="pv">${'💎'.repeat(Math.min(i + 1, 3))}</div>`))));
+  list.append(el(`<div class="mute center">${T('Virtual items. No cash value. Terms: /terms in the bot')}</div>`));
 }
+setDir();
 document.body.className = store.get('theme', '');
 home();
 refresh().then(async () => {
   const code = new URLSearchParams(location.search).get('join') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param || '').replace(/^join_/, '');
-  if (code) {
-    const v = await api('join', {room: code});
-    if (!v.error) return online(v);
-    toast('That invite has expired');
-  }
   if (!G && $('#g')) home();
+  if (code) await enter(code);
 });
-setInterval(() => { if ($('#g')) refresh().then(() => { if ($('#g')) home(); }); }, 45000);
+setInterval(() => { if ($('#g')) refresh().then(fillLobby); }, 4000);
 </script>
 </body>
 </html>

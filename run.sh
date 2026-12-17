@@ -21,7 +21,7 @@ sleep 1
 
 echo "🔨 Building..."
 rm -f imposter_bot
-if ! g++ -std=c++20 -O2 src/main_telegram.cpp src/GameEngine.cpp src/BotStore.cpp src/Messages.cpp src/Extras.cpp \
+if ! g++ -std=c++20 -O2 src/main_telegram.cpp src/GameEngine.cpp src/BotStore.cpp src/Messages.cpp src/Extras.cpp src/Arena.cpp src/Referee.cpp \
      -o imposter_bot -lTgBot -lcurl -lssl -lcrypto -lpthread; then
   echo ""
   echo "❌ BUILD FAILED - the bot was NOT started. Copy the errors above and send them to Claude."

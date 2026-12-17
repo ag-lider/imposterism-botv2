@@ -1,4 +1,5 @@
 #include "Extras.h"
+#include "Arena.h"
 #include "BotStore.h"
 #include <algorithm>
 #include <atomic>
@@ -29,8 +30,6 @@ namespace X {
 namespace {
 
 std::string g_token;
-std::string g_bot;
-BotStore* g_store = nullptr;
 
 size_t collect(char* d, size_t s, size_t n, void* out) {
     static_cast<std::string*>(out)->append(d, s * n);
@@ -117,303 +116,18 @@ bool login(const std::string& initData, int64_t& id, std::string& name) {
     return true;
 }
 
-// ------------------------------------------------ profiles (data/players.txt)
-struct Profile {
-    std::string name = "Player";
-    int xp = 0, wins = 0;
-    long day = 0;
-    int games = 0, dayWins = 0, claimed = 0;   // today only; claimed is one bit per reward
-};
-std::map<int64_t, Profile> players;
-std::map<int64_t, std::time_t> seen;
-std::mutex playerMutex;
-
-void loadPlayers() {
-    std::ifstream f("data/players.txt");
-    std::string line;
-    while (std::getline(f, line)) {
-        std::istringstream in(line);
-        long long id = 0;
-        Profile p;
-        char sep;
-        if (in >> id >> sep >> p.xp >> sep >> p.wins >> sep >> p.day >> sep >> p.games >> sep >> p.dayWins >> sep >>
-            p.claimed >> sep) {
-            std::getline(in, p.name);
-            players[id] = p;
-        }
-    }
-}
-
-void savePlayers() {
-    std::error_code ec;
-    std::filesystem::create_directories("data", ec);
-    {
-        std::ofstream out("data/players.txt.tmp");
-        for (const auto& e : players) {
-            const Profile& p = e.second;
-            out << e.first << "|" << p.xp << "|" << p.wins << "|" << p.day << "|" << p.games << "|" << p.dayWins << "|"
-                << p.claimed << "|" << p.name << "\n";
-        }
-    }
-    std::filesystem::rename("data/players.txt.tmp", "data/players.txt", ec);
-}
-
-struct Task { const char* title; int need; bool wins; int reward; };
-const Task TASKS[] = {{"Daily gift", 0, false, 10}, {"Play 3 games", 3, false, 10},
-                      {"Win 1 game", 1, true, 10}, {"Win 3 games", 3, true, 20}};
-
-// profile, tasks and rating requests
-json social(const std::string& a, const json& q, int64_t uid, std::string name) {
-    for (char& c : name) {
-        if (c == '|' || c == '\n' || c == '\r') {
-            c = ' ';
-        }
-    }
-    std::lock_guard<std::mutex> lock(playerMutex);
-    std::time_t now = std::time(nullptr);
-    long today = static_cast<long>((now + 5 * 3600) / 86400);   // Tashkent day
-    seen[uid] = now;
-    Profile& p = players[uid];
-    p.name = name;
-    if (p.day != today) {
-        p.day = today;
-        p.games = p.dayWins = p.claimed = 0;
-    }
-    if (a == "result" && p.games < 20) {   // results come from the phone, so they are capped per day
-        bool won = q.value("won", false);
-        ++p.games;
-        p.xp += won ? 20 : 5;
-        if (won) {
-            ++p.wins;
-            ++p.dayWins;
-        }
-        savePlayers();
-    } else if (a == "claim") {
-        int i = q.value("task", -1);
-        if (i >= 0 && i < 4 && !(p.claimed & (1 << i)) && (TASKS[i].wins ? p.dayWins : p.games) >= TASKS[i].need) {
-            p.claimed |= 1 << i;
-            g_store->addMoney(uid, name, TASKS[i].reward);
-            savePlayers();
-        }
-    } else if (a == "top") {
-        std::vector<const Profile*> all;
-        for (const auto& e : players) {
-            if (e.second.xp > 0) {
-                all.push_back(&e.second);
-            }
-        }
-        std::sort(all.begin(), all.end(), [](const Profile* x, const Profile* y) { return x->xp > y->xp; });
-        json top = json::array();
-        for (size_t i = 0; i < all.size() && i < 20; ++i) {
-            top.push_back({{"name", all[i]->name}, {"xp", all[i]->xp}, {"wins", all[i]->wins}});
-        }
-        return {{"top", top}};
-    }
-    int online = 0;
-    for (const auto& s : seen) {
-        online += now - s.second < 70 ? 1 : 0;
-    }
-    json tasks = json::array();
-    for (int i = 0; i < 4; ++i) {
-        int have = TASKS[i].wins ? p.dayWins : p.games;
-        tasks.push_back({{"title", TASKS[i].title}, {"reward", TASKS[i].reward}, {"need", TASKS[i].need},
-                         {"have", std::min(have, TASKS[i].need)}, {"done", (p.claimed & (1 << i)) != 0}});
-    }
-    return {{"name", p.name}, {"xp", p.xp}, {"wins", p.wins}, {"online", online}, {"tasks", tasks},
-            {"coins", g_store->balance(uid)}, {"bot", g_bot}};
-}
-
-// ------------------------------------------------ online rooms (kept in memory)
-struct Room {
-    std::string game;
-    int64_t id[2] = {0, 0};
-    std::string name[2];
-    std::vector<json> moves;   // {"p":0|1,"m":...}
-    bool open = false;         // waiting for a random opponent
-    bool closed = false;
-    int seed = 0;
-    int base = 0, inc = 0;   // clock in seconds, base 0 = no limit
-    long long start = 0;     // when the second player joined (ms)
-    long long lastMove = 0;
-    long long left[2] = {0, 0};
-    std::time_t touched = 0;
-};
-std::map<std::string, Room> rooms;
-std::mutex roomMutex;
-std::mt19937 rng{std::random_device{}()};
-
-std::string newCode() {
-    static const char* a = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-    std::string c;
-    do {
-        c.clear();
-        for (int i = 0; i < 5; ++i) {
-            c += a[rng() % 31];
-        }
-    } while (rooms.count(c));
-    return c;
-}
-
-long long nowMs() {
-    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-}
-
-void startClock(Room& r) {
-    r.start = r.lastMove = nowMs();
-    r.left[0] = r.left[1] = r.base * 1000LL;
-}
-
-json view(const std::string& code, const Room& r, int me) {
-    return {{"room", code}, {"game", r.game}, {"me", me}, {"seed", r.seed}, {"ready", r.id[1] != 0},
-            {"opponent", r.name[1 - me]}, {"closed", r.closed}, {"base", r.base}, {"inc", r.inc},
-            {"start", r.start}, {"now", nowMs()}};
-}
-
-const std::map<std::string, int> THEMES = {{"theme_gold", 10}, {"theme_neon", 15}};
-
+// ------------------------------------------------ mini app requests
 json api(const json& q) {
     int64_t uid = 0;
     std::string name;
     if (!login(q.value("initData", ""), uid, name)) {
         return {{"error", "auth"}};
     }
-    std::string a = q.value("action", "");
-    auto me = [&] {
-        json themes = json::array();
-        for (const auto& th : THEMES) {
-            if (g_store->owns(uid, th.first)) {
-                themes.push_back(th.first);
-            }
-        }
-        json ps = json::array();
-        for (const auto& p : packs()) {
-            ps.push_back({{"d", p.diamonds}, {"s", p.stars}});
-        }
-        json out = social("me", q, uid, name);
-        out.update({{"diamonds", g_store->diamonds(uid)}, {"themes", themes}, {"packs", ps}});
-        return out;
-    };
-    if (a == "result" || a == "claim" || a == "top") {
-        json out = social(a, q, uid, name);
-        if (a != "top") {
-            out.update(me());
-        }
-        return out;
-    }
-    if (a == "me") {
-        return me();
-    }
-    if (a == "buy") {
+    if (q.value("action", "") == "buy") {
         std::string link = invoiceLink(uid, q.value("pack", -1));
         return link.empty() ? json{{"error", "pay"}} : json{{"link", link}};
     }
-    if (a == "spend") {
-        std::string what = q.value("what", "");
-        if (THEMES.count(what) && g_store->owns(uid, what)) {
-            return me();
-        }
-        int cost = what == "hint" ? 1 : THEMES.count(what) ? THEMES.at(what) : 0;
-        if (!g_store->spendDiamonds(uid, cost)) {
-            return {{"error", "gems"}};
-        }
-        if (THEMES.count(what)) {
-            g_store->giveItem(uid, what);
-        }
-        return me();
-    }
-
-    std::lock_guard<std::mutex> lock(roomMutex);
-    std::time_t now = std::time(nullptr);
-    for (auto it = rooms.begin(); it != rooms.end();) {
-        it = now - it->second.touched > 1800 ? rooms.erase(it) : std::next(it);
-    }
-    if (a == "quick" || a == "create") {
-        int base = std::max(0, std::min(3600, q.value("base", 0)));
-        int inc = std::max(0, std::min(60, q.value("inc", 0)));
-        std::string game = q.value("game", "");
-        if (game != "chess" && game != "checkers" && game != "c4" && game != "ttt") {
-            return {{"error", "game"}};
-        }
-        if (a == "quick") {
-            for (auto& e : rooms) {
-                Room& r = e.second;
-                if (r.open && !r.closed && r.game == game && r.id[0] != uid && now - r.touched < 10 &&
-                    r.base == base && r.inc == inc) {
-                    r.open = false;
-                    r.id[1] = uid;
-                    r.name[1] = name;
-                    r.touched = now;
-                    startClock(r);
-                    return view(e.first, r, 1);
-                }
-            }
-        }
-        if (rooms.size() >= 500) {
-            return {{"error", "busy"}};
-        }
-        std::string code = newCode();
-        Room& r = rooms[code];
-        r.game = game;
-        r.base = base;
-        r.inc = inc;
-        r.id[0] = uid;
-        r.name[0] = name;
-        r.open = a == "quick";
-        r.seed = static_cast<int>(rng() % 1000000);
-        r.touched = now;
-        return view(code, r, 0);
-    }
-
-    std::string code = q.value("room", "");
-    std::transform(code.begin(), code.end(), code.begin(), ::toupper);
-    auto it = rooms.find(code);
-    if (it == rooms.end()) {
-        return {{"error", "noroom"}};
-    }
-    Room& r = it->second;
-    if (a == "join") {
-        if (r.closed || r.id[1] != 0 || r.id[0] == uid) {
-            return {{"error", "noroom"}};
-        }
-        r.open = false;
-        r.id[1] = uid;
-        r.name[1] = name;
-        r.touched = now;
-        startClock(r);
-        return view(code, r, 1);
-    }
-    int p = r.id[0] == uid ? 0 : r.id[1] == uid ? 1 : -1;
-    if (p < 0) {
-        return {{"error", "noroom"}};
-    }
-    r.touched = now;
-    if (a == "leave") {
-        r.closed = true;
-        return {{"ok", true}};
-    }
-    if (a == "move") {
-        bool turnOk = static_cast<int>(r.moves.size() % 2) == p;
-        if (r.id[1] == 0 || !turnOk || r.moves.size() >= 600 || !q.contains("move") || q["move"].dump().size() > 300) {
-            return {{"error", "turn"}};
-        }
-        long long t = nowMs();
-        if (r.base > 0) {
-            if (t - r.lastMove > r.left[p]) {
-                return {{"error", "time"}};
-            }
-            r.left[p] += r.inc * 1000LL - (t - r.lastMove);
-        }
-        r.lastMove = t;
-        r.moves.push_back({{"p", p}, {"m", q["move"]}, {"t", t}});
-        return {{"ok", true}, {"t", t}};
-    }
-    json out = view(code, r, p);
-    size_t since = static_cast<size_t>(std::max(0, q.value("since", 0)));
-    out["moves"] = json::array();
-    for (size_t i = since; i < r.moves.size(); ++i) {
-        out["moves"].push_back(r.moves[i]);
-    }
-    return out;
+    return arena::handle(q, uid, name);
 }
 
 // ------------------------------------------------ tiny web server
@@ -579,10 +293,8 @@ std::string webUrl() {
 }
 
 void start(const std::string& token, const std::string& botName, BotStore& store) {
-    g_bot = botName;
-    loadPlayers();
     g_token = token;
-    g_store = &store;
+    arena::start(store, botName);
     const char* p = std::getenv("PORT");
     std::thread(listenLoop, p ? std::atoi(p) : 8080).detach();
 }
@@ -609,6 +321,10 @@ int orderDiamonds(const std::string& payload, int64_t userId, long long stars, c
     int g = 0;
     parseOrder(payload, userId, stars, currency, g);
     return g;
+}
+
+void notify(int64_t userId, const std::string& text) {
+    tg("sendMessage", {{"chat_id", userId}, {"text", text}});
 }
 
 bool refundStars(int64_t userId, const std::string& chargeId) {
@@ -664,6 +380,7 @@ std::string lore(int lang, const std::string& kind) {
     const auto& list = it->second[static_cast<size_t>(column(lang))];
     static std::mutex m;
     std::lock_guard<std::mutex> lock(m);
+    static std::mt19937 rng{std::random_device{}()};
     return list[rng() % list.size()];
 }
 

@@ -22,7 +22,7 @@
 #include "Messages.h"
 #include "Extras.h"
 
-static const char* BOT_VERSION = "v11 (new arcade design)";
+static const char* BOT_VERSION = "v12 (arena)";
 
 // ------------------------------------------------------------------ settings
 static const int MAX_TIMER_SECONDS  = 600;
