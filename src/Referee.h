@@ -13,13 +13,16 @@ struct Move {
     char promo = 0;
 };
 
+// checkers rule switches (bits of State::rules)
+enum { BACK_CAPTURE = 1, FLYING_KING = 2, FORCED = 4, BACK_MOVE = 8, MOST_CAPTURE = 16, GIVEAWAY = 32 };
+
 struct State {
     std::string game, b, castle;   // b: one char per square, '.' = empty
-    int w = 8, h = 8, t = 0, ep = -1, quiet = 0;
+    int w = 8, h = 8, t = 0, ep = -1, quiet = 0, rules = FORCED;
     std::vector<std::string> seen;   // earlier positions (chess repetition)
 };
 
-State start(const std::string& game);
+State start(const std::string& game, int rules = FORCED);
 std::vector<Move> moves(const State& s);
 // plays the move if it is legal
 bool play(State& s, const Move& m);

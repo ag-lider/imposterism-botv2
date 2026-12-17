@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Imposterism Arcade</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#0d0f14;--card:#171b23;--card2:#202632;--line:#2a3140;--ink:#f2f4f8;--mute:#8b94a7;--gold:#e8b64c;--l:#e9edf2;--d:#7b8aa3}
@@ -82,6 +83,42 @@ button.on{border-color:var(--gold);background:var(--card2);color:var(--gold)}
 .spin{width:44px;height:44px;margin:10px auto;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .pv{width:74px;height:64px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#0005;font-size:24px;overflow:hidden;text-align:center}
 .mini{direction:ltr;display:grid;grid-template-columns:repeat(2,28px);grid-template-rows:repeat(2,28px);border-radius:6px;overflow:hidden}
+/* ---------- v13 look */
+body{background:#100c1d;font-family:"Nunito",system-ui,Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:-30%;z-index:-1;background:radial-gradient(35% 28% at 25% 25%,#6d28d966,transparent 70%),radial-gradient(30% 25% at 75% 45%,#db277744,transparent 70%),radial-gradient(40% 30% at 45% 80%,#0ea5e944,transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(8%,-6%) rotate(8deg)}}
+.card{background:linear-gradient(160deg,#261f3d,#1a152c);border-color:#ffffff14;box-shadow:0 6px 18px #0005}
+button{background:#231c3a;border-color:#ffffff17}
+.primary{background:linear-gradient(#fde047,#f59e0b);color:#3b1f02;box-shadow:0 4px 0 #b45309,0 8px 20px #f59e0b44;font-weight:900}
+.pill{display:flex;align-items:center;gap:5px;padding:5px 10px 5px 6px;border-radius:30px;background:#0006;border:1px solid #ffffff1f;font-weight:800}.pill svg{width:22px;height:22px}
+.ticker{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin:8px 0;scrollbar-width:none}.ticker>*{flex:none;display:flex;gap:6px;align-items:center;padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#0d9488,#0f766e)}.ticker>.gold{background:linear-gradient(135deg,#d97706,#b45309)}.ticker>.live{background:#16a34a}
+.banner{position:relative;display:block;width:100%;height:132px;margin:10px 0;padding:0;border:0;border-radius:24px;overflow:hidden;text-align:start;box-shadow:0 8px 22px #0007,inset 0 2px 0 #ffffff55,inset 0 -4px 0 #0003}
+.banner::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-90px;background:#ffffff38;transform:skewX(-22deg);animation:shine 4.5s infinite}@keyframes shine{0%,60%{left:-90px}100%{left:130%}}
+.banner b{position:absolute;inset-inline-start:16px;bottom:30px;font-size:23px;font-weight:900;text-shadow:0 3px 0 #0005;z-index:2;max-width:58%;line-height:1.1}
+.banner small{position:absolute;inset-inline-start:16px;bottom:10px;font-size:12px;font-weight:700;opacity:.95;z-index:2;max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{position:absolute;top:12px;inset-inline-start:14px;padding:3px 10px;border-radius:9px;background:#fff;color:#ea580c;font-size:12px;font-weight:900;font-style:normal;z-index:2}
+.b-chess{background:linear-gradient(120deg,#2563eb,#38bdf8)}.b-checkers{background:linear-gradient(120deg,#ea580c,#fbbf24)}.b-c4{background:linear-gradient(120deg,#6d28d9,#c026d3)}.b-ttt{background:linear-gradient(120deg,#047857,#34d399)}.b-season{background:linear-gradient(120deg,#9f1239,#f43f5e 55%,#fb923c)}
+[dir=rtl] .fly{transform:scaleX(1)}[dir=rtl] .banner .fly{right:auto!important}[dir=rtl] .banner .art2{transform:scaleX(-1)}
+.art2{position:absolute;inset:0}.fly{position:absolute;display:flex;align-items:center;justify-content:center;transform:rotate(var(--r,0deg));animation:bob 2.6s ease-in-out infinite}.fly svg{width:100%;height:100%;filter:drop-shadow(0 6px 4px #0006)}.fly .disc{width:100%;height:100%}.fly .disc svg{width:60%;height:60%}
+@keyframes bob{50%{transform:translateY(-8px) rotate(var(--r,0deg))}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;border-radius:22px;border:2px solid #f59e0b;background:radial-gradient(circle at 50% 30%,#f59e0b55,#1a152c 70%)}.tile.v{border-color:#8b5cf6;background:radial-gradient(circle at 50% 30%,#8b5cf655,#1a152c 70%)}.tile svg{width:74px;height:74px;animation:bob 2.4s ease-in-out infinite}.tile b{font-size:15px}.tile span{width:100%;padding:7px;border-radius:12px;font-size:13px;font-weight:900;background:linear-gradient(#fde047,#f59e0b);color:#3b1f02}.tile.v span{background:linear-gradient(#a78bfa,#7c3aed);color:#fff}
+nav{background:#15102af5;padding-top:4px;z-index:8}#vr button{flex:1 1 30%}.b-season b{font-size:19px}nav button{position:relative}nav button.on{background:none}
+nav .mid svg{width:52px;height:52px;padding:13px;margin:-26px auto 2px;border-radius:18px;background:linear-gradient(#a78bfa,#7c3aed);stroke:#fff;box-shadow:0 6px 16px #7c3aed88}
+nav em{position:absolute;top:2px;left:58%;min-width:18px;border-radius:9px;background:#ef4444;color:#fff;font:800 11px/18px system-ui}
+.hero{position:relative;height:120px;border-radius:22px;overflow:hidden;margin-bottom:10px}.hero b{position:absolute;inset-inline-start:16px;top:40px;font-size:24px;font-weight:900;text-shadow:0 3px 0 #0005;max-width:55%}
+.rules{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;text-align:start;padding:9px 12px}.rules i{width:40px;height:22px;border-radius:20px;background:#0008;position:relative;flex:none}.rules i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#94a3b8;transition:.2s}.rules.on i{background:#22c55e}.rules.on i::after{left:21px;background:#fff}
+.sticker{width:100%;height:100%;overflow:visible}
+.tray{display:grid;grid-template-columns:repeat(4,1fr)}.tray button{padding:4px;background:none;border:0;min-width:0}.tray button.wide{grid-column:1/-1}.tray .emo{font-size:24px}
+.float{width:96px}.float.txt{width:auto}
+.vs{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0d0920ee;pointer-events:none;animation:vsout .3s ease-in 1.3s forwards}@keyframes vsout{to{opacity:0;visibility:hidden}}
+.vs .who{display:flex;align-items:center;gap:12px;font-size:20px;animation:inl .45s cubic-bezier(.2,1.6,.4,1) backwards}.vs .who+strong+.who{animation-name:inr}@keyframes inl{from{transform:translateX(-120vw)}}@keyframes inr{from{transform:translateX(120vw)}}
+.vs strong{font:italic 900 64px system-ui;color:#fde047;text-shadow:0 6px 0 #b45309;animation:pop .4s .25s backwards}
+.shout{position:fixed;left:0;right:0;top:38%;z-index:14;text-align:center;pointer-events:none;font:italic 900 46px system-ui;color:#fde047;-webkit-text-stroke:2px #7c2d12;text-shadow:0 6px 0 #7c2d12;animation:shout 1.1s ease-out forwards}@keyframes shout{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.2) rotate(-4deg);opacity:1}75%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:translateY(-40px);opacity:0}}
+.spark{position:fixed;width:9px;height:9px;border-radius:50%;z-index:13;pointer-events:none}
+.c.win::after{content:"";position:absolute;inset:4%;border-radius:50%;border:4px solid #fff;box-shadow:0 0 14px #fff,inset 0 0 14px #fff;z-index:3;animation:blink .7s infinite}
+.modal .mascot{width:130px;height:146px;margin:-6px auto 0;animation:bob 1.6s ease-in-out infinite}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;margin:0;text-align:center}.item .pv{width:100%;height:96px;background:radial-gradient(circle,#7c3aed55,#0006 75%)}.item .mini{grid-template-columns:repeat(2,40px);grid-template-rows:repeat(2,40px)}.item .pv .ava{width:58px;height:58px;font-size:24px}.item .mute{font-size:12px;flex:1}.item button{width:100%;padding:8px;background:linear-gradient(#fde047,#f59e0b);color:#3b1f02;border:0;font-weight:900}.item button:disabled{background:#ffffff14;color:#fff}
+.pv .row2{display:flex;width:100%;height:80%}
 </style>
 </head>
 <body>
@@ -142,6 +179,35 @@ const DICT = {
   'Owned': ['Sizniki', 'Куплено', '已拥有', 'Sahipsin', 'مملوك'], 'Buy': ['Olish', 'Купить', '购买', 'Satın al', 'شراء'], 'Use': ['Tanlash', 'Выбрать', '使用', 'Kullan', 'استخدم'], 'In use': ['Tanlangan', 'Выбрано', '使用中', 'Kullanımda', 'قيد الاستخدام'], 'Remove': ['Olib tashlash', 'Снять', '卸下', 'Çıkar', 'إزالة'],
   'coins': ['tanga', 'монет', '金币', 'jeton', 'عملة'], 'diamonds': ['olmos', 'алмазов', '钻石', 'elmas', 'ماسة'], 'Buy diamonds': ['Olmos sotib olish', 'Купить алмазы', '购买钻石', 'Elmas al', 'اشترِ الماس'], 'Diamonds': ['Olmoslar', 'Алмазы', '钻石', 'Elmaslar', 'الماس'], 'Paid with Telegram Stars': ['Telegram Stars orqali', 'Оплата Telegram Stars', '使用 Telegram Stars 支付', 'Telegram Stars ile', 'الدفع بنجوم تيليجرام'], 'Payment unavailable': ['To‘lov ishlamayapti', 'Оплата недоступна', '暂无法支付', 'Ödeme kullanılamıyor', 'الدفع غير متاح'],
   'Virtual items. No cash value. Terms: /terms in the bot': ['Virtual buyumlar, pulga almashtirilmaydi. Shartlar: botda /terms', 'Виртуальные предметы, не обмениваются на деньги. Условия: /terms в боте', '虚拟物品，无现金价值。条款见机器人 /terms', 'Sanal ürünler, nakit değeri yoktur. Koşullar: botta /terms', 'عناصر افتراضية بلا قيمة نقدية. الشروط: /terms في البوت']
+,
+  'Home': ['Bosh sahifa', 'Главная', '首页', 'Ana sayfa', 'الرئيسية'],
+  'HOT': ['ZO‘R', 'ХИТ', '热门', 'POPÜLER', 'رائج'],
+  'NEW': ['YANGI', 'НОВОЕ', '新', 'YENİ', 'جديد'],
+  'waiting': ['kutmoqda', 'ждут', '人等待', 'bekliyor', 'ينتظرون'],
+  'Play now': ['O‘ynash', 'Играть', '开玩', 'Oyna', 'العب'],
+  'Season prize': ['Mavsum sovrini', 'Приз сезона', '赛季大奖', 'Sezon ödülü', 'جائزة الموسم'],
+  'Rules': ['Qoidalar', 'Правила', '规则', 'Kurallar', 'القواعد'],
+  'Classic': ['Klassik', 'Классика', '经典', 'Klasik', 'كلاسيكي'],
+  'Russian': ['Rus', 'Русские', '俄式', 'Rus', 'روسي'],
+  'Brazilian': ['Braziliya', 'Бразильские', '巴西式', 'Brezilya', 'برازيلي'],
+  'Giveaway': ['Yutqizish', 'Поддавки', '让子赛', 'Vermece', 'الخاسر يفوز'],
+  'Freestyle': ['Erkin', 'Свободные', '自由式', 'Serbest', 'حر'],
+  'Custom': ['O‘zimniki', 'Свои', '自定义', 'Özel', 'مخصص'],
+  'Capture backwards': ['Orqaga urish', 'Бить назад', '可向后吃子', 'Geri yeme', 'الأكل للخلف'],
+  'Flying king (long diagonal)': ['Damka uzoqqa yuradi', 'Дальнобойная дамка', '王棋走长线', 'Uzun gidişli dama', 'الملك الطائر'],
+  'Must capture': ['Urish majburiy', 'Бить обязательно', '必须吃子', 'Yemek zorunlu', 'الأكل إجباري'],
+  'Walk backwards': ['Orqaga yurish', 'Ход назад', '可后退', 'Geri yürüme', 'المشي للخلف'],
+  'Must take the most': ['Eng ko‘pini urish', 'Бить максимум', '必须吃最多', 'En çok yeme zorunlu', 'أكل الأكثر إجباري'],
+  'Lose all your pieces to win': ['Toshlarini tugatgan yutadi', 'Отдай все шашки — победи', '输光棋子者胜', 'Taşlarını bitiren kazanır', 'من يخسر كل قطعه يفوز'],
+  'KING!': ['DAMKA!', 'ДАМКА!', '升王！', 'DAMA!', 'ملك!'],
+  'QUEEN!': ['FARZIN!', 'ФЕРЗЬ!', '升后！', 'VEZİR!', 'وزير!'],
+  'DOUBLE!': ['IKKITA!', 'ДВОЙНОЙ!', '双吃！', 'ÇİFT!', 'مزدوج!'],
+  'COMBO!': ['KOMBO!', 'КОМБО!', '连击！', 'KOMBO!', 'كومبو!'],
+  'Stickers': ['Stikerlar', 'Стикеры', '贴纸', 'Çıkartmalar', 'ملصقات'],
+  'Sticker pack': ['Stiker to‘plami', 'Набор стикеров', '贴纸包', 'Çıkartma paketi', 'حزمة ملصقات'],
+  '5 more memes of Shady': ['Shady’ning yana 5 ta memi', 'Ещё 5 мемов с Шейди', '再得 5 个表情包', '5 yeni Shady çıkartması', '5 ملصقات إضافية'],
+  'Win online and take the prize': ['Onlayn yuting va sovrin oling', 'Побеждай онлайн и забирай приз', '在线获胜赢大奖', 'Çevrimiçi kazan, ödülü al', 'اربح أونلاين وخذ الجائزة'],
+  'Invite a friend': ['Do‘st chaqiring', 'Позови друга', '邀请好友', 'Arkadaş davet et', 'ادعُ صديقاً']
 };
 let lang = store.get('lang', '') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code || 'en').slice(0, 2);
 if (!LANGS.some(l => l[0] === lang)) lang = 'en';
@@ -181,6 +247,61 @@ function cell(g, p) {
   if (g === GAMES.c4) return `<div class="disc p${p === 'x' ? 0 : 2}"></div>`;
   return p === 'x' ? '<svg viewBox="0 0 24 24" stroke="#4da3ff" stroke-width="3.500" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="#f4c430" stroke-width="3.500"><circle cx="12" cy="12" r="7.500"/></svg>';
+}
+
+/* ---------- our own mascot "Shady", stickers and banner art (all drawn here) */
+const STICKERS = {   // id: [colour, eyes, mouth, extra, caption]
+  ez: ['#8b5cf6', 'smug', 'smirk', '', 'EZ'], lol: ['#f59e0b', 'joy', 'laugh', 'tears', 'LOL'], gg: ['#22c55e', 'joy', 'smile', 'thumb', 'GG'],
+  bruh: ['#64748b', 'flat', 'flat', 'sweat', 'BRUH'], nooo: ['#3b82f6', 'sad', 'cry', 'tears', 'NOOO'], rage: ['#ef4444', 'angry', 'teeth', 'steam', 'GRR'],
+  wow: ['#ec4899', 'wide', 'o', 'bang', 'WOW'], hmm: ['#14b8a6', 'side', 'flat', 'quest', 'HMM'],
+  clown: ['#f97316', 'wide', 'laugh', 'clown', 'HONK'], king: ['#eab308', 'smug', 'smile', 'crown', 'KING'], rip: ['#94a3b8', 'dead', 'o', 'halo', 'RIP'],
+  cool: ['#0ea5e9', 'shades', 'smirk', '', 'COOL'], zzz: ['#6366f1', 'closed', 'o', 'zzz', 'ZZZ']
+};
+const FREE_STICKERS = ['ez', 'lol', 'gg', 'bruh', 'nooo', 'rage', 'wow', 'hmm'], PACK_STICKERS = ['clown', 'king', 'rip', 'cool', 'zzz'];
+function sticker(id, caption = true) {
+  const [c, eyes, mouth, extra, word] = STICKERS[id] || STICKERS.gg;
+  const ink = '#171321', line = d => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const ball = x => `<circle cx="${x}" cy="50" r="8" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="${x}" cy="51" r="4" fill="${ink}"/>`;
+  const E = {
+    smug: line('M30 49h15M55 49h15') + `<circle cx="41" cy="53" r="3.500" fill="${ink}"/><circle cx="66" cy="53" r="3.500" fill="${ink}"/>`,
+    joy: line('M31 52q7-10 14 0M55 52q7-10 14 0'), flat: line('M31 50h13M56 50h13'), sad: line('M31 47l13 5M69 47l-13 5') + `<circle cx="38" cy="56" r="3" fill="${ink}"/><circle cx="62" cy="56" r="3" fill="${ink}"/>`,
+    angry: line('M30 43l15 8M70 43l-15 8') + `<circle cx="39" cy="54" r="3.500" fill="${ink}"/><circle cx="61" cy="54" r="3.500" fill="${ink}"/>`,
+    wide: ball(38) + ball(62), side: line('M31 46h13M56 44l13-3') + `<circle cx="42" cy="53" r="3.500" fill="${ink}"/><circle cx="67" cy="51" r="3.500" fill="${ink}"/>`,
+    dead: line('M33 46l10 10M43 46l-10 10M57 46l10 10M67 46l-10 10'), closed: line('M31 51q7 5 14 0M55 51q7 5 14 0'),
+    shades: `<path d="M26 44h21v7a9 9 0 01-18 0zM53 44h21l-3 7a9 9 0 01-18 0zM46 46h8" fill="${ink}" stroke="${ink}" stroke-width="2"/><path d="M31 47l7 0M59 47h7" stroke="#fff" stroke-width="2"/>`
+  };
+  const M = {
+    smirk: line('M40 69q13 6 24-5'), smile: line('M37 66q13 13 26 0'), flat: line('M40 70h20'), o: `<ellipse cx="50" cy="70" rx="7" ry="9" fill="${ink}"/>`,
+    laugh: `<path d="M34 62h32q-3 20-16 20t-16-20z" fill="${ink}"/><path d="M42 76q8-6 16 0q-8 7-16 0z" fill="#ff6b81"/>`,
+    cry: `<path d="M37 76q13-18 26 0q-13-6-26 0z" fill="${ink}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`,
+    teeth: `<rect x="35" y="63" width="30" height="13" rx="4" fill="#fff" stroke="${ink}" stroke-width="3"/>` + line('M45 63v13M55 63v13')
+  };
+  const X = {
+    tears: '<path d="M28 58q-8 12 0 15t0-15zM72 58q-8 12 0 15t0-15z" fill="#7dd3fc"/>', sweat: '<path d="M77 28q-9 13 0 16t0-16z" fill="#7dd3fc"/>',
+    thumb: '<path d="M72 70h7v-9q7-1 5 9h7q4 3 0 6q3 4-1 6q2 5-4 6H72z" fill="#fde68a" stroke="#171321" stroke-width="2.500"/>',
+    steam: '<path d="M10 30q8-10 14 0M76 30q8-10 14 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+    bang: '<path d="M87 12l-4 18M82 39v1" stroke="#fde047" stroke-width="7" stroke-linecap="round"/>', quest: '<text x="78" y="34" font-size="30" font-weight="900" fill="#fde047">?</text>',
+    clown: '<circle cx="50" cy="60" r="7" fill="#ef4444"/><circle cx="14" cy="40" r="11" fill="#22c55e"/><circle cx="86" cy="40" r="11" fill="#3b82f6"/>',
+    crown: '<path d="M30 18l8 8 12-16 12 16 8-8-4 18H34z" fill="#fde047" stroke="#171321" stroke-width="3" stroke-linejoin="round"/>',
+    halo: '<ellipse cx="50" cy="8" rx="22" ry="6" fill="none" stroke="#fde047" stroke-width="5"/>', zzz: '<text x="68" y="26" font-size="24" font-weight="900" fill="#fff">zᶻ</text>'
+  };
+  const hat = ['crown', 'halo'].includes(extra) ? '' : `<path d="M28 27q2-20 22-19t22 19z" fill="${ink}"/><rect x="29" y="21" width="42" height="6" fill="#f4c95d"/><ellipse cx="50" cy="28" rx="35" ry="6" fill="${ink}"/>`;
+  return `<svg class="sticker" viewBox="0 0 100 ${caption ? 112 : 100}"><path d="M50 20c26 0 36 20 36 44v30l-12-7-12 8-12-8-12 8-12-8-12 7V64c0-24 10-44 36-44z" fill="${c}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="28" cy="46" rx="5" ry="12" fill="#fff" opacity=".25"/>${E[eyes]}${M[mouth]}${hat}${X[extra] || ''}
+    ${caption ? `<text x="50" y="108" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" stroke="#171321" stroke-width="6" paint-order="stroke">${word}</text>` : ''}</svg>`;
+}
+const at = (x, y, size, rot, svg, delay = 0) => `<div class="fly" style="right:${x}px;top:${y}px;width:${size}px;height:${size}px;--r:${rot}deg;animation-delay:${delay}s">${svg}</div>`;
+const coin = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><circle cx="20" cy="20" r="11" fill="none" stroke="#fde68a" stroke-width="3"/><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="900" fill="#92400e">$</text></svg>';
+const gem = '<svg viewBox="0 0 40 40"><path d="M10 6h20l8 10-18 20L2 16z" fill="#67e8f9" stroke="#0e7490" stroke-width="2.500" stroke-linejoin="round"/><path d="M2 16h36M14 16l6 20 6-20-6-10z" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/></svg>';
+const trophy = '<svg viewBox="0 0 64 64"><path d="M16 6h32v18a16 16 0 01-32 0z" fill="#fde047" stroke="#a16207" stroke-width="3"/><path d="M16 12H6q0 16 14 17M48 12h10q0 16-14 17" fill="none" stroke="#fde047" stroke-width="5"/><path d="M28 39h8v10h-8zM18 49h28v9H18z" fill="#f59e0b" stroke="#a16207" stroke-width="2"/><path d="M32 12l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#fff"/></svg>';
+const gift = '<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="32" rx="5" fill="#f43f5e"/><rect x="4" y="18" width="56" height="13" rx="4" fill="#fb7185"/><path d="M28 18h8v40h-8z" fill="#fde047"/><path d="M32 18C18 20 12 6 22 6q8 0 10 12q2-12 10-12c10 0 4 14-10 12z" fill="#fde047" stroke="#a16207" stroke-width="2"/></svg>';
+const ticket = '<svg viewBox="0 0 64 64"><path d="M4 16h56v10a7 7 0 000 14v10H4V40a7 7 0 000-14z" fill="#c4b5fd" stroke="#5b21b6" stroke-width="3"/><path d="M42 18v30" stroke="#5b21b6" stroke-width="3" stroke-dasharray="4 4"/><text x="23" y="41" text-anchor="middle" font-size="22" font-weight="900" fill="#4c1d95">#</text></svg>';
+function gameArt(k) {
+  const disc = c => `<div class="disc p${c}"></div>`;
+  if (k === 'chess') return at(62, 8, 104, -8, piece('N')) + at(8, 30, 84, 12, piece('k'), .5) + at(152, 58, 50, -20, piece('P'), 1);
+  if (k === 'checkers') return at(70, 16, 70, -10, disc(0)) + at(16, 54, 62, 8, `<div class="disc p1">${CROWN}</div>`, .7) + at(142, 62, 38, 0, disc(0), 1.1) + at(20, 6, 34, 0, disc(1), .3);
+  if (k === 'c4') return at(84, 14, 52, 0, disc(0)) + at(36, 42, 58, 0, disc(2), .4) + at(8, 6, 38, 0, disc(0), .9) + at(130, 62, 40, 0, disc(2), 1.3);
+  return at(74, 14, 78, -12, cell(GAMES.ttt, 'x')) + at(10, 44, 66, 0, cell(GAMES.ttt, 'y'), .6) + at(152, 66, 32, 15, cell(GAMES.ttt, 'x'), 1);
 }
 
 /* ---------- sound */
@@ -295,58 +416,78 @@ const Chess = {
   depth: [1, 2, 3]
 };
 
+const CK = {back: 1, fly: 2, forced: 4, backMove: 8, most: 16, give: 32};
+const DIAG = [[-1,-1],[-1,1],[1,-1],[1,1]];
 const Checkers = {
   w: 8,
-  init() {
+  init(r = CK.forced) {
     const b = Array(64).fill('');
     for (let i = 0; i < 64; i++) if (((i >> 3) + i) & 1) b[i] = i < 24 ? 'b' : i > 39 ? 'r' : '';
-    return {b, t: 0, quiet: 0};
+    return {b, t: 0, quiet: 0, r};
   },
   own: (p, t) => p && p.toLowerCase() === (t ? 'b' : 'r'),
-  dirs(p) { return p === 'r' ? [[-1,-1],[-1,1]] : p === 'b' ? [[1,-1],[1,1]] : [[-1,-1],[-1,1],[1,-1],[1,1]]; },
-  jumps(b, i, p, path, taken, out) {
+  forward: (p, dr) => p.toLowerCase() === 'r' ? dr < 0 : dr > 0,
+  jumps(s, b, i, p, path, taken, out) {
     let more = false;
-    for (const [a, d] of this.dirs(p)) {
-      const r = (i >> 3) + a, c = (i & 7) + d, R = r + a, C = c + d;
-      if (!inside(R, C)) continue;
-      const m = r * 8 + c, to = R * 8 + C;
-      if (!b[m] || b[m].toLowerCase() === p.toLowerCase() || taken.includes(m) || (b[to] && to !== path[0])) continue;
-      more = true;
-      const crowned = p === p.toLowerCase() && R === (p === 'r' ? 0 : 7);
-      if (crowned) out.push({from: path[0], to, path: [...path, to], taken: [...taken, m]});
-      else this.jumps(b, to, p, [...path, to], [...taken, m], out);
+    const king = p !== p.toLowerCase(), flying = king && (s.r & CK.fly);
+    for (const [a, d] of DIAG) {
+      if (!king && !(s.r & CK.back) && !this.forward(p, a)) continue;
+      let r = (i >> 3) + a, c = (i & 7) + d;
+      while (flying && inside(r, c) && !b[r * 8 + c]) { r += a; c += d; }
+      if (!inside(r, c)) continue;
+      const m = r * 8 + c;
+      if (!b[m] || b[m].toLowerCase() === p.toLowerCase() || taken.includes(m)) continue;
+      for (let R = r + a, C = c + d; inside(R, C) && !b[R * 8 + C]; R += a, C += d) {
+        const to = R * 8 + C, crown = !king && R === (p === 'r' ? 0 : 7);
+        more = true;
+        if (crown && !(s.r & CK.back)) out.push({from: path[0], to, path: [...path, to], taken: [...taken, m]});
+        else this.jumps(s, b, to, crown && !(s.r & CK.most) ? p.toUpperCase() : p, [...path, to], [...taken, m], out);
+        if (!flying) break;
+      }
     }
     if (!more && taken.length) out.push({from: path[0], to: i, path, taken});
   },
   moves(s) {
-    const jumps = [], steps = [];
+    let caps = [];
+    const steps = [];
     s.b.forEach((p, i) => {
       if (!this.own(p, s.t)) return;
-      this.jumps(s.b, i, p, [i], [], jumps);
-      for (const [a, d] of this.dirs(p)) {
-        const r = (i >> 3) + a, c = (i & 7) + d;
-        if (inside(r, c) && !s.b[r * 8 + c]) steps.push({from: i, to: r * 8 + c});
+      const lifted = s.b.slice(); lifted[i] = '';
+      this.jumps(s, lifted, i, p, [i], [], caps);
+      const king = p !== p.toLowerCase();
+      for (const [a, d] of DIAG) {
+        if (!king && !(s.r & CK.backMove) && !this.forward(p, a)) continue;
+        for (let r = (i >> 3) + a, c = (i & 7) + d; inside(r, c) && !s.b[r * 8 + c]; r += a, c += d) {
+          steps.push({from: i, to: r * 8 + c});
+          if (!king || !(s.r & CK.fly)) break;
+        }
       }
     });
-    return jumps.length ? jumps : steps;
+    if ((s.r & CK.most) && caps.length) {
+      const most = Math.max(...caps.map(m => m.taken.length));
+      caps = caps.filter(m => m.taken.length === most);
+    }
+    return !caps.length || !(s.r & CK.forced) ? [...caps, ...steps] : caps;
   },
   apply(s, m) {
     const b = s.b.slice(); let p = b[m.from];
-    const man = p === p.toLowerCase();
+    const man = p === p.toLowerCase(), last = p.toLowerCase() === 'r' ? 0 : 7;
+    let crowned = (m.to >> 3) === last;
+    if ((s.r & CK.back) && !(s.r & CK.most) && m.path) crowned = crowned || m.path.slice(1).some(x => (x >> 3) === last);
     b[m.from] = ''; (m.taken || []).forEach(x => b[x] = '');
-    if (man && (m.to >> 3) === (p === 'r' ? 0 : 7)) p = p.toUpperCase();
+    if (man && crowned) p = p.toUpperCase();
     b[m.to] = p;
-    return {b, t: 1 - s.t, quiet: m.taken || man ? 0 : s.quiet + 1};
+    return {b, t: 1 - s.t, quiet: m.taken || man ? 0 : s.quiet + 1, r: s.r};
   },
-  result(s) { return !this.moves(s).length ? 1 - s.t : s.quiet >= 80 ? -1 : null; },
+  result(s) { return !this.moves(s).length ? (s.r & CK.give ? s.t : 1 - s.t) : s.quiet >= 80 ? -1 : null; },
   eval(s) {
     let e = 0;
     s.b.forEach((p, i) => {
       if (!p) return;
-      const x = p === p.toUpperCase() ? 180 : 100 + (p === 'r' ? 7 - (i >> 3) : i >> 3) * 4;
+      const x = p === p.toUpperCase() ? (s.r & CK.fly ? 320 : 180) : 100 + (p === 'r' ? 7 - (i >> 3) : i >> 3) * 4;
       e += this.own(p, s.t) ? x : -x;
     });
-    return e;
+    return s.r & CK.give ? -e : e;
   },
   dark: i => ((i >> 3) + i) & 1,
   depth: [1, 4, 7]
@@ -428,12 +569,15 @@ function bestMove(g, state, depth, ms = 1500) {
 const NAMES = {chess: 'Chess', checkers: 'Checkers', c4: 'Four in a Row', ttt: 'Tic-Tac-Toe'};
 const TIMES = [['1 min', 60, 0], ['3+2', 180, 2], ['5 min', 300, 0], ['10 min', 600, 0], ['No limit', 0, 0]];
 const STAKES = [0, 10, 20, 50, 100, 500];
-const EMOJI = ['👍', '👏', '😂', '😮', '😎', '😡', '😭', '🔥'], EMOJI_FUN = ['🤡', '💀', '🤯', '🥱', '🫡', '🐔', '👑', '🧠'];
+const EMOJI = ['👍', '👏', '🔥', '🤝'];
+const VARIANTS = [['Classic', 4], ['Russian', 7], ['Brazilian', 23], ['Giveaway', 36], ['Freestyle', 11]];
+const RULES = [[1, 'Capture backwards'], [2, 'Flying king (long diagonal)'], [4, 'Must capture'], [8, 'Walk backwards'], [16, 'Must take the most'], [32, 'Lose all your pieces to win']];
+const variantName = r => T((VARIANTS.find(v => v[1] === r) || ['Custom'])[0]);
 const ITEMS = {
   theme_gold: ['Wood board', 'gold'], theme_neon: ['Midnight board', 'neon'], theme_forest: ['Forest board', 'forest'], theme_rose: ['Rose board', 'rose'],
   frame_silver: ['Silver frame'], frame_gold: ['Gold frame'], frame_fire: ['Fire frame'],
   premium: ['Premium badge', 'Gold name with a star everywhere'], mentor: ['Mentor', '5 free hints in every game'],
-  emoji_fun: ['Emoji pack', EMOJI_FUN.slice(0, 5).join('')], fx_stars: ['Star shower', '⭐'], fx_gems: ['Diamond rain', '💎']
+  emoji_fun: ['Sticker pack', '5 more memes of Shady'], fx_stars: ['Star shower', '⭐'], fx_gems: ['Diamond rain', '💎']
 };
 
 async function api(action, extra = {}) {
@@ -457,7 +601,7 @@ function nameTag(p, extra = '') { const b = document.createElement('b'); b.textC
 function stop() {
   gen++; clearInterval(timer); clearTimeout(timer); clearInterval(clockTimer); hangUp();
   if (G && G.room && !G.over) api('leave', {room: G.room});
-  G = null; document.querySelectorAll('.modal,.float,.bit').forEach(x => x.remove());
+  G = null; document.querySelectorAll('.modal,.float,.bit,.vs,.shout,.spark').forEach(x => x.remove());
 }
 function modal(html) { const m = el(`<div class="modal"><div>${html}</div></div>`); document.body.append(m); return m.firstChild; }
 function ask(title, yes, no, fn) {
@@ -473,56 +617,72 @@ function header(title, back = home) {
 }
 function nav() {
   $('#nav').innerHTML = '';
-  for (const [k, label, fn] of [['play', 'Play', home], ['tasks', 'Tasks', tasks], ['rating', 'Rating', rating], ['shop', 'Shop', shop]])
-    $('#nav').append(btn(I[k] + T(label), () => { tab = k; fn(); }, tab === k ? 'on' : ''));
-}
-function thumb(k) {
-  const chess = ['r', '', 'k', '', '', 'n', '', 'q', 'P', '', 'Q', ''], checkers = ['', 'b', '', 'b', 'b', '', '', '', '', 'r', '', 'r'];
-  const four = ['', '', '', '', '', 'y', 'x', '', 'x', 'x', 'y', 'y'], xo = ['x', '', 'y', '', '', 'x', '', '', 'y', '', 'x', ''];
-  const marks = {chess, checkers, c4: four, ttt: xo}[k];
-  return marks.map((p, i) => `<div class="${k === 'chess' || k === 'checkers' ? ((i + (i / 4 | 0)) & 1 ? 'dk' : '') : 'dk'}">${cell(GAMES[k], p)}</div>`).join('');
+  const claim = (me.tasks || []).filter(t => !t.done && t.have >= t.need).length;
+  for (const [k, ic, label, fn] of [['tasks', 'tasks', 'Tasks', tasks], ['rating', 'rating', 'Rating', rating], ['play', 'play', 'Home', home], ['shop', 'shop', 'Shop', shop], ['gems', 'gem', 'Diamonds', buy]]) {
+    const b = btn(I[ic] + T(label), () => { tab = k; fn(); }, (tab === k ? 'on ' : '') + (k === 'play' ? 'mid' : ''));
+    if (k === 'tasks' && claim) b.append(el(`<em>${claim}</em>`));
+    $('#nav').append(b);
+  }
 }
 const timeLabel = base => T((TIMES.find(t => t[1] === base) || TIMES[4])[0]);
 function home() {
   stop(); tab = 'play';
   const xp = me.xp || 0, level = 1 + Math.floor(xp / 100);
-  screen(`<div class="card row" id="me"><div class="grow"><b id="nm"></b><div class="mute">${T('Level')} ${level} · <span id="coins">${me.coins || 0}</span>$</div><div class="bar"><i style="width:${xp % 100}%"></i></div></div>
-    <button class="chip gems" id="buy">${I.gem}<span id="gems">${me.diamonds || 0}</span> +</button></div>
-    <div class="row mute"><span class="grow"><span class="dot"></span><span id="on">${me.online || 1}</span> ${T('online')}</span><select id="lang"></select></div>
-    <h3>${T('Choose a game')}</h3><div class="games" id="g"></div><button class="primary" id="join">${T('Join a friend by code')}</button><div id="lobby"></div>`, true);
+  screen(`<div class="row" id="me"><div class="grow"><b id="nm"></b><div class="mute">${T('Level')} ${level}</div><div class="bar"><i style="width:${xp % 100}%"></i></div></div>
+      <div class="pill">${coin}<span id="coins"></span></div><button class="pill" id="buy">${gem}<span id="gems"></span> +</button></div>
+    <div class="ticker" id="ticker"></div>
+    <button class="banner b-season" id="season"><div class="art2">${at(20, 14, 96, 8, trophy)}${at(118, 24, 40, -14, gem, .6)}${at(128, 82, 30, 10, gem, 1.2)}${at(4, 92, 28, 0, gem, .9)}</div><em class="tag">🏆 ${me.ends || 7} ${T('days left')}</em><b>${T('Season prize')} 15 💎</b><small>${T('Win online and take the prize')}</small></button>
+    <div id="g"></div>
+    <div class="duo"><button class="tile" id="gift">${gift}<b>${T('Daily gift')}</b><span></span></button><button class="tile v" id="join">${ticket}<b>${T('Join by code')}</b><span>${T('Join')}</span></button></div>
+    <div class="row mute" style="margin-top:12px"><span class="grow"><span class="dot"></span><span id="on"></span> ${T('online')}</span><select id="lang"></select></div>
+    <div id="lobby"></div>`, true);
   view.className = 'enter';
   $('#nm').textContent = me.name || 'Player'; if (owns('premium')) $('#nm').className = 'prem';
   $('#me').prepend(avatar({name: me.name || 'Player', frame: me.frame})); $('#buy').onclick = buy;
+  $('#season').onclick = () => { tab = 'rating'; rating(); };
   for (const [v, label] of LANGS) $('#lang').add(new Option(label, v, false, v === lang));
   $('#lang').onchange = e => { lang = e.target.value; store.set('lang', lang); setDir(); home(); };
-  for (const k of Object.keys(GAMES)) $('#g').append(btn(`<div class="art">${thumb(k)}</div><span>${T(NAMES[k])}</span>`, () => setup(k), 'game'));
+  const tags = {chess: 'HOT', checkers: 'NEW'};
+  for (const k of Object.keys(GAMES)) {
+    const b = btn(`<div class="art2">${gameArt(k)}</div>${tags[k] ? `<em class="tag">${T(tags[k])}</em>` : ''}<b>${T(NAMES[k])}</b><small id="w-${k}"></small>`, () => setup(k), `banner game b-${k}`);
+    $('#g').append(b);
+  }
+  const t = (me.tasks || [])[0];
+  $('#gift span').textContent = !t ? T('Claim') : t.done ? T('Done') : `${T('Claim')} +${t.reward}$`;
+  $('#gift').onclick = async () => {
+    if (t && !t.done) { setMe(await api('claim', {task: 0})); confetti('🪙'); shout(`+${t.reward}$`); home(); } else { tab = 'tasks'; tasks(); }
+  };
   $('#join').onclick = joinScreen; fillLobby(); nav();
 }
 function fillLobby() {
   const box = $('#lobby'); if (!box) return;
   $('#on').textContent = me.online || 1; $('#coins').textContent = me.coins || 0; $('#gems').textContent = me.diamonds || 0;
+  const tick = $('#ticker'), keep = tick.scrollLeft; tick.innerHTML = '';
+  const item = (text, cls) => { const d = document.createElement('span'); d.textContent = text; d.className = cls; tick.append(d); };
+  for (const r of me.live || []) item(`● ${r.a} ⚔ ${r.b} · ${T(NAMES[r.game])}${r.stake ? ` · ${r.stake}$` : ''}`, 'live');
+  for (const f of me.feed || []) item(`🏆 ${f.name} · ${T(NAMES[f.game])}${f.won ? ` +${f.won}$` : ''}`, 'gold');
+  if (!tick.firstChild) { item(`🥇 15 💎 · 🥈 10 💎 · 🥉 5 💎`, 'gold'); item(T('Nobody is waiting. Start one!'), ''); }
+  tick.scrollLeft = keep;
+  for (const k of Object.keys(GAMES)) {
+    const n = (me.lobby || []).filter(r => r.game === k).length;
+    if ($('#w-' + k)) $('#w-' + k).textContent = n ? `🟢 ${n} ${T('waiting')}` : `${T('Play now')} ▸`;
+  }
   box.innerHTML = `<h3>${T('Open games')}</h3>`;
   for (const r of me.lobby || []) {
     const d = el('<div class="card row"><div class="grow"><div></div><div class="mute"></div></div></div>');
     d.prepend(avatar(r.host)); d.querySelector('.grow>div').append(nameTag(r.host));
-    d.querySelector('.mute').textContent = `${T(NAMES[r.game])} · ${timeLabel(r.base)}${r.stake ? ` · ${r.stake}$` : ''}`;
+    d.querySelector('.mute').textContent = `${T(NAMES[r.game])}${r.game === 'checkers' ? ` (${variantName(r.rules)})` : ''} · ${timeLabel(r.base)}${r.stake ? ` · ${r.stake}$` : ''}`;
     d.append(btn(T('Join'), () => enter(r.room), 'chip on'));
     box.append(d);
   }
   if (!(me.lobby || []).length) box.append(el(`<div class="mute center">${T('Nobody is waiting. Start one!')}</div>`));
-  if ((me.live || []).length) box.append(el(`<h3><span class="dot"></span>${T('Live now')}</h3>`));
-  for (const r of me.live || []) {
-    const d = el('<div class="card mute"></div>');
-    d.textContent = `${r.a} ⚔ ${r.b} · ${T(NAMES[r.game])}${r.stake ? ` · ${r.stake}$` : ''}`;
-    box.append(d);
-  }
 }
 /* joining somebody's room: a wager is always confirmed first */
 async function enter(code, quiet) {
   const p = await api('peek', {room: code});
   if (p.error) { if (!quiet) oops(p.error); return; }
   const go = async () => { const v = await api('join', {room: code}); if (v.error) return oops(v.error); online(v); };
-  if (p.stake) ask(`${p.host} · ${T(NAMES[p.game])} · ${T('Wager')} ${p.stake}$ (${T('Win')} ${p.stake * 1.8}$ / ${T('Lose')} ${p.stake / 10}$)`, 'Join', 'Cancel', go);
+  if (p.stake) ask(`${p.host} · ${T(NAMES[p.game])}${p.game === 'checkers' ? ` (${variantName(p.rules)})` : ''} · ${T('Wager')} ${p.stake}$ (${T('Win')} ${p.stake * 1.8}$ / ${T('Lose')} ${p.stake / 10}$)`, 'Join', 'Cancel', go);
   else await go();
 }
 function joinScreen() {
@@ -539,16 +699,26 @@ function chips(box, items, key, def) {
 }
 function setup(k) {
   stop(); const timed = k === 'chess' || k === 'checkers';
-  screen(`<div class="card"><h3>${T('Opponent')}</h3><div class="chips" id="m"></div>
+  screen(`<div class="hero b-${k}"><div class="art2">${gameArt(k)}</div><b>${T(NAMES[k])}</b></div>
+    <div class="card"><h3>${T('Opponent')}</h3><div class="chips" id="m"></div>
     <div id="botopts"><h3>${T('Difficulty')}</h3><div class="chips" id="lv"></div><h3>${T('You play')}</h3><div class="chips" id="sd"></div></div>
     <div id="bet"><h3>${T('Wager')} · ${me.coins || 0}$</h3><div class="chips" id="st"></div><div class="mute center" id="win"></div></div>
-    ${timed ? `<h3>${T('Time control')}</h3><div class="chips" id="tm"></div>` : ''}<button class="primary" id="go">${T('Start game')}</button></div>`);
+    ${k === 'checkers' ? `<h3>${T('Rules')}</h3><div class="chips" id="vr"></div><div id="rl"></div>` : ''}
+    ${timed ? `<h3>${T('Time control')}</h3><div class="chips" id="tm"></div>` : ''}<button class="primary" id="go">▶ ${T('Start game')}</button></div>`);
   header(NAMES[k]);
   const sides = k === 'chess' ? ['White', 'Black', 'Random'] : ['First', 'Second', 'Random'];
   const mode = chips($('#m'), ['Bot', 'Online', 'Friend', 'Two players'].map(T), 'mode', 0);
   const level = chips($('#lv'), ['Easy', 'Medium', 'Hard'].map(T), 'level', 1), side = chips($('#sd'), sides.map(T), 'side', 0);
   const stake = chips($('#st'), STAKES.map(s => s ? s + '$' : T('Free')), 'stake', 0);
   const time = timed ? chips($('#tm'), TIMES.map(t => T(t[0])), 'time', 3) : () => 4;
+  let rules = k === 'checkers' ? +store.get('rules', 4) & 63 : 4;
+  const paintRules = () => {
+    if (k !== 'checkers') return;
+    store.set('rules', rules); $('#vr').innerHTML = ''; $('#rl').innerHTML = '';
+    for (const [name, r] of VARIANTS) $('#vr').append(btn(T(name), () => { rules = r; paintRules(); }, r === rules ? 'on' : ''));
+    for (const [bit, label] of RULES) $('#rl').append(btn(`<i></i><span>${T(label)}</span>`, () => { rules ^= bit; paintRules(); }, 'rules' + (rules & bit ? ' on' : '')));
+  };
+  paintRules();
   const show = () => {
     $('#botopts').hidden = mode() !== 0; $('#bet').hidden = mode() !== 1 && mode() !== 2;
     const s = STAKES[stake()]; $('#win').textContent = s ? `${T('Win')} ${s * 1.8}$ · ${T('Lose')} ${s / 10}$` : '';
@@ -556,23 +726,25 @@ function setup(k) {
   $('#m').addEventListener('click', show); $('#st').addEventListener('click', show); show();
   $('#go').onclick = () => {
     const [, base, inc] = TIMES[time()];
-    if (mode() === 0) play(k, {ai: level(), side: side() === 2 ? rnd([0, 1]) : side(), base, inc});
-    else if (mode() === 3) play(k, {local: true, base, inc});
-    else lobby(k, mode() === 1 ? 'quick' : 'create', base, inc, STAKES[stake()]);
+    if (mode() === 0) play(k, {ai: level(), side: side() === 2 ? rnd([0, 1]) : side(), base, inc, rules});
+    else if (mode() === 3) play(k, {local: true, base, inc, rules});
+    else lobby(k, mode() === 1 ? 'quick' : 'create', base, inc, STAKES[stake()], rules);
   };
 }
-const online = v => play(v.game, {room: v.room, side: v.me, opp: v.players[1 - v.me], base: v.base, inc: v.inc, stake: v.stake, start: v.start, skew: v.now - Date.now()});
-async function lobby(k, how, base, inc, stake = 0) {
+const online = v => play(v.game, {room: v.room, side: v.me, opp: v.players[1 - v.me], base: v.base, inc: v.inc, stake: v.stake, rules: v.rules, start: v.start, skew: v.now - Date.now()});
+async function lobby(k, how, base, inc, stake = 0, rules = 4) {
   stop(); const id = gen;
   screen('<div class="card center" id="w"><div class="spin"></div></div>'); header(NAMES[k], () => setup(k));
-  const r = await api(how, {game: k, base, inc, stake});
+  const r = await api(how, {game: k, base, inc, stake, rules});
   if (id !== gen) return;
   if (r.error) { oops(r.error); return setup(k); }
   if (r.ready) return online(r);
   G = {room: r.room};
-  $('#w').innerHTML = how === 'create' ? `<div class="mute">${T('Room code')}</div><div class="code">${r.room}</div><div class="spin"></div><p class="mute">${T('Waiting for your friend…')}</p>` : `<div class="spin"></div><p>${T('Looking for an opponent…')}</p>`;
+  const face = `<div style="width:130px;height:140px;margin:0 auto">${sticker('hmm', false)}</div>`;
+  $('#w').innerHTML = face + (how === 'create' ? `<div class="mute">${T('Room code')}</div><div class="code">${r.room}</div><div class="spin"></div><p class="mute">${T('Waiting for your friend…')}</p>` : `<div class="spin"></div><p>${T('Looking for an opponent…')}</p>`);
+  if (k === 'checkers') $('#w').append(el(`<div class="mute">${T('Rules')}: ${variantName(rules)}</div>`));
   if (stake) $('#w').append(el(`<div class="mute">${T('Wager')} ${stake}$ · ${T('Win')} ${stake * 1.8}$</div>`));
-  if (how === 'create' && me.bot) $('#w').append(btn(T('Send invite'), () => {
+  if (me.bot) $('#w').append(btn(T('Invite a friend'), () => {
     const url = 'https://t.me/share/url?url=' + encodeURIComponent(`https://t.me/${me.bot}?start=join_${r.room}`) + '&text=' + encodeURIComponent(`${T('Play with me!')} ${T(NAMES[k])}`);
     if (tg) tg.openTelegramLink(url);
   }, 'primary'));
@@ -587,9 +759,44 @@ async function lobby(k, how, base, inc, stake = 0) {
 /* ---------- effects */
 function float(text, p) {
   const bar = $(G.flip === (p === 1) ? '#bottom' : '#top'); if (!bar) return;
-  const r = bar.getBoundingClientRect(), f = el('<div class="float"></div>');
-  f.textContent = text; f.style.left = r.left + 40 + Math.random() * r.width / 2 + 'px'; f.style.top = r.top - 10 + 'px';
-  document.body.append(f); setTimeout(() => f.remove(), 1800); beep(880, .08, 'sine');
+  const r = bar.getBoundingClientRect(), f = el('<div class="float"></div>'), id = text.slice(2);
+  if (text.startsWith('s:') && STICKERS[id]) f.innerHTML = sticker(id); else { f.textContent = text; f.classList.add('txt'); }
+  f.style.left = r.left + 30 + Math.random() * r.width / 2 + 'px'; f.style.top = Math.max(60, r.top - 40) + 'px';
+  document.body.append(f); setTimeout(() => f.remove(), 2200); beep(880, .08, 'sine'); setTimeout(() => beep(1175, .1, 'sine'), 90);
+}
+function shout(text) { const d = el('<div class="shout"></div>'); d.textContent = text; document.body.append(d); setTimeout(() => d.remove(), 1100); }
+function burst(box, color) {
+  const r = box.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let i = 0; i < 14; i++) {
+    const d = el('<div class="spark"></div>'), a = i / 14 * 6.3, far = 30 + Math.random() * 35;
+    d.style.cssText = `left:${x}px;top:${y}px;background:${i % 2 ? color : '#fde047'}`; document.body.append(d);
+    d.animate([{transform: 'none', opacity: 1}, {transform: `translate(${Math.cos(a) * far}px,${Math.sin(a) * far}px) scale(.2)`, opacity: 0}], {duration: 550, easing: 'ease-out'}).onfinish = () => d.remove();
+  }
+}
+const cellAt = i => $('#board').children[G.flip ? G.s.b.length - 1 - i : i];
+/* slides the moved piece, explodes the captured ones and calls out big moments */
+function juice(m, before) {
+  if (!$('#board')) return;
+  const target = cellAt(m.to), piece_ = target && target.querySelector(':scope>svg,:scope>.disc');
+  if (piece_ && m.from !== undefined) {
+    const end = target.getBoundingClientRect();
+    const frames = (m.path || [m.from, m.to]).map(i => { const r = cellAt(i).getBoundingClientRect(); return {transform: `translate(${r.left - end.left}px,${r.top - end.top}px)`}; });
+    piece_.classList.remove('pop');
+    piece_.animate(frames, {duration: 170 * (frames.length - 1) + 60, easing: 'ease-in-out'});
+  }
+  const lost = m.taken || (G.g === Chess && before.b[m.to] ? [m.to] : G.g === Chess && m.to === before.ep && before.b[m.from].toLowerCase() === 'p' ? [m.to + (before.t ? -8 : 8)] : []);
+  lost.forEach((i, n) => setTimeout(() => { if (G && $('#board')) { burst(cellAt(i), '#ef4444'); beep(200 + n * 60, .1, 'square'); } }, 150 + n * 150));
+  const promoted = m.from !== undefined && before.b[m.from] !== G.s.b[m.to];
+  if (promoted) { shout(T(G.g === Chess ? 'QUEEN!' : 'KING!')); burst(target, '#a78bfa'); [660, 880, 1320].forEach((f, i) => setTimeout(() => beep(f, .12), i * 90)); }
+  else if (lost.length > 1) shout(T(lost.length > 2 ? 'COMBO!' : 'DOUBLE!'));
+  else if (G.g === Chess && G.g.inCheck(G.s.b, G.s.t)) shout(T('Check!'));
+}
+function intro() {
+  const a = {name: me.name || 'You', frame: me.frame, premium: owns('premium')};
+  const b = G.local ? {name: T('Friend')} : G.room ? G.opp : {name: T('Bot')};
+  const d = el('<div class="vs"><div class="who"></div><strong>VS</strong><div class="who"></div></div>');
+  d.querySelectorAll('.who').forEach((w, i) => { const p = i ? b : a; w.append(avatar(p), nameTag(p)); });
+  document.body.append(d); setTimeout(() => d.remove(), 1700); [392, 523, 659].forEach((f, i) => setTimeout(() => beep(f, .12), i * 130));
 }
 function confetti(fx) {
   for (let i = 0; i < 70; i++) {
@@ -610,10 +817,10 @@ function tray() {
   if (!reactions()) return ask(T('Unlock reactions?'), 'Accept', 'Cancel', () => { store.set('react', '1'); reactButton(); });
   const box = $('#tray'); if (box.firstChild) return box.innerHTML = '';
   const d = el('<div class="card tray"></div>');
-  for (const e of owns('emoji_fun') ? [...EMOJI, ...EMOJI_FUN] : EMOJI) d.append(btn(e, async () => {
-    box.innerHTML = ''; const r = await send('emoji', e); if (G && r.ok) float(e, G.side);
-  }));
-  d.append(btn('🔒 ' + T('Lock reactions'), () => { store.set('react', '0'); box.innerHTML = ''; reactButton(); }, 'mute'));
+  const put = async e => { box.innerHTML = ''; const r = await send('emoji', e); if (G && r.ok) float(e, G.side); };
+  for (const id of owns('emoji_fun') ? [...FREE_STICKERS, ...PACK_STICKERS] : FREE_STICKERS) d.append(btn(sticker(id), () => put('s:' + id)));
+  for (const e of EMOJI) d.append(btn(e, () => put(e), 'emo'));
+  d.append(btn('🔒 ' + T('Lock reactions'), () => { store.set('react', '0'); box.innerHTML = ''; reactButton(); }, 'wide mute'));
   box.append(d);
 }
 /* chat and voice both need a yes from the other side; three requests per match */
@@ -709,7 +916,7 @@ const posKey = s => s.b.join() + s.t + (s.castle || '') + (s.ep ?? '');
 
 function play(k, opt) {
   stop(); const g = GAMES[k], id = gen;
-  const s = g.init();
+  const s = g.init(opt.rules);
   G = {side: 0, ...opt, k, g, s, sel: -1, hint: null, last: null, seen: 0, eseen: 0, hints: 0, over: false, past: [], log: [], keys: [posKey(s)],
     left: [opt.base * 1000, opt.base * 1000], turnStart: opt.start || Date.now() + (opt.skew || 0)};
   G.flip = (k === 'chess' || k === 'checkers') && !G.local && G.side === 1;
@@ -719,6 +926,7 @@ function play(k, opt) {
   if (k === 'c4') board.className = 'four';
   if (k === 'ttt') board.className = 'xo';
   header(NAMES[k], leave);
+  if (k === 'checkers') $('h2').textContent += ` · ${variantName(s.r)}`;
   if (G.stake) $('h2').textContent += ` · ${G.stake}$`;
   const tool = (box, name, ic, label, fn) => { const b = btn(ic + T(label), fn); b.id = name; $(box).append(b); };
   if (!G.stake) tool('#tools', 'hint', I.bulb, 'Hint', hint);
@@ -763,6 +971,7 @@ function play(k, opt) {
   }
   if (G.base) clockTimer = setInterval(tick, 200);
   draw();
+  intro();
   botMove();
 }
 function leave() {
@@ -806,6 +1015,11 @@ function playerBar(box, p) {
     box.querySelector('.taken').innerHTML = lost.map(x => cell(G.g, x)).join('');
   }
 }
+function winLine() {
+  const g = G.g;
+  for (const l of lines(g.w, g.h, G.k === 'c4' ? 4 : 3)) if (G.s.b[l[0]] && l.every(i => G.s.b[i] === G.s.b[l[0]])) return l;
+  return [];
+}
 function draw() {
   const {g, s} = G, moves = myTurn() ? g.moves(s) : [];
   const targets = G.sel >= 0 ? moves.filter(m => m.from === G.sel).map(m => m.to) : [];
@@ -820,6 +1034,7 @@ function draw() {
     d.innerHTML = cell(g, s.b[i]);
     if (G.fresh && G.last && G.last.to === i && d.firstChild) d.firstChild.classList.add(g === GAMES.c4 ? 'drop' : 'pop');
     if (grid && (n % 8 === 0 || n >= 56)) d.append(el(`<small>${n >= 56 ? 'abcdefgh'[i % 8] : 8 - (i >> 3)}</small>`));
+    if (G.over && (g === GAMES.c4 || g === GAMES.ttt) && winLine().includes(i)) d.classList.add('win');
     d.onclick = () => tap(i);
     board.append(d);
   });
@@ -841,7 +1056,7 @@ function tap(i) {
     const m = moves.find(x => G.k === 'c4' ? x.to % 7 === i % 7 : x.to === i);
     return m && commit(m);
   }
-  const found = G.sel >= 0 ? moves.filter(x => x.from === G.sel && x.to === i) : [];
+  const found = G.sel >= 0 ? moves.filter(x => x.from === G.sel && x.to === i).sort((a, b) => (b.taken || []).length - (a.taken || []).length) : [];
   if (found.length && G.g === Chess && G.s.b[G.sel].toLowerCase() === 'p' && (i < 8 || i > 55)) {
     const m = modal(`<b>${T('Promote to')}</b><div class="promo"></div>`), turn = G.s, from = G.sel;
     for (const p of ['q', 'r', 'b', 'n']) m.querySelector('.promo').append(btn(piece(G.s.t ? p : p.toUpperCase()), () => {
@@ -869,14 +1084,15 @@ async function commit(m, serverTime) {
   if (G.base && (G.room || G.log.length)) G.left[mover] += G.inc * 1000 - (at - G.turnStart);
   G.turnStart = at;
   G.log.push(note(G.g, G.s, m));
-  const capture = m.taken || (G.g === Chess && G.s.b[m.to]);
+  const capture = m.taken || (G.g === Chess && G.s.b[m.to]), before = G.s;
   G.s = G.g.apply(G.s, m); G.sel = -1; G.hint = null; G.last = m; G.fresh = true;
   G.keys.push(posKey(G.s));
   beep(capture ? 220 : 440, capture ? .12 : .06); buzz();
   const board = $('#board'); board.classList.remove('shake'); if (capture) { void board.offsetWidth; board.classList.add('shake'); }
   const res = G.g.result(G.s), repeat = G.g === Chess && G.keys.filter(x => x === G.keys.at(-1)).length >= 3;
-  if (!G.room && (res !== null || repeat)) return finish(res ?? -1, repeat && res === null ? 'Repetition' : res === -1 ? '' : G.g === Chess ? 'Checkmate' : '');
   draw();
+  juice(m, before);
+  if (!G.room && (res !== null || repeat)) return finish(res ?? -1, repeat && res === null ? 'Repetition' : res === -1 ? '' : G.g === Chess ? 'Checkmate' : '');
   botMove();
 }
 function botMove() {
@@ -911,12 +1127,17 @@ function finish(winner, why) {
   document.querySelectorAll('.modal').forEach(x => x.remove());
   draw();
   if (won || (G.local && winner >= 0)) confetti(winFx());
+  const face = winner === -3 ? 'hmm' : winner === -1 ? 'bruh' : G.local || won ? rnd(['ez', 'gg', 'lol']) : rnd(['nooo', 'rage', 'wow']);
   [523, 659, won || G.local ? 784 : 392].forEach((f, i) => setTimeout(() => beep(f, .15), i * 120));
-  const m = modal(`<h2></h2><div class="mute"></div><div class="code"></div><button class="primary">${T('Play again')}</button><button>${T('Change settings')}</button><button>${T('Look at the board')}</button>`);
+  const gone = G;
+  setTimeout(() => {
+  if (G !== gone) return;
+  const m = modal(`<div class="mascot">${sticker(face)}</div><h2></h2><div class="mute"></div><div class="code"></div><button class="primary">${T('Play again')}</button><button>${T('Change settings')}</button><button>${T('Look at the board')}</button>`);
   m.querySelector('h2').textContent = (won ? '🏆 ' : '') + head; m.querySelector('.mute').textContent = T(why); m.querySelector('.code').textContent = pay;
   const [again, change, look] = m.querySelectorAll('button'), old = {...G};
-  again.onclick = () => old.room ? lobby(old.k, 'quick', old.base, old.inc, old.stake) : play(old.k, {ai: old.ai, side: old.side, local: old.local, base: old.base, inc: old.inc});
+  again.onclick = () => old.room ? lobby(old.k, 'quick', old.base, old.inc, old.stake, old.rules) : play(old.k, {ai: old.ai, side: old.side, local: old.local, base: old.base, inc: old.inc, rules: old.rules});
   change.onclick = () => setup(old.k); look.onclick = () => m.parentNode.remove();
+  }, 900);
 }
 async function hint() {
   if (!myTurn() || G.hint || G.asking || G.stake) return;
@@ -944,7 +1165,7 @@ function line(title, sub, button, fn, lead) {
 }
 const heading = text => el(`<h3>${text}</h3>`);
 function tasks() {
-  stop(); const list = page('Daily tasks');
+  stop(); tab = 'tasks'; const list = page('Daily tasks');
   if (me.streak) list.append(el(`<div class="center" style="color:var(--gold)">🔥 ${me.streak} ${T('days in a row')}</div>`));
   (me.tasks || []).forEach((t, i) => {
     const ready = !t.done && t.have >= t.need;
@@ -978,7 +1199,7 @@ function preview(it) {
   } else if (it.kind === 'frame') pv.append(avatar({name: me.name || 'A', frame: it.id}));
   else if (it.id === 'premium') pv.append(nameTag({name: (me.name || 'You').slice(0, 7), premium: true}));
   else if (it.id === 'mentor') pv.textContent = '💡×5';
-  else if (it.id === 'emoji_fun') pv.textContent = '🤡💀🤯';
+  else if (it.id === 'emoji_fun') pv.innerHTML = `<div class="row2">${['clown', 'king', 'rip'].map(x => sticker(x, false)).join('')}</div>`;
   else { pv.textContent = extra + extra + extra; pv.onclick = () => confetti(extra); }
   return pv;
 }
@@ -989,17 +1210,18 @@ async function get(it) {
 }
 function shop(keep) {
   const y = keep === true ? window.scrollY : 0;
-  stop(); const list = page('Shop');
+  stop(); tab = 'shop'; const list = page('Shop');
   list.append(el(`<div class="row"><b class="grow">${me.coins || 0}$</b><b>${me.diamonds || 0} 💎</b></div>`), btn(T('Buy diamonds'), buy, 'primary'));
   const theme = store.get('theme', '');
   for (const [kind, title] of [['perk', 'Perks'], ['board', 'Boards'], ['frame', 'Frames'], ['effect', 'Win effects']]) {
     list.append(heading(T(title)));
-    const items = (me.shop || []).filter(x => x.kind === kind);
+    const items = (me.shop || []).filter(x => x.kind === kind), grid = el('<div class="shopgrid"></div>');
     if (kind === 'board') items.unshift({id: '', kind, owned: true});
     for (const it of items) {
       const [name, desc] = it.id ? ITEMS[it.id] : ['Silver board'];
       const price = `${it.price}${it.cur === 'gems' ? ' 💎' : '$'}`;
-      let label = it.owned ? T('Owned') : T('Buy'), fn = it.owned ? null : () => ask(`${T(name)} · ${price}`, 'Buy', 'Cancel', () => get(it));
+      let label = price, fn = () => ask(`${T(name)} · ${price}`, 'Buy', 'Cancel', () => get(it));
+      if (it.owned) { label = T('Owned'); fn = null; }
       if (it.owned && kind === 'board') {
         const value = it.id ? desc : '';
         label = T(theme === value ? 'In use' : 'Use');
@@ -1010,15 +1232,18 @@ function shop(keep) {
         label = T(on ? 'Remove' : 'Use');
         fn = async () => { setMe(await api('frame', {item: on ? '' : it.id})); shop(true); };
       }
-      const sub = [kind === 'perk' ? (it.id === 'emoji_fun' ? desc : T(desc)) : '', it.owned ? '' : price].filter(Boolean).join(' · ');
-      list.append(line(T(name), sub, label, fn, preview(it)));
+      const card = el('<div class="card item"><b></b><div class="mute"></div></div>');
+      card.prepend(preview(it)); card.querySelector(':scope>b').textContent = T(name);
+      card.querySelector('.mute').textContent = kind === 'perk' ? T(desc) : '';
+      const b = btn(label, fn); b.disabled = !fn; card.append(b); grid.append(card);
     }
+    list.append(grid);
   }
   list.append(el(`<div class="mute center">${T('Virtual items. No cash value. Terms: /terms in the bot')}</div>`));
   window.scrollTo(0, y);
 }
 function buy() {
-  stop(); const list = page('Diamonds');
+  stop(); tab = 'gems'; const list = page('Diamonds');
   (me.packs || []).forEach((p, i) => list.append(line(`${p.d} ${T('diamonds')}`, T('Paid with Telegram Stars'), `${p.s} ⭐`, async () => {
     const r = await api('buy', {pack: i});
     if (r.error) return toast('Payment unavailable');

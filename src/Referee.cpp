@@ -65,7 +65,13 @@ State apply(const State& s, const Move& m) {
         for (int x : m.taken) {
             b[x] = '.';
         }
-        if (man && m.to / 8 == (low(p) == 'r' ? 0 : 7)) {
+        bool crowned = m.to / 8 == (low(p) == 'r' ? 0 : 7);
+        if ((s.rules & BACK_CAPTURE) && !(s.rules & MOST_CAPTURE)) {
+            for (size_t i = 1; i < m.path.size(); ++i) {
+                crowned = crowned || m.path[i] / 8 == (low(p) == 'r' ? 0 : 7);
+            }
+        }
+        if (man && crowned) {
             p = static_cast<char>(std::toupper(p));
         }
         b[m.to] = p;
@@ -179,37 +185,47 @@ void chessMoves(const State& s, std::vector<Move>& out) {
 }
 
 // ---------------------------------------------------------------- checkers
-std::vector<std::pair<int, int>> dirs(char p) {
-    if (p == 'r') {
-        return {{-1, -1}, {-1, 1}};
-    }
-    if (p == 'b') {
-        return {{1, -1}, {1, 1}};
-    }
-    return {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
-}
+const int DIAG[4][2] = {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
 
-void jumps(const std::string& b, int i, char p, std::vector<int> path, std::vector<int> taken, std::vector<Move>& out) {
-    bool more = false;
-    for (auto& d : dirs(p)) {
-        int r = i / 8 + d.first, c = i % 8 + d.second, R = r + d.first, C = c + d.second;
-        if (!inside(R, C)) {
+bool forward(char p, int dr) { return low(p) == 'r' ? dr < 0 : dr > 0; }
+
+// b has the moving piece already lifted off the board
+void jumps(const State& s, const std::string& b, int i, char p, std::vector<int> path, std::vector<int> taken,
+           std::vector<Move>& out) {
+    bool more = false, king = p != low(p), flying = king && (s.rules & FLYING_KING);
+    for (auto& d : DIAG) {
+        if (!king && !(s.rules & BACK_CAPTURE) && !forward(p, d[0])) {
             continue;
         }
-        int m = r * 8 + c, to = R * 8 + C;
-        if (b[m] == '.' || low(b[m]) == low(p) || std::find(taken.begin(), taken.end(), m) != taken.end() ||
-            (b[to] != '.' && to != path[0])) {
+        int r = i / 8 + d[0], c = i % 8 + d[1];
+        while (flying && inside(r, c) && b[r * 8 + c] == '.') {
+            r += d[0];
+            c += d[1];
+        }
+        if (!inside(r, c)) {
             continue;
         }
-        more = true;
-        auto path2 = path;
-        auto taken2 = taken;
-        path2.push_back(to);
-        taken2.push_back(m);
-        if (p == low(p) && R == (p == 'r' ? 0 : 7)) {
-            out.push_back({path[0], to, path2, taken2, 0});
-        } else {
-            jumps(b, to, p, path2, taken2, out);
+        int m = r * 8 + c;
+        if (b[m] == '.' || low(b[m]) == low(p) || std::find(taken.begin(), taken.end(), m) != taken.end()) {
+            continue;
+        }
+        for (int R = r + d[0], C = c + d[1]; inside(R, C) && b[R * 8 + C] == '.'; R += d[0], C += d[1]) {
+            int to = R * 8 + C;
+            more = true;
+            auto path2 = path;
+            auto taken2 = taken;
+            path2.push_back(to);
+            taken2.push_back(m);
+            bool crown = !king && R == (p == 'r' ? 0 : 7);
+            if (crown && !(s.rules & BACK_CAPTURE)) {
+                out.push_back({path[0], to, path2, taken2, 0});   // crowning ends the move
+            } else {
+                char next = crown && !(s.rules & MOST_CAPTURE) ? static_cast<char>(std::toupper(p)) : p;
+                jumps(s, b, to, next, path2, taken2, out);
+            }
+            if (!flying) {
+                break;
+            }
         }
     }
     if (!more && !taken.empty()) {
@@ -218,22 +234,38 @@ void jumps(const std::string& b, int i, char p, std::vector<int> path, std::vect
 }
 
 void checkersMoves(const State& s, std::vector<Move>& out) {
-    std::vector<Move> steps;
+    std::vector<Move> caps, steps;
     for (int i = 0; i < 64; ++i) {
         char p = s.b[i];
         if (p == '.' || low(p) != (s.t ? 'b' : 'r')) {
             continue;
         }
-        jumps(s.b, i, p, {i}, {}, out);
-        for (auto& d : dirs(p)) {
-            int r = i / 8 + d.first, c = i % 8 + d.second;
-            if (inside(r, c) && s.b[r * 8 + c] == '.') {
+        std::string lifted = s.b;
+        lifted[i] = '.';
+        jumps(s, lifted, i, p, {i}, {}, caps);
+        bool king = p != low(p);
+        for (auto& d : DIAG) {
+            if (!king && !(s.rules & BACK_MOVE) && !forward(p, d[0])) {
+                continue;
+            }
+            for (int r = i / 8 + d[0], c = i % 8 + d[1]; inside(r, c) && s.b[r * 8 + c] == '.'; r += d[0], c += d[1]) {
                 steps.push_back({i, r * 8 + c, {}, {}, 0});
+                if (!king || !(s.rules & FLYING_KING)) {
+                    break;
+                }
             }
         }
     }
-    if (out.empty()) {
-        out = steps;
+    if ((s.rules & MOST_CAPTURE) && !caps.empty()) {
+        size_t most = 0;
+        for (const Move& m : caps) {
+            most = std::max(most, m.taken.size());
+        }
+        caps.erase(std::remove_if(caps.begin(), caps.end(), [&](const Move& m) { return m.taken.size() < most; }), caps.end());
+    }
+    out = caps;
+    if (caps.empty() || !(s.rules & FORCED)) {
+        out.insert(out.end(), steps.begin(), steps.end());
     }
 }
 
@@ -267,9 +299,10 @@ std::string key(const State& s) { return s.b + std::to_string(s.t) + s.castle + 
 
 }  // namespace
 
-State start(const std::string& game) {
+State start(const std::string& game, int rules) {
     State s;
     s.game = game;
+    s.rules = rules;
     if (game == "c4") {
         s.w = 7;
         s.h = 6;
@@ -347,7 +380,10 @@ int result(const State& s) {
         return s.b.find('.') == std::string::npos ? -1 : -2;
     }
     if (moves(s).empty()) {
-        return s.game == "checkers" || inCheck(s.b, s.t) ? 1 - s.t : -1;
+        if (s.game == "checkers") {
+            return (s.rules & GIVEAWAY) ? s.t : 1 - s.t;
+        }
+        return inCheck(s.b, s.t) ? 1 - s.t : -1;
     }
     if (s.game == "checkers") {
         return s.quiet >= 80 ? -1 : -2;

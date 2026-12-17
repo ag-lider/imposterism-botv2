@@ -32,7 +32,7 @@ long thisWeek() { return (today() + 3) / 7; }                                   
 // ------------------------------------------------ saved data (data/arena.json)
 // players: id -> {name,xp,wins,day,games,dayWins,claimed,frame}
 json db = {{"players", json::object()}, {"week", 0}, {"points", json::object()}, {"pairs", json::array()},
-           {"escrow", json::object()}, {"winners", json::array()}};
+           {"escrow", json::object()}, {"feed", json::array()}, {"winners", json::array()}};
 
 void save() {
     std::error_code ec;
@@ -131,7 +131,7 @@ struct Room {
     int64_t id[2] = {0, 0};
     std::string name[2];
     bool open = false;          // listed in the lobby
-    int base = 0, inc = 0, stake = 0;
+    int base = 0, inc = 0, stake = 0, rules = 4;
     long long start = 0, lastMove = 0, left[2] = {0, 0}, seen[2] = {0, 0}, overAt = 0;
     int winner = -2;            // -2 playing, -1 draw, -3 cancelled
     ref::State board;
@@ -194,6 +194,16 @@ void finish(Room& r, int winner, const std::string& why) {
         int pay = winner < 0 ? s : winner == p ? s * 18 / 10 : s / 10;
         hold(r.id[p], -s);
         g_store->addMoney(r.id[p], r.name[p], pay);
+    }
+    if (winner >= 0 && r.start) {
+        json entry = json::object();
+        entry["name"] = r.name[winner];
+        entry["game"] = r.game;
+        entry["won"] = s * 18 / 10;
+        db["feed"].insert(db["feed"].begin(), entry);
+        while (db["feed"].size() > 12) {
+            db["feed"].erase(db["feed"].size() - 1);
+        }
     }
     if (winner != -3 && r.start) {
         addGame(r.id[0], winner == 0);
@@ -288,7 +298,7 @@ json card(int64_t uid, const std::string& name) {
 
 json view(const std::string& code, Room& r, int me, const json& q) {
     json out = {{"room", code}, {"game", r.game}, {"me", me}, {"ready", r.start != 0}, {"base", r.base}, {"inc", r.inc},
-                {"stake", r.stake}, {"start", r.start}, {"now", nowMs()}, {"winner", r.winner}, {"why", r.why},
+                {"stake", r.stake}, {"rules", r.rules}, {"start", r.start}, {"now", nowMs()}, {"winner", r.winner}, {"why", r.why},
                 {"chat", r.chat}, {"voice", r.voice}, {"chatAsk", r.chatAsk}, {"voiceAsk", r.voiceAsk},
                 {"chatLeft", 3 - r.chatTries[me]}, {"voiceLeft", 3 - r.voiceTries[me]}, {"coins", g_store->balance(r.id[me])}};
     json players = json::array();
@@ -334,6 +344,7 @@ json enter(const json& q, int64_t uid, const std::string& name) {
     int inc = std::max(0, std::min(60, q.value("inc", 0)));
     int stake = q.value("stake", 0);
     std::string game = q.value("game", "");
+    int rules = game == "checkers" ? q.value("rules", 4) & 63 : 4;
     if (game != "chess" && game != "checkers" && game != "c4" && game != "ttt") {
         return {{"error", "game"}};
     }
@@ -348,7 +359,7 @@ json enter(const json& q, int64_t uid, const std::string& name) {
         for (auto& e : rooms) {
             Room& r = e.second;
             if (r.open && r.winner == -2 && r.game == game && r.id[0] != uid && r.base == base && r.inc == inc &&
-                r.stake == stake && nowMs() - r.seen[0] < 15000) {
+                r.stake == stake && r.rules == rules && nowMs() - r.seen[0] < 15000) {
                 if (!takeStake(uid, stake)) {
                     return {{"error", "coins"}};
                 }
@@ -368,9 +379,10 @@ json enter(const json& q, int64_t uid, const std::string& name) {
     r.base = base;
     r.inc = inc;
     r.stake = stake;
+    r.rules = rules;
     r.open = a == "quick";
     r.seen[0] = nowMs();
-    r.board = ref::start(game);
+    r.board = ref::start(game, rules);
     return view(code, r, 0, q);
 }
 
@@ -412,7 +424,7 @@ json event(Room& r, int p, const json& q) {
         return json{{"ok", true}};
     };
     if (k == "emoji") {
-        if (now - r.lastEvent[p] < 1200 || v.empty() || v.size() > 16) {
+        if (now - r.lastEvent[p] < 1200 || v.empty() || v.size() > 16 || v.find('<') != std::string::npos) {
             return {{"error", "slow"}};
         }
         r.lastEvent[p] = now;
@@ -498,7 +510,7 @@ json me(int64_t uid, const std::string& name) {
         }
         if (r.open && r.id[0] != uid && nowMs() - r.seen[0] < 15000 && lobby.size() < 30) {
             lobby.push_back({{"room", e.first}, {"game", r.game}, {"host", card(r.id[0], r.name[0])},
-                             {"base", r.base}, {"inc", r.inc}, {"stake", r.stake}});
+                             {"base", r.base}, {"inc", r.inc}, {"stake", r.stake}, {"rules", r.rules}});
         } else if (r.start && live.size() < 10) {
             live.push_back({{"game", r.game}, {"a", r.name[0]}, {"b", r.name[1]}, {"stake", r.stake}});
         }
@@ -513,7 +525,7 @@ json me(int64_t uid, const std::string& name) {
     return {{"name", name}, {"xp", p["xp"]}, {"wins", p["wins"]}, {"frame", p.value("frame", "")}, {"tasks", tasks},
             {"coins", g_store->balance(uid)}, {"diamonds", g_store->diamonds(uid)}, {"shop", shop}, {"packs", packs},
             {"bot", g_bot}, {"ice", ice}, {"lobby", lobby}, {"live", live}, {"online", online.size()},
-            {"points", db["points"].value(std::to_string(uid), 0)}, {"streak", streak}, {"ends", (thisWeek() + 1) * 7 - 3 - today()}};
+            {"feed", db["feed"]}, {"points", db["points"].value(std::to_string(uid), 0)}, {"streak", streak}, {"ends", (thisWeek() + 1) * 7 - 3 - today()}};
 }
 
 json rating() {
@@ -640,7 +652,7 @@ json handle(const json& q, int64_t uid, const std::string& rawName) {
     }
     Room& r = it->second;
     if (a == "peek") {
-        return {{"game", r.game}, {"stake", r.stake}, {"host", r.name[0]}};
+        return {{"game", r.game}, {"stake", r.stake}, {"rules", r.rules}, {"host", r.name[0]}};
     }
     int p = r.id[0] == uid ? 0 : r.id[1] == uid ? 1 : -1;
     if (a == "join") {

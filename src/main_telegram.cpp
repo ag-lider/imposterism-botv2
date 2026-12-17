@@ -22,7 +22,7 @@
 #include "Messages.h"
 #include "Extras.h"
 
-static const char* BOT_VERSION = "v12 (arena)";
+static const char* BOT_VERSION = "v13 (lively)";
 
 // ------------------------------------------------------------------ settings
 static const int MAX_TIMER_SECONDS  = 600;
